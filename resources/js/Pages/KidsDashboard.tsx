@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from "react"
 import { router, Deferred } from '@inertiajs/react'
 import { useAuth } from "@/lib/auth-context"
 import { Navigation } from "@/Components/navigation"
-import { KidsWelcomeBanner } from "@/Components/Banners"
+import { KidsWelcomeBanner } from "@/Components/Banners/kids-welcome-banner"
 import { ContentGrid } from "@/Components/content-grid"
 import { ContentCard, ContentCardData } from "@/Components/content-card"
 import { Footer } from "@/Components/footer"
@@ -307,6 +307,9 @@ const KidsDashboardPage = ({ modules, progress }: KidsPageProps) => {
           <img 
             src="/challenges-bg.webp" 
             alt="" 
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="w-full h-full object-cover" 
           />
           <div className="absolute inset-0 bg-white/10 dark:bg-slate-900/60 transition-colors duration-500"></div>

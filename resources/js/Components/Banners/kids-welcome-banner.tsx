@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils"
 import { useState, useEffect, useRef } from "react"
 import ReactDOM from "react-dom"
 import { motion, AnimatePresence } from "motion/react"
-import confetti from 'canvas-confetti'
 import { playSound } from '@/lib/audio'
 import { preloadKidsPages } from '@/lib/preload-kids-pages'
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
@@ -154,29 +153,31 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
         (window as any).isSafescapeRankModalOpen = true;
         playSound('/sounds/finish.mp3', 'notification');
         
-        // Trigger confetti
-        const duration = 3000;
-        const end = Date.now() + duration;
-        const frame = () => {
-          confetti({
-            particleCount: 5,
-            angle: 60,
-            spread: 55,
-            origin: { x: 0 },
-            colors: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#fcd34d']
-          });
-          confetti({
-            particleCount: 5,
-            angle: 120,
-            spread: 55,
-            origin: { x: 1 },
-            colors: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#fcd34d']
-          });
-          if (Date.now() < end) {
-            requestAnimationFrame(frame);
-          }
-        };
-        frame();
+        // Dynamically load confetti only on actual rank promotion
+        import('canvas-confetti').then(({ default: confetti }) => {
+          const duration = 3000;
+          const end = Date.now() + duration;
+          const frame = () => {
+            confetti({
+              particleCount: 5,
+              angle: 60,
+              spread: 55,
+              origin: { x: 0 },
+              colors: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#fcd34d']
+            });
+            confetti({
+              particleCount: 5,
+              angle: 120,
+              spread: 55,
+              origin: { x: 1 },
+              colors: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#fcd34d']
+            });
+            if (Date.now() < end) {
+              requestAnimationFrame(frame);
+            }
+          };
+          frame();
+        }).catch(() => {});
       }
       localStorage.setItem(storageKey, badgesFound.toString())
     } else if (badgesFound < savedCount || savedCountStr === null) {

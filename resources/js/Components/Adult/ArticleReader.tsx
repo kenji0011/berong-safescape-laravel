@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSettings } from "@/lib/settings-context"
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 
 export interface ArticleItem {
     id: number | string
@@ -108,6 +109,8 @@ export const ArticleImageLightbox: React.FC<ArticleImageLightboxProps> = ({
 }) => {
     const { reduceMotion } = useSettings()
     const [isZoomed, setIsZoomed] = useState(false)
+
+    useBodyScrollLock(Boolean(image))
 
     useEffect(() => {
         if (!image) {
@@ -241,7 +244,7 @@ const ArticleBodyContent: React.FC<ArticleBodyContentProps> = ({
     return (
         <div className="space-y-3">
             {hasDistinctExcerpt && (
-                <p className="border-l-[3px] border-orange-500/75 pl-3.5 text-[13px] sm:text-[15px] font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                <p className="text-sm sm:text-[15.5px] font-semibold text-slate-800 dark:text-slate-100 leading-snug">
                     {rawExcerpt}
                 </p>
             )}
@@ -401,12 +404,12 @@ export const ArticleReaderCard: React.FC<ArticleReaderCardProps> = ({
                                     className="w-full max-h-[300px] sm:max-h-[min(43vh,380px)] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.012]"
                                 />
                                 <div className="absolute bottom-2.5 right-2.5 pointer-events-none">
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 text-white text-[11px] font-bold border border-white/15 backdrop-blur-md shadow-md transition-opacity duration-200 opacity-90 group-hover:opacity-100">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 text-[11px] font-semibold border border-slate-200/90 dark:border-slate-700/80 backdrop-blur-sm shadow-sm transition-colors duration-200 group-hover:bg-white dark:group-hover:bg-slate-900">
                                         <Maximize2
-                                            className="h-3 w-3 text-orange-400"
-                                            strokeWidth={2.5}
+                                            className="h-3 w-3 text-slate-600 dark:text-slate-300"
+                                            strokeWidth={2.2}
                                         />
-                                        Expand image
+                                        Expand
                                     </span>
                                 </div>
                             </div>
@@ -414,34 +417,30 @@ export const ArticleReaderCard: React.FC<ArticleReaderCardProps> = ({
                     )}
 
                     {/* Clean Article Content */}
-                    <div className="px-5 sm:px-7 py-3.5 sm:py-4.5">
+                    <div className="px-5 sm:px-7 py-4 sm:py-5">
                         <ArticleBodyContent
                             content={article.content}
                             excerpt={article.excerpt}
                         />
                     </div>
 
-                    {/* Integrated Emergency Protocol */}
-                    <div className="px-5 sm:px-7 pb-4 sm:pb-5">
-                        <div className="rounded-xl sm:rounded-2xl bg-red-50/75 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/45 px-4 py-3 sm:px-5 sm:py-3.5 flex items-start sm:items-center gap-3.5">
-                            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-red-500/12 border border-red-500/25 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                                <ShieldAlert
-                                    className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-red-600 dark:text-red-400"
-                                    strokeWidth={2.2}
-                                />
-                            </div>
-                            <div className="min-w-0">
-                                <h2 className="text-sm sm:text-base font-black text-red-700 dark:text-red-400 tracking-tight leading-snug">
-                                    Emergency Protocol
-                                </h2>
-                                <p className="text-xs sm:text-[14.5px] font-medium text-slate-700 dark:text-slate-200 leading-relaxed mt-0.5">
-                                    In a fire emergency, evacuate immediately and call{" "}
-                                    <strong className="font-extrabold text-red-700 dark:text-red-400">
-                                        911
-                                    </strong>{" "}
-                                    from a safe location. Never risk your safety attempting to fight a spreading fire.
-                                </p>
-                            </div>
+                    {/* Minimal Emergency Protocol Notice */}
+                    <div className="px-5 sm:px-7 pb-5 sm:pb-6">
+                        <div className="border-t border-slate-200/80 dark:border-slate-800 pt-4 flex items-start gap-2.5">
+                            <ShieldAlert
+                                className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5"
+                                strokeWidth={2.2}
+                            />
+                            <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                <span className="font-bold text-slate-900 dark:text-white">
+                                    Emergency Protocol:{" "}
+                                </span>
+                                In a fire emergency, evacuate immediately and call{" "}
+                                <strong className="font-bold text-red-600 dark:text-red-400">
+                                    911
+                                </strong>{" "}
+                                from a safe location. Never risk your safety attempting to fight a spreading fire.
+                            </p>
                         </div>
                     </div>
                 </motion.div>
@@ -750,15 +749,14 @@ export const ArticleReaderOverlay: React.FC<ArticleReaderOverlayProps> = ({
         cardOpacity,
     ])
 
-    // Lock background scroll and flag article-open cleanly while overlay is open
+    // Lock background scroll completely via capture-phase guard + CSS lock, and flag article-open
+    useBodyScrollLock(isOpen)
+
     useLayoutEffect(() => {
         if (!isOpen) return
-        const prevOverflow = document.body.style.overflow
-        document.body.style.overflow = "hidden"
         document.documentElement.classList.add("article-open")
 
         return () => {
-            document.body.style.overflow = prevOverflow
             document.documentElement.classList.remove("article-open")
         }
     }, [isOpen])
@@ -829,7 +827,7 @@ export const ArticleReaderOverlay: React.FC<ArticleReaderOverlayProps> = ({
                     <div
                         ref={scrollContainerRef}
                         onClick={triggerClose}
-                        className="fixed inset-0 overflow-y-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 lg:py-5"
+                        className="fixed inset-0 overflow-y-auto overscroll-contain px-3 sm:px-6 lg:px-8 py-3 sm:py-4 lg:py-5 scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
                     >
                         <div
                             className="max-w-4xl mx-auto"

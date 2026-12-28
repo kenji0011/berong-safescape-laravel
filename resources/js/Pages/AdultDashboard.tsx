@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useRef, useCallback } from "react"
+import React, { Suspense, useState, useEffect, useRef, useCallback } from "react"
 import { Deferred, Link } from "@inertiajs/react"
 import { motion, AnimatePresence } from "motion/react"
 import { Card } from "@/Components/ui/card"
@@ -9,7 +9,6 @@ import {
     Search,
     BookOpen,
     ArrowRight,
-    Clock,
     Play,
     X,
     ChevronDown,
@@ -18,14 +17,18 @@ import type { BlogPost } from "@/types"
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import { cn, getYouTubeId, formatTimeAgo } from "@/lib/utils"
 import { useSettings } from "@/lib/settings-context"
-import { AdultWelcomeBanner } from "@/Components/Banners"
+import { AdultWelcomeBanner } from "@/Components/Banners/adult-welcome-banner"
 import { VideoGridSkeleton } from "@/Components/dashboard-skeletons"
 import { VideoCard } from "@/Components/ui/video-card"
-import {
-    ArticleOriginRect,
-    ArticleReaderOverlay,
-    SMOOTH_EASE,
-} from "@/Components/Adult/ArticleReader"
+import type { ArticleOriginRect } from "@/Components/Adult/ArticleReader"
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const
+
+const ArticleReaderOverlay = React.lazy(() =>
+    import("@/Components/Adult/ArticleReader").then((m) => ({
+        default: m.ArticleReaderOverlay,
+    }))
+)
 
 interface AdultPageClientProps {
     initialBlogs: BlogPost[]
@@ -666,15 +669,19 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                     )}
                 </div>
 
-                {/* Morph-Expanded Article Reader Overlay */}
-                <ArticleReaderOverlay
-                    articles={filteredBlogs}
-                    activeIndex={openArticleIndex}
-                    originRect={articleOriginRect}
-                    direction={articleNavDirection}
-                    onNavigate={handleNavigateArticle}
-                    onClose={handleCloseArticle}
-                />
+                {/* Lazy-loaded Morph-Expanded Article Reader Overlay (loads markdown + DOMPurify only when opened) */}
+                {openArticleIndex !== null && (
+                    <Suspense fallback={null}>
+                        <ArticleReaderOverlay
+                            articles={filteredBlogs}
+                            activeIndex={openArticleIndex}
+                            originRect={articleOriginRect}
+                            direction={articleNavDirection}
+                            onNavigate={handleNavigateArticle}
+                            onClose={handleCloseArticle}
+                        />
+                    </Suspense>
+                )}
 
                 {/* Videos Section — Matching ProfessionalDashboard's Smooth Zero-Snap Expand/Collapse */}
                 <div

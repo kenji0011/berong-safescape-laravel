@@ -750,6 +750,7 @@ class AdminController extends Controller
                     BlogPost::where('id', $id)->update(['order' => $index]);
                 }
             });
+            BlogPost::clearCache();
             
             $allBlogs = BlogPost::with('author:id,name')->orderBy('order', 'asc')->orderBy('created_at', 'desc')->get();
             return response()->json($allBlogs);
@@ -769,6 +770,7 @@ class AdminController extends Controller
                     Video::where('id', $id)->update(['order' => $index]);
                 }
             });
+            Video::clearCache();
             
             $allVideos = Video::orderBy('order', 'asc')->orderBy('created_at', 'desc')->get();
             return response()->json($allVideos);

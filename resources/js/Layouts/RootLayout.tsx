@@ -81,9 +81,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return () => clearTimeout(timer);
   }, [chatbotReady, chatbotEnabled]);
 
+  const skipMaintenancePoll = url.startsWith('/maintenance') || url.startsWith('/login') || url.startsWith('/logout');
+  const authUserRoleRef = useRef(typedProps.auth?.user?.role);
+  authUserRoleRef.current = typedProps.auth?.user?.role;
+
   // Background polling for standing sessions (pauses while tab is hidden, checks on tab resume)
   useEffect(() => {
-    if (url.startsWith('/maintenance') || url.startsWith('/login') || url.startsWith('/logout')) {
+    if (skipMaintenancePoll) {
       return;
     }
 
@@ -99,8 +103,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           
           // 1. If maintenance is active, redirect non-admins
           if (data.is_active) {
-            const user = typedProps.auth?.user;
-            const isAdmin = user?.role === 'admin' || user?.role?.includes('admin');
+            const role = authUserRoleRef.current;
+            const isAdmin = role === 'admin' || role?.includes('admin');
             
             if (!isAdmin) {
               window.location.href = '/maintenance';
@@ -136,7 +140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [skipMaintenancePoll]);
 
   return (
     <AuthProvider>
@@ -153,6 +157,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <img 
             src="/web-background-image.webp"
             alt=""
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="w-full h-full object-cover"
             style={{ 
               objectPosition: 'center 80%',

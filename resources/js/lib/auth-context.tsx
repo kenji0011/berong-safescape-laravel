@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { createContext, useContext, useState, useEffect } from "react"
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react"
 import { router, usePage } from '@inertiajs/react';
 
 import type { User, UserRole, UserPermissions } from "@/types/user"
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [auth]);
 
-  const register = async (username: string, password: string, name: string, age: number): Promise<{ success: boolean; error?: string }> => {
+  const register = useCallback(async (username: string, password: string, name: string, age: number): Promise<{ success: boolean; error?: string }> => {
     setIsAuthenticating(true)
     return new Promise((resolve) => {
         router.post('/register', { username, password, password_confirmation: password, name, age }, {
@@ -80,9 +80,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         });
     });
-  }
+  }, [])
 
-  const login = async (username: string, password: string, confirmOverwrite: boolean = false): Promise<{ success: boolean; error?: string; user?: User; requiresConfirmation?: boolean }> => {
+  const login = useCallback(async (username: string, password: string, confirmOverwrite: boolean = false): Promise<{ success: boolean; error?: string; user?: User; requiresConfirmation?: boolean }> => {
     setIsAuthenticating(true)
     return new Promise((resolve) => {
         router.post('/login', { username, password, confirm_overwrite: confirmOverwrite }, {
@@ -104,9 +104,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         });
     });
-  }
+  }, [])
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setIsLoggingOut(true)
     setTimeout(() => {
         router.post('/logout', {}, {
@@ -117,20 +117,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         });
     }, 1500)
-  }
+  }, [])
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     router.reload({ only: ['auth'] });
-  }
+  }, [])
 
-  const getRedirectPath = () => {
+  const getRedirectPath = useCallback(() => {
     return determineRedirectPath(user)
-  }
+  }, [user])
 
   const isAuthenticated = user !== null
 
+  const contextValue = useMemo(
+    () => ({
+      user,
+      login,
+      register,
+      logout,
+      refreshUser,
+      isLoading,
+      isLoggingOut,
+      isAuthenticated,
+      isAuthenticating,
+      getRedirectPath,
+    }),
+    [user, login, register, logout, refreshUser, isLoading, isLoggingOut, isAuthenticated, isAuthenticating, getRedirectPath]
+  )
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, refreshUser, isLoading, isLoggingOut, isAuthenticated, isAuthenticating, getRedirectPath }}>
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   )

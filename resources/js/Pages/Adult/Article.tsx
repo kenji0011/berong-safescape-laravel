@@ -94,6 +94,9 @@ const BlogArticleClient = ({ blog, allBlogs }: BlogArticleProps) => {
                 <img
                     src="/web-background-image.webp"
                     alt=""
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
                     className="w-full h-full object-cover"
                     style={{ objectPosition: "center 80%" }}
                 />

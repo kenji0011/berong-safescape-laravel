@@ -179,23 +179,30 @@ export function ContentGridSkeleton({
 }
 
 /**
- * Matches HeroCarouselClient exact aspect-video ratio, bottom-left overlay text, and desktop arrows
+ * Matches HeroCarouselClient exact aspect-[4/3] sm:aspect-video sm:max-h-[calc(100dvh-160px)],
+ * bottom-left overlay text, navigation arrows, and slide indicator bars
  */
 export function HeroCarouselSkeleton() {
   return (
     <div className="relative w-full max-w-7xl mx-auto">
-      <div className="relative w-full aspect-video overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-800 transition-colors">
+      <div className="relative w-full aspect-[4/3] sm:aspect-video sm:max-h-[calc(100dvh-160px)] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-800 transition-colors">
         <Skeleton className="absolute inset-0 w-full h-full rounded-none bg-slate-200 dark:bg-slate-800" />
         {/* Bottom-left title & subtitle matching HeroCarouselClient */}
         <div className="absolute inset-0 flex flex-col justify-end items-start p-6 pb-10 sm:p-10 sm:pb-14 md:p-12 md:pb-16">
-          <div className="w-full max-w-5xl space-y-3 sm:space-y-4">
-            <Skeleton className="h-8 sm:h-11 md:h-14 w-3/4 max-w-2xl rounded-xl bg-slate-300/80 dark:bg-slate-700/80" />
+          <div className="w-full max-w-5xl space-y-2 sm:space-y-4">
+            <Skeleton className="h-7 sm:h-11 md:h-14 w-3/4 max-w-2xl rounded-xl bg-slate-300/80 dark:bg-slate-700/80" />
             <Skeleton className="hidden sm:block h-4 sm:h-5 md:h-6 w-2/3 max-w-xl rounded-lg bg-slate-300/60 dark:bg-slate-700/60" />
           </div>
         </div>
-        {/* Desktop side arrows */}
-        <Skeleton className="hidden sm:block absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/60 dark:bg-slate-700/80" />
-        <Skeleton className="hidden sm:block absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/60 dark:bg-slate-700/80" />
+        {/* Navigation arrows */}
+        <Skeleton className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white/60 dark:bg-slate-700/80" />
+        <Skeleton className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white/60 dark:bg-slate-700/80" />
+        {/* Slide indicator bars */}
+        <div className="absolute bottom-4 right-6 sm:bottom-6 sm:right-8 flex items-center gap-1.5 sm:gap-2">
+          <Skeleton className="h-1.5 sm:h-2 w-6 sm:w-8 rounded-full bg-white/70 dark:bg-slate-600" />
+          <Skeleton className="h-1.5 sm:h-2 w-1.5 sm:w-2.5 rounded-full bg-white/45 dark:bg-slate-700" />
+          <Skeleton className="h-1.5 sm:h-2 w-1.5 sm:w-2.5 rounded-full bg-white/45 dark:bg-slate-700" />
+        </div>
       </div>
     </div>
   )
@@ -203,23 +210,23 @@ export function HeroCarouselSkeleton() {
 
 /**
  * Matches AdultDashboard article preview cards:
- * rounded-xl sm:rounded-[1.75rem], h-28 sm:h-52 image, accent bar, p-2.5 sm:p-5 body, publisher + time footer
+ * rounded-2xl sm:rounded-[1.75rem], h-44 sm:h-52 image, 3px accent bar, p-4 sm:p-5 body, 2-line excerpt, publisher + time footer
  */
 export function BlogCardSkeleton() {
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-xl sm:rounded-[1.75rem] border-[2px] border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] transition-colors">
-      <Skeleton className="h-28 sm:h-52 w-full rounded-none shrink-0 bg-slate-200 dark:bg-slate-800" />
-      <div className="h-[2px] sm:h-[3px] w-full bg-slate-200 dark:bg-slate-800" />
-      <div className="p-2.5 sm:p-5 flex flex-col flex-1">
-        <Skeleton className="h-3.5 sm:h-5 w-5/6 rounded-md mb-1.5 sm:mb-2 bg-slate-200 dark:bg-slate-800" />
-        <Skeleton className="h-3 sm:h-4 w-full rounded-md mb-1 bg-slate-200/80 dark:bg-slate-800/80" />
-        <Skeleton className="h-3 sm:h-4 w-4/5 rounded-md mb-2.5 sm:mb-5 bg-slate-200/80 dark:bg-slate-800/80" />
-        <div className="mt-auto pt-2 sm:pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+    <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[1.75rem] border-[2px] border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] transition-colors">
+      <Skeleton className="h-44 sm:h-52 w-full rounded-none shrink-0 bg-slate-200 dark:bg-slate-800" />
+      <div className="h-[3px] w-full bg-slate-200 dark:bg-slate-800" />
+      <div className="p-4 sm:p-5 flex flex-col flex-1">
+        <Skeleton className="h-5 w-5/6 rounded-md mb-2 sm:mb-2.5 bg-slate-200 dark:bg-slate-800" />
+        <Skeleton className="h-3.5 sm:h-4 w-full rounded-md mb-1.5 bg-slate-200/80 dark:bg-slate-800/80" />
+        <Skeleton className="h-3.5 sm:h-4 w-4/5 rounded-md mb-4 bg-slate-200/80 dark:bg-slate-800/80" />
+        <div className="mt-auto pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           <div className="space-y-1">
-            <Skeleton className="h-3 sm:h-3.5 w-16 sm:w-24 rounded bg-slate-200 dark:bg-slate-800" />
-            <Skeleton className="h-2 w-12 rounded bg-slate-100 dark:bg-slate-800/70" />
+            <Skeleton className="h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+            <Skeleton className="h-2.5 w-14 rounded bg-slate-100 dark:bg-slate-800/70" />
           </div>
-          <Skeleton className="h-3 w-12 sm:w-16 rounded bg-slate-200 dark:bg-slate-800" />
+          <Skeleton className="h-3 w-14 rounded bg-slate-200 dark:bg-slate-800" />
         </div>
       </div>
     </div>
@@ -257,8 +264,8 @@ export function AdultDashboardSkeleton() {
         <Skeleton className="h-8 sm:h-9 w-56 rounded-lg mb-4 sm:mb-6 bg-slate-200 dark:bg-slate-800" />
         <Skeleton className="h-12 w-full max-w-md rounded-2xl mb-6 bg-slate-200 dark:bg-slate-800" />
 
-        {/* Blog Grid Skeleton */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+        {/* Blog Grid Skeleton matching AdultDashboard (1-col mobile, 2-col sm, 3-col lg, uniform row heights) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-4 sm:gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <BlogCardSkeleton key={i} />
           ))}
@@ -269,14 +276,14 @@ export function AdultDashboardSkeleton() {
 }
 
 /**
- * Matches FeaturedCards exact header + mobile cards (icon + text + full-width button) + desktop 3-col cards
+ * Matches FeaturedCards exact header (kicker + H2) + mobile cards + tablet 2+1 / desktop 3-col cards
  */
 export function FeaturedCardsSkeleton() {
   return (
-    <div className="max-w-7xl mx-auto px-4">
+    <div className="w-full">
       {/* Section Header */}
-      <div className="text-center mb-10 sm:mb-14 flex flex-col items-center">
-        <Skeleton className="h-7 sm:h-8 w-36 sm:w-44 rounded-full mb-6 bg-slate-200 dark:bg-slate-800" />
+      <div className="text-center mb-6 sm:mb-8 flex flex-col items-center">
+        <Skeleton className="h-3.5 w-32 rounded-md mb-2 bg-slate-200 dark:bg-slate-800" />
         <Skeleton className="h-9 sm:h-12 w-72 sm:w-[460px] rounded-xl bg-slate-200 dark:bg-slate-800" />
       </div>
 
@@ -300,12 +307,15 @@ export function FeaturedCardsSkeleton() {
         ))}
       </div>
 
-      {/* Desktop skeleton matching AnimatedFeaturedCard */}
-      <div className="hidden md:grid grid-cols-3 gap-6 max-w-6xl mx-auto">
+      {/* Tablet (2+1) & Desktop (3-col) skeleton matching AnimatedFeaturedCard */}
+      <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-white dark:bg-[#0B1120] rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden border-2 border-slate-200 dark:border-slate-800 shadow-xl flex flex-col transition-colors"
+            className={cn(
+              "bg-white dark:bg-[#0B1120] rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden border-2 border-slate-200 dark:border-slate-800 shadow-xl flex flex-col transition-colors",
+              i === 3 && "md:col-span-2 md:max-w-md md:mx-auto md:w-full lg:col-span-1 lg:max-w-none"
+            )}
           >
             <Skeleton className="h-[180px] sm:h-[220px] w-full rounded-none shrink-0 bg-slate-200 dark:bg-slate-800" />
             <div className="p-6 sm:p-7 md:p-8 flex-1 flex flex-col relative">

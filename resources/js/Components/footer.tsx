@@ -1,10 +1,13 @@
 "use client";
 
 import { router } from '@inertiajs/react';
-import { FooterDialogContent } from '@/Components/ui/footer-dialog';
-import { useRef, useState, useEffect } from 'react';
+import React, { Suspense, useRef, useState, useEffect } from 'react';
 import { motion, useInView } from 'motion/react';
 import { useAuth, User } from '@/lib/auth-context';
+
+const FooterDialogContent = React.lazy(() =>
+  import('@/Components/ui/footer-dialog').then((m) => ({ default: m.FooterDialogContent }))
+);
 
 // Define types for footer links
 type FooterLink = {
@@ -369,13 +372,15 @@ export function Footer() {
         </div>
       </footer>
 
-      {/* Dialog Rendering */}
+      {/* Lazy-loaded Dialog Rendering */}
       {dialogOpen && (
-        <FooterDialogContent
-          isOpen={dialogOpen}
-          onClose={() => setDialogOpen(false)}
-          contentType={dialogType}
-        />
+        <Suspense fallback={null}>
+          <FooterDialogContent
+            isOpen={dialogOpen}
+            onClose={() => setDialogOpen(false)}
+            contentType={dialogType}
+          />
+        </Suspense>
       )}
     </>
   );

@@ -451,34 +451,17 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
 
           {/* ── Unified Section Header ── */}
           <div className="mb-6 sm:mb-8 text-center flex flex-col items-center space-y-2">
-            {completedCount === 5 ? (
-              <>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-black text-[10px] sm:text-xs uppercase tracking-widest rounded-full border border-emerald-200 dark:border-emerald-800/80 shadow-2xs">
-                  <CheckCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> All Missions Mastered
-                </span>
-                <h2 className="text-2xl sm:text-4xl font-black text-slate-800 dark:text-white flex items-center justify-center gap-2.5 tracking-tight">
-                  <BookOpen className="h-6 w-6 sm:h-7 sm:w-7 text-blue-500" /> Your Training Modules
-                </h2>
-                <p className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 max-w-lg leading-relaxed">
-                  Review your completed lessons below or retake any mission to practice your skills!
-                </p>
-              </>
-            ) : (
-              <>
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 font-black text-[10px] sm:text-xs uppercase tracking-widest rounded-full border border-orange-200 dark:border-orange-800/80 shadow-2xs">
-                  Fire Safety Training Course
-                </span>
-                <h2 className="text-2xl sm:text-4xl font-black text-slate-800 dark:text-white flex items-center justify-center gap-2.5 tracking-tight">
-                  <BookOpen className="h-6 w-6 sm:h-7 sm:w-7 text-blue-500" /> Your Training Modules
-                </h2>
-                <p className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 max-w-lg leading-relaxed">
-                  Complete all 5 training missions to learn how to outsmart fire and earn your Hero Certificate!
-                </p>
-              </>
-            )}
+            <h2 className="text-2xl sm:text-4xl font-black text-slate-800 dark:text-white flex items-center justify-center gap-2.5 tracking-tight">
+              <BookOpen className="h-6 w-6 sm:h-7 sm:w-7 text-blue-500" /> Your Training Modules
+            </h2>
+            <p className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 max-w-lg leading-relaxed text-balance">
+              {completedCount === 5
+                ? "Review your completed lessons below or retake any mission to practice your skills."
+                : "Complete all 5 training missions to learn how to outsmart fire and earn your Hero Certificate."}
+            </p>
           </div>
 
-          <Deferred data="initialModules" fallback={<CourseModulesGridSkeleton count={6} />}>
+          <Deferred data="initialModules" fallback={<CourseModulesGridSkeleton count={5} />}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[800px]">
               {modules.map((module) => {
                 const meta = MODULE_META[module.dayNumber]

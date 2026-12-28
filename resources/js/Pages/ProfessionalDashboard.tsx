@@ -6,7 +6,6 @@ import { useAuth } from "@/lib/auth-context"
 import { useSettings } from "@/lib/settings-context"
 import { Link, Deferred } from '@inertiajs/react'
 import { motion, AnimatePresence } from "motion/react"
-import confetti from 'canvas-confetti'
 import { Navigation } from "@/Components/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card"
 import { Badge } from "@/Components/ui/badge"
@@ -32,7 +31,7 @@ import DashboardLayout from "@/Layouts/DashboardLayout"
 import SpotlightCard from "@/Components/ui/spotlight-card"
 import "@/Components/ui/spotlight-card.css"
 import { cn, getYouTubeId, formatTimeAgo } from "@/lib/utils"
-import { ProfessionalWelcomeBanner } from "@/Components/Banners"
+import { ProfessionalWelcomeBanner } from "@/Components/Banners/professional-welcome-banner"
 import { VideoGridSkeleton } from "@/Components/dashboard-skeletons"
 import { VideoCard } from "@/Components/ui/video-card"
 import { playSound } from '@/lib/audio'
@@ -330,29 +329,31 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                     playSound('/sounds/finish.mp3', 'notification');
                 } catch (e) {}
 
-                // Trigger confetti
-                const duration = 3000;
-                const end = Date.now() + duration;
-                const frame = () => {
-                    confetti({
-                        particleCount: 5,
-                        angle: 60,
-                        spread: 55,
-                        origin: { x: 0 },
-                        colors: ['#FFD700', '#C0C0C0', '#CD7F32', '#E5E4E2'] // Metallic palette
-                    });
-                    confetti({
-                        particleCount: 5,
-                        angle: 120,
-                        spread: 55,
-                        origin: { x: 1 },
-                        colors: ['#FFD700', '#C0C0C0', '#CD7F32', '#E5E4E2'] // Metallic palette
-                    });
-                    if (Date.now() < end) {
-                        requestAnimationFrame(frame);
-                    }
-                };
-                frame();
+                // Dynamically load confetti only on actual rank promotion
+                import('canvas-confetti').then(({ default: confetti }) => {
+                    const duration = 3000;
+                    const end = Date.now() + duration;
+                    const frame = () => {
+                        confetti({
+                            particleCount: 5,
+                            angle: 60,
+                            spread: 55,
+                            origin: { x: 0 },
+                            colors: ['#FFD700', '#C0C0C0', '#CD7F32', '#E5E4E2'] // Metallic palette
+                        });
+                        confetti({
+                            particleCount: 5,
+                            angle: 120,
+                            spread: 55,
+                            origin: { x: 1 },
+                            colors: ['#FFD700', '#C0C0C0', '#CD7F32', '#E5E4E2'] // Metallic palette
+                        });
+                        if (Date.now() < end) {
+                            requestAnimationFrame(frame);
+                        }
+                    };
+                    frame();
+                }).catch(() => {});
             }
             localStorage.setItem(storageKey, videoCount.toString());
         }

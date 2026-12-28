@@ -188,12 +188,14 @@ class WebPageController extends Controller
     public function kidsVideos()
     {
         return Inertia::render('Kids/Videos', [
-            'initialVideos' => Video::where('isActive', true)
-                ->where('category', 'kids')
-                ->select('id', 'title', 'description', 'youtubeId', 'duration', 'category', 'order')
-                ->orderBy('order', 'asc')
-                ->orderBy('created_at', 'desc')
-                ->get(),
+            'initialVideos' => Cache::remember('videos_active_kids', now()->addHours(6), function () {
+                return Video::where('isActive', true)
+                    ->where('category', 'kids')
+                    ->select('id', 'title', 'description', 'youtubeId', 'duration', 'category', 'order')
+                    ->orderBy('order', 'asc')
+                    ->orderBy('created_at', 'desc')
+                    ->get();
+            }),
             'watchedVideoIds' => EngagementLog::where('userId', Auth::id())
                 ->where('eventType', 'VIDEO_WATCHED')
                 ->pluck('eventData')
@@ -247,36 +249,42 @@ class WebPageController extends Controller
     public function adultDashboard()
     {
         return Inertia::render('AdultDashboard', [
-            'initialBlogs' => BlogPost::with('author:id,name')
-                ->where('isPublished', true)
-                ->select('id', 'title', 'excerpt', 'content', 'imageUrl', 'category', 'authorId', 'created_at', 'order')
-                ->orderBy('order', 'asc')
-                ->orderBy('created_at', 'desc')
-                ->take(12)
-                ->get(),
-            'initialVideos' => Inertia::defer(fn () => Video::where('isActive', true)
-                ->where('category', 'adult')
-                ->select('id', 'title', 'description', 'youtubeId', 'duration', 'category', 'order', 'created_at')
-                ->orderBy('order', 'asc')
-                ->orderBy('created_at', 'desc')
-                ->take(12)
-                ->get()),
+            'initialBlogs' => Cache::remember('adult_blogs_published_12', now()->addHours(6), function () {
+                return BlogPost::with('author:id,name')
+                    ->where('isPublished', true)
+                    ->select('id', 'title', 'excerpt', 'content', 'imageUrl', 'category', 'authorId', 'created_at', 'order')
+                    ->orderBy('order', 'asc')
+                    ->orderBy('created_at', 'desc')
+                    ->take(12)
+                    ->get();
+            }),
+            'initialVideos' => Inertia::defer(fn () => Cache::remember('videos_active_adult', now()->addHours(6), function () {
+                return Video::where('isActive', true)
+                    ->where('category', 'adult')
+                    ->select('id', 'title', 'description', 'youtubeId', 'duration', 'category', 'order', 'created_at')
+                    ->orderBy('order', 'asc')
+                    ->orderBy('created_at', 'desc')
+                    ->take(12)
+                    ->get();
+            })),
         ]);
     }
 
     public function adultBlogShow(string $id)
     {
         $blog = BlogPost::with('author:id,name')->findOrFail($id);
-        $allBlogs = BlogPost::with('author:id,name')
-            ->where('isPublished', true)
-            ->select('id', 'title', 'excerpt', 'content', 'imageUrl', 'category', 'authorId', 'created_at', 'order')
-            ->orderBy('order', 'asc')
-            ->orderBy('created_at', 'desc')
-            ->take(20)
-            ->get();
+        $allBlogs = Cache::remember('adult_blogs_published_20', now()->addHours(6), function () {
+            return BlogPost::with('author:id,name')
+                ->where('isPublished', true)
+                ->select('id', 'title', 'excerpt', 'content', 'imageUrl', 'category', 'authorId', 'created_at', 'order')
+                ->orderBy('order', 'asc')
+                ->orderBy('created_at', 'desc')
+                ->take(20)
+                ->get();
+        })->values();
 
         if (!$allBlogs->contains('id', $blog->id)) {
-            $allBlogs->prepend($blog);
+            $allBlogs = $allBlogs->prepend($blog);
         }
 
         return Inertia::render('Adult/Article', [
@@ -288,13 +296,15 @@ class WebPageController extends Controller
     public function professionalDashboard()
     {
         return Inertia::render('ProfessionalDashboard', [
-            'initialVideos' => Inertia::defer(fn () => Video::where('isActive', true)
-                ->where('category', 'professional')
-                ->select('id', 'title', 'description', 'youtubeId', 'duration', 'category', 'order', 'created_at')
-                ->orderBy('order', 'asc')
-                ->orderBy('created_at', 'desc')
-                ->take(12)
-                ->get()),
+            'initialVideos' => Inertia::defer(fn () => Cache::remember('videos_active_professional', now()->addHours(6), function () {
+                return Video::where('isActive', true)
+                    ->where('category', 'professional')
+                    ->select('id', 'title', 'description', 'youtubeId', 'duration', 'category', 'order', 'created_at')
+                    ->orderBy('order', 'asc')
+                    ->orderBy('created_at', 'desc')
+                    ->take(12)
+                    ->get();
+            })),
             'watchedVideoIds' => Inertia::defer(fn () => EngagementLog::where('userId', Auth::id())
                 ->where('eventType', 'VIDEO_WATCHED')
                 ->pluck('eventData')
