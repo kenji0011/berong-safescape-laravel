@@ -3,26 +3,25 @@ import { Skeleton } from "@/Components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
 /**
- * Shared YouTube-style Video Card Skeleton
- * Matches AdultDashboard & ProfessionalDashboard video cards:
- * Horizontal on mobile (135/155px aspect-video thumb + text), vertical on sm+
+ * Shared Video Card Skeleton
+ * Matches AdultDashboard & ProfessionalDashboard VideoCard:
+ * Horizontal on mobile (144/164px flush-left aspect-video thumb), full-bleed vertical on sm+
  */
 export function VideoCardSkeleton() {
   return (
-    <div className="flex flex-row sm:flex-col h-full bg-white dark:bg-slate-900 rounded-[1.25rem] sm:rounded-[1.5rem] border-[3px] border-slate-200 dark:border-slate-800 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#0f172a] overflow-hidden p-2.5 sm:p-3 gap-0">
-      {/* Thumbnail Box */}
-      <Skeleton className="w-[135px] xs:w-[155px] sm:w-full aspect-video rounded-xl sm:rounded-2xl shrink-0 bg-slate-200 dark:bg-slate-800" />
+    <div className="flex flex-row sm:flex-col h-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] overflow-hidden">
+      {/* Full-Bleed Thumbnail Box */}
+      <Skeleton className="w-[144px] xs:w-[164px] sm:w-full aspect-video rounded-none shrink-0 bg-slate-200 dark:bg-slate-800" />
 
       {/* Info Section */}
-      <div className="flex flex-row items-start gap-2.5 sm:gap-3 flex-1 min-w-0 pl-3 sm:pl-0 sm:mt-3">
-        {/* Channel Avatar (Desktop) */}
-        <Skeleton className="hidden sm:block h-9 w-9 rounded-full shrink-0 mt-0.5 bg-slate-200 dark:bg-slate-800" />
-
-        {/* Text Details Column */}
-        <div className="flex flex-col flex-1 min-w-0 justify-start space-y-1.5 sm:space-y-2 py-0.5">
-          <Skeleton className="h-3.5 sm:h-4 w-5/6 rounded-md bg-slate-200 dark:bg-slate-800" />
+      <div className="flex flex-col flex-1 min-w-0 p-3 sm:p-4">
+        <div className="space-y-1.5 sm:space-y-2">
+          <Skeleton className="h-3.5 sm:h-4 w-11/12 rounded-md bg-slate-200 dark:bg-slate-800" />
           <Skeleton className="h-3.5 sm:h-4 w-3/5 rounded-md bg-slate-200 dark:bg-slate-800" />
-          <Skeleton className="h-2.5 sm:h-3 w-2/5 rounded-md bg-slate-100 dark:bg-slate-800/70 mt-0.5" />
+        </div>
+        <div className="mt-auto pt-3 flex items-center justify-between">
+          <Skeleton className="h-3 w-16 rounded-md bg-slate-100 dark:bg-slate-800/70" />
+          <Skeleton className="h-3 w-12 rounded-md bg-slate-100 dark:bg-slate-800/70" />
         </div>
       </div>
     </div>
@@ -31,7 +30,7 @@ export function VideoCardSkeleton() {
 
 export function VideoGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 w-full">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 w-full">
       {Array.from({ length: count }).map((_, i) => (
         <VideoCardSkeleton key={i} />
       ))}

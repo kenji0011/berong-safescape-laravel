@@ -5,7 +5,7 @@ import { Card } from "@/Components/ui/card"
 import { Input } from "@/Components/ui/input"
 import { X, Send, Minimize2, Maximize2, Volume2, VolumeX, Mic, Square, User, Loader2 } from "lucide-react"
 import Image from '@/Components/Image';
-import { motion, AnimatePresence, useMotionValue, animate } from "motion/react"
+import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion, animate } from "motion/react"
 import { useAuth } from "@/lib/auth-context"
 import { usePage } from '@inertiajs/react';
 import axios from 'axios';
@@ -383,142 +383,364 @@ export function Chatbot() {
     })
   }
 
-  // Draggable chathead state - full XY drag with rotation
+  const prefersReducedMotion = useReducedMotion()
+
+  // Unified pointer-captured draggable state (shared by both full mascot & mini button)
   const [isDragging, setIsDragging] = useState(false)
-  const isDraggingRef = useRef(false)
-  const isSnapAnimatingRef = useRef(false)
-  const [isOnLeft, setIsOnLeft] = useState(false)
-  const constraintsRef = useRef<HTMLDivElement>(null)
+  const [isHolding, setIsHolding] = useState(false)
+  const [isOnLeft, setIsOnLeft] = useState(() => {
+    if (typeof window === 'undefined') return false
+    try {
+      const saved = sessionStorage.getItem('safescape_chatbot_pos')
+      if (saved) return Boolean(JSON.parse(saved).isOnLeft)
+    } catch {}
+    return false
+  })
+  const isOnLeftRef = useRef(isOnLeft)
+  isOnLeftRef.current = isOnLeft
+
   const chatheadRef = useRef<HTMLDivElement>(null)
   const dragX = useMotionValue(0)
   const dragY = useMotionValue(0)
-  // Separate rotation value - only tilts during active dragging, resets to 0 when snapped
-  const rotationValue = useMotionValue(0)
-  const lastDragX = useRef(0)
+  const tiltSpring = useSpring(0, { stiffness: 320, damping: 24, mass: 0.7 })
+  const liftScale = useSpring(1, { stiffness: 460, damping: 28, mass: 0.6 })
 
-  // Mini button draggable state
-  const miniRef = useRef<HTMLDivElement>(null)
-  const miniDragX = useMotionValue(0)
-  const miniDragY = useMotionValue(0)
-  const [miniIsOnLeft, setMiniIsOnLeft] = useState(false)
+  const xAnimRef = useRef<ReturnType<typeof animate> | null>(null)
+  const yAnimRef = useRef<ReturnType<typeof animate> | null>(null)
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idleTiltTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const getSnappedX = useCallback(() => {
-    if (!isOnLeft) return 0
-    const screenWidth = window.innerWidth
-    const chatheadWidth = chatheadRef.current?.offsetWidth || 160
-    const leftOffset = screenWidth < 640
-      ? (useMiniButton ? 24 : 0)
-      : (useMiniButton ? 32 : 0)
-    return -(screenWidth - chatheadWidth) + leftOffset // adjust berong sides
-  }, [isOnLeft, useMiniButton])
+  const dragSessionRef = useRef<{
+    pointerId: number | null
+    active: boolean
+    hasDragged: boolean
+    startClientX: number
+    startClientY: number
+    startX: number
+    startY: number
+    samples: Array<{ x: number; y: number; t: number }>
+  }>({
+    pointerId: null,
+    active: false,
+    hasDragged: false,
+    startClientX: 0,
+    startClientY: 0,
+    startX: 0,
+    startY: 0,
+    samples: [],
+  })
 
-  // Entry slide-in animation via motion value (so it doesn't conflict with snap)
+  // Compute exact viewport bounds relative to the anchored bottom-right home corner
+  const getBounds = useCallback(() => {
+    if (typeof window === 'undefined') {
+      return { minX: 0, maxX: 0, minY: 0, maxY: 0, edgeInsetX: 0, elW: 160, elH: 160, vw: 1280 }
+    }
+    const vw = document.documentElement.clientWidth || window.innerWidth
+    const vh = document.documentElement.clientHeight || window.innerHeight
+    const el = chatheadRef.current
+    const fallbackSize = useMiniButton ? (vw < 640 ? 56 : 64) : (vw < 640 ? 96 : vw < 1024 ? 144 : 160)
+    const elW = el?.offsetWidth || fallbackSize
+    const elH = el?.offsetHeight || fallbackSize
+    const edgeInsetX = useMiniButton ? (vw < 640 ? 20 : 24) : 0
+    const baseBottom = useMiniButton
+      ? (hasBanner ? (vw < 640 ? 96 : 80) : (vw < 640 ? 20 : 24))
+      : (hasBanner ? (vw < 640 ? 96 : 48) : 0)
+    const topSafeZone = vw < 640 ? 84 : 96
+
+    const minX = Math.min(0, -(vw - elW - edgeInsetX * 2))
+    const maxX = 0
+    const minY = Math.min(0, -(vh - baseBottom - elH - topSafeZone))
+    const maxY = 0
+    return { minX, maxX, minY, maxY, edgeInsetX, elW, elH, vw }
+  }, [useMiniButton, hasBanner])
+
+  const clampVal = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
+
+  const rubberBand = (v: number, min: number, max: number, factor = 0.22) => {
+    if (v < min) return min + (v - min) * factor
+    if (v > max) return max + (v - max) * factor
+    return v
+  }
+
+  const persistPosition = useCallback((left: boolean, yVal: number, minY: number) => {
+    try {
+      const yRatio = minY < 0 ? clampVal(yVal / minY, 0, 1) : 0
+      sessionStorage.setItem('safescape_chatbot_pos', JSON.stringify({ isOnLeft: left, yRatio }))
+    } catch {}
+  }, [])
+
+  const stopActiveSprings = useCallback(() => {
+    xAnimRef.current?.stop()
+    yAnimRef.current?.stop()
+    xAnimRef.current = null
+    yAnimRef.current = null
+  }, [])
+
+  // Restore parked position on mount & smoothly slide back in when closing the chat window
   const isMounted = useRef(false)
   useEffect(() => {
     if (!isOpen) {
-      rotationValue.set(0)
-      const targetX = getSnappedX()
+      tiltSpring.set(0)
+      liftScale.set(1)
+      const bounds = getBounds()
+      const targetX = isOnLeftRef.current ? bounds.minX : bounds.maxX
 
       if (!isMounted.current) {
+        let initialY = 0
+        try {
+          const saved = sessionStorage.getItem('safescape_chatbot_pos')
+          if (saved) {
+            const parsed = JSON.parse(saved)
+            if (typeof parsed.yRatio === 'number' && bounds.minY < 0) {
+              initialY = clampVal(parsed.yRatio * bounds.minY, bounds.minY, bounds.maxY)
+            }
+          }
+        } catch {}
         dragX.set(targetX)
+        dragY.set(initialY)
       } else {
-        isSnapAnimatingRef.current = true
-        dragX.set(isOnLeft ? targetX - 100 : 100)
-        const controls = animate(dragX, targetX, { type: "spring", stiffness: 400, damping: 25 })
-        controls.finished.finally(() => {
-          isSnapAnimatingRef.current = false
-        })
+        stopActiveSprings()
+        const clampedY = clampVal(dragY.get(), bounds.minY, bounds.maxY)
+        dragY.set(clampedY)
+        if (prefersReducedMotion) {
+          dragX.set(targetX)
+        } else {
+          dragX.set(isOnLeftRef.current ? targetX - 56 : 56)
+          xAnimRef.current = animate(dragX, targetX, {
+            type: "spring",
+            stiffness: 420,
+            damping: 32,
+            mass: 0.9,
+          })
+        }
       }
       isMounted.current = true
     }
-  }, [isOpen])
+  }, [isOpen, getBounds, dragX, dragY, tiltSpring, liftScale, stopActiveSprings, prefersReducedMotion])
 
-  // Snap to nearest screen edge when drag ends
-  const handleDragEnd = () => {
-    isDraggingRef.current = false
-    setIsDragging(false)
-    // Reset rotation to 0 (straight) when snapping
-    animate(rotationValue, 0, { type: "spring", stiffness: 400, damping: 30 })
-
-    const chatheadEl = chatheadRef.current
-    if (!chatheadEl) return
-
-    const chatheadWidth = chatheadEl.offsetWidth
-    const screenWidth = window.innerWidth
-    const currentCenterX = (screenWidth - chatheadWidth) + dragX.get() + chatheadWidth / 2
-    const isCloserToLeft = currentCenterX < screenWidth / 2
-
-    isSnapAnimatingRef.current = true
-    if (isCloserToLeft) {
-      // Snap to left edge
-      const leftOffset = screenWidth < 640
-        ? (useMiniButton ? 24 : 0)
-        : (useMiniButton ? 32 : 0)
-      const targetX = -(screenWidth - chatheadWidth) + leftOffset // adjust berong sides
-      const controls = animate(dragX, targetX, { type: "spring", stiffness: 600, damping: 25 })
-      controls.finished.finally(() => {
-        isSnapAnimatingRef.current = false
-      })
-      setIsOnLeft(true)
-    } else {
-      // Snap back to right edge (original position)
-      const controls = animate(dragX, 0, { type: "spring", stiffness: 600, damping: 25 })
-      controls.finished.finally(() => {
-        isSnapAnimatingRef.current = false
-      })
-      setIsOnLeft(false)
-    }
-  }
-
-  // Update rotation based on drag movement delta (tilt while dragging)
-  const handleDrag = () => {
-    const currentX = dragX.get()
-    const delta = currentX - lastDragX.current
-    // Clamp rotation between -15 and 15 degrees based on drag direction
-    const newRotation = Math.max(-15, Math.min(15, delta * -0.5))
-    rotationValue.set(newRotation)
-    lastDragX.current = currentX
-  }
-
-  // Safeguard: Re-lock dragX to its snapped edge after any window/container resize or
-  // modal/lightbox class toggle so Motion's internal ResizeObserver never drifts it left
+  // Re-sync snapped edge & vertical clamp cleanly on resize, mode toggle, or banner change
   useEffect(() => {
+    if (isOpen) return
     let rafId: number | null = null
 
-    const syncSnappedPosition = () => {
+    const syncToBounds = () => {
       if (rafId !== null) cancelAnimationFrame(rafId)
       rafId = requestAnimationFrame(() => {
         rafId = null
-        if (isDraggingRef.current || isSnapAnimatingRef.current) return
-        const targetX = getSnappedX()
-        if (Math.abs(dragX.get() - targetX) > 0.5) {
-          dragX.set(targetX)
-        }
+        if (dragSessionRef.current.active) return
+        stopActiveSprings()
+        const bounds = getBounds()
+        const targetX = isOnLeftRef.current ? bounds.minX : bounds.maxX
+        const targetY = clampVal(dragY.get(), bounds.minY, bounds.maxY)
+        dragX.set(targetX)
+        dragY.set(targetY)
       })
     }
 
-    window.addEventListener('resize', syncSnappedPosition)
-
-    const mutationObserver = new MutationObserver(syncSnappedPosition)
-    if (typeof document !== 'undefined') {
-      mutationObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-scroll-locked'] })
-      mutationObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    }
-
-    let resizeObserver: ResizeObserver | null = null
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(syncSnappedPosition)
-      if (constraintsRef.current) resizeObserver.observe(constraintsRef.current)
-      if (chatheadRef.current) resizeObserver.observe(chatheadRef.current)
-    }
-
+    syncToBounds()
+    window.addEventListener('resize', syncToBounds, { passive: true })
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', syncSnappedPosition)
-      mutationObserver.disconnect()
-      resizeObserver?.disconnect()
+      window.removeEventListener('resize', syncToBounds)
     }
-  }, [getSnappedX, dragX, isOpen])
+  }, [getBounds, useMiniButton, hasBanner, isOpen, dragX, dragY, stopActiveSprings])
+
+  // Cleanup any timers/springs on unmount
+  useEffect(() => {
+    return () => {
+      stopActiveSprings()
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current)
+      if (idleTiltTimerRef.current) clearTimeout(idleTiltTimerRef.current)
+    }
+  }, [stopActiveSprings])
+
+  // Pointer-captured drag & hold handlers (zero React re-renders per drag frame)
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+
+    stopActiveSprings()
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current)
+    if (idleTiltTimerRef.current) clearTimeout(idleTiltTimerRef.current)
+
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {}
+
+    const startX = dragX.get()
+    const startY = dragY.get()
+    const now = performance.now()
+
+    dragSessionRef.current = {
+      pointerId: e.pointerId,
+      active: true,
+      hasDragged: false,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startX,
+      startY,
+      samples: [{ x: startX, y: startY, t: now }],
+    }
+
+    // Immediate crisp tactile press
+    if (!prefersReducedMotion) {
+      liftScale.set(0.95)
+    }
+
+    // Hold-to-lift cue after 150ms of holding down
+    holdTimerRef.current = setTimeout(() => {
+      if (dragSessionRef.current.active && !dragSessionRef.current.hasDragged) {
+        setIsHolding(true)
+        setShowCTA(false)
+        if (!prefersReducedMotion) {
+          liftScale.set(1.06)
+        }
+      }
+    }, 150)
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const session = dragSessionRef.current
+    if (!session.active || session.pointerId !== e.pointerId) return
+
+    const dx = e.clientX - session.startClientX
+    const dy = e.clientY - session.startClientY
+
+    if (!session.hasDragged) {
+      if (Math.hypot(dx, dy) < 6) return
+      session.hasDragged = true
+      if (holdTimerRef.current) {
+        clearTimeout(holdTimerRef.current)
+        holdTimerRef.current = null
+      }
+      setIsHolding(false)
+      setIsDragging(true)
+      setShowCTA(false)
+      if (!prefersReducedMotion) {
+        liftScale.set(1.06)
+      }
+    }
+
+    const bounds = getBounds()
+    const nextX = rubberBand(session.startX + dx, bounds.minX, bounds.maxX)
+    const nextY = rubberBand(session.startY + dy, bounds.minY, bounds.maxY)
+
+    dragX.set(nextX)
+    dragY.set(nextY)
+
+    const now = performance.now()
+    session.samples.push({ x: nextX, y: nextY, t: now })
+    const cutoff = now - 90
+    while (session.samples.length > 2 && session.samples[0].t < cutoff) {
+      session.samples.shift()
+    }
+
+    if (!prefersReducedMotion && session.samples.length >= 2) {
+      const oldest = session.samples[0]
+      const dt = Math.max(8, now - oldest.t)
+      const vx = ((nextX - oldest.x) / dt) * 1000
+      tiltSpring.set(clampVal(-vx * 0.011, -13, 13))
+
+      // Level smoothly back to upright if user pauses & holds still in mid-air
+      if (idleTiltTimerRef.current) clearTimeout(idleTiltTimerRef.current)
+      idleTiltTimerRef.current = setTimeout(() => {
+        if (dragSessionRef.current.active) {
+          tiltSpring.set(0)
+        }
+      }, 75)
+    }
+  }
+
+  const finishPointerDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const session = dragSessionRef.current
+    if (!session.active || session.pointerId !== e.pointerId) return
+
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current)
+      holdTimerRef.current = null
+    }
+    if (idleTiltTimerRef.current) {
+      clearTimeout(idleTiltTimerRef.current)
+      idleTiltTimerRef.current = null
+    }
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+    } catch {}
+
+    const wasDragged = session.hasDragged
+    const samples = session.samples
+    session.active = false
+    session.pointerId = null
+    session.hasDragged = false
+
+    setIsDragging(false)
+    setIsHolding(false)
+    tiltSpring.set(0)
+    liftScale.set(1)
+
+    // Clean tap/click (< 6px drag) opens chat immediately without accidental drag blocking
+    if (!wasDragged) {
+      if (!cancelled) {
+        setIsOpen(true)
+        playPop()
+      }
+      return
+    }
+
+    // Compute smooth release velocity (zeroed if user held still > 65ms before releasing)
+    const now = performance.now()
+    let vx = 0
+    let vy = 0
+    if (samples.length >= 2) {
+      const last = samples[samples.length - 1]
+      if (now - last.t <= 65) {
+        const first = samples[0]
+        const dt = Math.max(12, last.t - first.t)
+        vx = clampVal(((last.x - first.x) / dt) * 1000, -2400, 2400)
+        vy = clampVal(((last.y - first.y) / dt) * 1000, -2400, 2400)
+      }
+    }
+
+    const bounds = getBounds()
+    const curX = dragX.get()
+    const curY = dragY.get()
+
+    // Project horizontal center with momentum so a flick snaps effortlessly to the opposite side
+    const currentCenterX = (bounds.vw - bounds.edgeInsetX - bounds.elW) + curX + bounds.elW / 2
+    const projectedCenterX = currentCenterX + vx * 0.16
+    const snapToLeft = projectedCenterX < bounds.vw / 2
+    const targetX = snapToLeft ? bounds.minX : bounds.maxX
+
+    // Subtle vertical deceleration (capped at +/-48px so Berong parks cleanly where released)
+    const verticalGlide = clampVal(vy * 0.04, -48, 48)
+    const targetY = clampVal(curY + verticalGlide, bounds.minY, bounds.maxY)
+
+    setIsOnLeft(snapToLeft)
+    isOnLeftRef.current = snapToLeft
+    persistPosition(snapToLeft, targetY, bounds.minY)
+
+    if (prefersReducedMotion) {
+      xAnimRef.current = animate(dragX, targetX, { duration: 0.18, ease: [0.22, 1, 0.36, 1] })
+      yAnimRef.current = animate(dragY, targetY, { duration: 0.18, ease: [0.22, 1, 0.36, 1] })
+    } else {
+      xAnimRef.current = animate(dragX, targetX, {
+        type: "spring",
+        stiffness: 420,
+        damping: 32,
+        mass: 0.9,
+        velocity: vx,
+      })
+      yAnimRef.current = animate(dragY, targetY, {
+        type: "spring",
+        stiffness: 360,
+        damping: 34,
+        mass: 0.9,
+        velocity: vy,
+      })
+    }
+  }
 
   const startCTATimeout = () => {
     if (ctaTimeoutRef.current) clearTimeout(ctaTimeoutRef.current)
@@ -538,15 +760,21 @@ export function Chatbot() {
   }, [isOpen])
 
   const handleMouseEnter = () => {
-    if (!isOpen && !isDragging) {
+    if (!isOpen && !dragSessionRef.current.active) {
       setShowCTA(true)
       if (ctaTimeoutRef.current) clearTimeout(ctaTimeoutRef.current)
+      if (!prefersReducedMotion && typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        liftScale.set(1.04)
+      }
     }
   }
 
   const handleMouseLeave = () => {
     if (!isOpen) {
       startCTATimeout()
+      if (!dragSessionRef.current.active) {
+        liftScale.set(1)
+      }
     }
   }
 
@@ -788,61 +1016,68 @@ export function Chatbot() {
   return (
     <>
       {/* Chatbot Toggle - Berong Character or Mini Button */}
-      <div ref={constraintsRef} className="fixed inset-x-0 top-24 bottom-6 z-[60] pointer-events-none">
+      <div className="fixed inset-0 z-[60] pointer-events-none">
         <AnimatePresence>
           {!isOpen ? (
             <motion.div
               key="chatbot-toggle"
-              className={`pointer-events-auto fixed ss-chatbot-toggle ${useMiniButton ? (hasBanner ? 'right-6 bottom-24 sm:bottom-20' : 'right-6 bottom-6 sm:bottom-6') : (hasBanner ? 'right-0 bottom-24 sm:bottom-12' : 'right-0 bottom-0')}`}
+              ref={chatheadRef}
+              role="button"
+              tabIndex={0}
+              aria-label="Open BFP Fire Safety Assistant (drag to move)"
+              className={`pointer-events-auto fixed ss-chatbot-toggle select-none outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 rounded-full ${
+                useMiniButton
+                  ? (hasBanner ? 'right-5 sm:right-6 bottom-24 sm:bottom-20' : 'right-5 sm:right-6 bottom-5 sm:bottom-6')
+                  : (hasBanner ? 'right-0 bottom-24 sm:bottom-12' : 'right-0 bottom-0')
+              }`}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
-              drag
-              dragConstraints={constraintsRef}
-              dragElastic={0.1}
-              dragMomentum={false}
-              onDragStart={() => { isDraggingRef.current = true; isSnapAnimatingRef.current = false; setIsDragging(true); lastDragX.current = dragX.get() }}
-              onDrag={handleDrag}
-              onDragEnd={handleDragEnd}
-              ref={chatheadRef}
-              initial={{ opacity: 0, scale: 0.8, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.1 } }}
-              whileHover={{ scale: isDragging ? 1 : 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              whileDrag={{ scale: 1.1, cursor: "grabbing" }}
-              transition={{ type: "spring", stiffness: 600, damping: 35 }}
-              onClick={() => {
-                if (!isDragging) {
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={(e) => finishPointerDrag(e, false)}
+              onPointerCancel={(e) => finishPointerDrag(e, true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
                   setIsOpen(true)
                   playPop()
                 }
               }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
               style={{
                 x: dragX,
                 y: dragY,
-                rotate: rotationValue,
-                cursor: isDragging ? "grabbing" : "pointer",
+                rotate: tiltSpring,
+                scale: liftScale,
+                cursor: isDragging || isHolding ? "grabbing" : "grab",
                 touchAction: "none",
-                transitionProperty: "bottom, right",
-                transitionDuration: "500ms"
+                willChange: "transform",
               }}
             >
               {useMiniButton ? (
                 /* Mini Button Rendering */
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.5 }}
+                  initial={{ opacity: 0, scale: 0.88 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.5 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                  exit={{ opacity: 0, scale: 0.88 }}
+                  transition={{ type: "spring", stiffness: 480, damping: 30 }}
                   className="relative"
                 >
-                  <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-white border-[3px] border-orange-500 shadow-lg cursor-pointer flex items-center justify-center overflow-hidden group">
+                  <div
+                    className={`relative h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-white border-[3px] border-orange-500 flex items-center justify-center overflow-hidden group transition-shadow duration-200 ${
+                      isDragging || isHolding
+                        ? "shadow-[0_18px_32px_rgba(15,23,42,0.32)] ring-4 ring-orange-400/35"
+                        : "shadow-[0_8px_20px_rgba(15,23,42,0.18)]"
+                    }`}
+                  >
                     <Image
                       src="/berong_pr.webp"
                       alt="Berong - BFP Assistant"
                       width={56}
                       height={56}
-                      className="h-11 w-11 sm:h-13 sm:w-13 object-contain select-none drop-shadow-md group-hover:scale-110 transition-transform duration-200"
+                      className="h-11 w-11 sm:h-13 sm:w-13 object-contain select-none pointer-events-none drop-shadow-md [@media(hover:hover)]:group-hover:scale-105 transition-transform duration-200"
                       draggable={false}
                     />
                   </div>
@@ -850,24 +1085,19 @@ export function Chatbot() {
               ) : (
                 /* Full Mascot Rendering */
                 <>
-                  {/* Drag handle hint */}
-                  <div className="absolute top-2 left-2 bg-black/20 rounded-full px-2 py-0.5 text-[10px] text-white/80 opacity-0 hover:opacity-100 transition-opacity">
-                    ✥ Drag me
-                  </div>
-
                   {/* Speech Bubble CTA — desktop only so it never overlaps mobile/tablet hero content */}
                   <AnimatePresence>
-                    {showCTA && (
+                    {showCTA && !isDragging && !isHolding && (
                       <motion.div
-                        initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: [0, -8, 0] }}
-                        exit={{ opacity: 0, scale: 0.5, y: 20, transition: { delay: 0, duration: 0.2 } }}
+                        initial={{ opacity: 0, scale: 0.88, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: prefersReducedMotion ? 0 : [0, -6, 0] }}
+                        exit={{ opacity: 0, scale: 0.88, y: 8, transition: { delay: 0, duration: 0.16 } }}
                         transition={{
-                          delay: 1.5,
-                          y: { duration: 2.5, repeat: Infinity, ease: "easeInOut" },
-                          default: { type: "spring", stiffness: 200 }
+                          delay: 1.2,
+                          y: { duration: 2.6, repeat: Infinity, ease: "easeInOut" },
+                          default: { type: "spring", stiffness: 280, damping: 24 }
                         }}
-                        className={`hidden lg:block absolute bottom-full mb-4 z-50 pointer-events-auto ${isOnLeft ? 'left-4' : 'right-0'}`}
+                        className={`hidden lg:block absolute bottom-full mb-4 z-50 pointer-events-none ${isOnLeft ? 'left-4' : 'right-2'}`}
                       >
                         <div className="relative bg-white border-[4px] border-[#ff6b00] rounded-[2rem] px-5 sm:px-6 py-2 sm:py-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)]">
                           <div className="text-[#e60000] font-black text-xs sm:text-sm md:text-base leading-[1.2] text-center tracking-wide whitespace-nowrap">
@@ -884,8 +1114,13 @@ export function Chatbot() {
                     alt="Berong - BFP Assistant"
                     width={180}
                     height={180}
-                    className="chatbot-berong-image drop-shadow-2xl select-none w-24 sm:w-28 md:w-36 lg:w-40 h-auto transition-all duration-300"
-                    style={{ transform: isOnLeft ? 'scaleX(-1)' : 'none' }}
+                    className="chatbot-berong-image select-none pointer-events-none w-24 sm:w-28 md:w-36 lg:w-40 h-auto transition-[transform,filter] duration-200 ease-out"
+                    style={{
+                      transform: isOnLeft ? 'scaleX(-1)' : 'none',
+                      filter: isDragging || isHolding
+                        ? 'drop-shadow(0 20px 26px rgba(15, 23, 42, 0.34))'
+                        : 'drop-shadow(0 12px 18px rgba(15, 23, 42, 0.22))',
+                    }}
                     draggable={false}
                     loading="lazy"
                   />
@@ -895,19 +1130,16 @@ export function Chatbot() {
           ) : (
             <motion.div
               key="chatbot-window"
-              initial={{ opacity: 0, y: 30, scale: 0.8 }}
+              initial={{ opacity: 0, y: 24, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.1 } }}
-              transition={{ type: "spring", stiffness: 600, damping: 35 }}
-              className={`chatbot-window-container ss-chatbot-window fixed z-50 ${(useMiniButton ? miniIsOnLeft : isOnLeft) ? 'left-8' : 'right-6'} ${hasBanner ? 'bottom-[120px]' : 'bottom-20'}`}
+              exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.14 } }}
+              transition={{ type: "spring", stiffness: 520, damping: 34 }}
+              className={`chatbot-window-container ss-chatbot-window fixed z-50 ${isOnLeft ? 'left-5 sm:left-6' : 'right-5 sm:right-6'} ${hasBanner ? 'bottom-[120px]' : 'bottom-20'}`}
               style={{
-                transformOrigin: (useMiniButton ? miniIsOnLeft : isOnLeft) ? 'bottom left' : 'bottom right',
+                transformOrigin: isOnLeft ? 'bottom left' : 'bottom right',
                 willChange: 'transform, opacity',
                 pointerEvents: 'auto',
-                transform: 'translate3d(0,0,0)',
                 backfaceVisibility: 'hidden',
-                transitionProperty: 'bottom',
-                transitionDuration: '500ms'
               }}
             >
               <Card className="chatbot-window w-[480px] max-w-[90vw] h-[min(70dvh,calc(100dvh-112px))] min-h-[min(420px,calc(100dvh-112px))] max-h-[min(620px,calc(100dvh-112px))] flex flex-col shadow-2xl p-0 gap-0 overflow-hidden border-[3px] border-[#ff6b00] rounded-2xl dark:bg-slate-900 dark:border-[#ff8c00]">

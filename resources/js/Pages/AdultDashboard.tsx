@@ -20,6 +20,7 @@ import { cn, getYouTubeId, formatTimeAgo } from "@/lib/utils"
 import { useSettings } from "@/lib/settings-context"
 import { AdultWelcomeBanner } from "@/Components/Banners"
 import { VideoGridSkeleton } from "@/Components/dashboard-skeletons"
+import { VideoCard } from "@/Components/ui/video-card"
 import {
     ArticleOriginRect,
     ArticleReaderOverlay,
@@ -580,7 +581,7 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                             )}
                         </motion.div>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-4 sm:gap-6">
                             {filteredBlogs.map((blog, idx) => {
                                 const authorFull =
                                     typeof blog.author === "string"
@@ -633,7 +634,7 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                                                         {blog.title}
                                                     </h3>
 
-                                                    <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 line-clamp-2 sm:line-clamp-3 mb-4 sm:mb-5 leading-relaxed flex-1 transition-colors">
+                                                    <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 line-clamp-2 mb-4 leading-relaxed transition-colors">
                                                         {blog.excerpt || ""}
                                                     </p>
 
@@ -927,99 +928,34 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                             </div>
                         ) : (
                             <motion.div
-                                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6"
-                                initial={{ opacity: 0, y: 15 }}
+                                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
+                                initial={{ opacity: 0, y: 12 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{
-                                    duration: reduceMotion ? 0 : 0.4,
+                                    duration: reduceMotion ? 0 : 0.35,
                                     ease: SMOOTH_EASE,
                                 }}
                             >
                                 {filteredVideos.map((video: any, idx: number) => (
                                     <motion.div
                                         key={video.id}
-                                        initial={{ opacity: 0, y: 16 }}
+                                        initial={{ opacity: 0, y: 12 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{
-                                            duration: reduceMotion ? 0 : 0.32,
+                                            duration: reduceMotion ? 0 : 0.28,
                                             delay: reduceMotion
                                                 ? 0
-                                                : Math.min(idx * 0.04, 0.32),
+                                                : Math.min(idx * 0.035, 0.24),
                                             ease: SMOOTH_EASE,
                                         }}
                                         className="h-full"
                                     >
-                                        <Card
-                                            className={cn(
-                                                "flex flex-row sm:flex-col h-full cursor-pointer group bg-white dark:bg-slate-900 rounded-[1.25rem] sm:rounded-[1.5rem] border-[3px] transition-[transform,box-shadow,border-color] duration-250 ease-out overflow-hidden p-2.5 sm:p-3 gap-0",
-                                                selectedVideo?.id === video.id
-                                                    ? "border-orange-500 shadow-[0_6px_0_#ea580c] ring-2 ring-orange-400/30"
-                                                    : "border-slate-200 dark:border-slate-800 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#0f172a] ring-0 ring-transparent hover:border-orange-500/40 hover:-translate-y-1 hover:shadow-[0_6px_0_#cbd5e1] dark:hover:shadow-[0_6px_0_#0f172a]",
-                                                "active:translate-y-0.5 active:shadow-none"
-                                            )}
-                                            onClick={() => handleSelectVideo(video)}
-                                        >
-                                            {/* Thumbnail Box */}
-                                            <div className="relative w-[135px] xs:w-[155px] sm:w-full aspect-video bg-slate-900 rounded-xl sm:rounded-2xl overflow-hidden shrink-0 border border-slate-100 dark:border-slate-800/80">
-                                                <img
-                                                    src={`https://img.youtube.com/vi/${getYouTubeId(video.youtubeId)}/mqdefault.jpg`}
-                                                    alt={video.title}
-                                                    loading="lazy"
-                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent opacity-60 group-hover:opacity-30 transition-opacity" />
-
-                                                {/* Duration Badge Overlay */}
-                                                {video.duration && (
-                                                    <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 bg-black/85 backdrop-blur-xs px-1.5 py-0.5 sm:px-2 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-black text-white tracking-wider flex items-center gap-1 shadow-md border border-white/10 z-20">
-                                                        <Clock className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-orange-400" />
-                                                        {video.duration}
-                                                    </div>
-                                                )}
-
-                                                {/* Play Icon Overlay */}
-                                                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10 pointer-events-none">
-                                                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-orange-500/95 text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white/40 transform scale-75 group-hover:scale-100 transition-transform duration-300">
-                                                        <Play className="h-4 w-4 sm:h-5 sm:w-5 ml-0.5 fill-current" />
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Info Section (YouTube Layout) */}
-                                            <div className="flex flex-row items-start gap-2.5 sm:gap-3 flex-1 min-w-0 pl-3 sm:pl-0 sm:mt-3">
-                                                {/* Mascot Avatar (Desktop) */}
-                                                <div className="hidden sm:flex shrink-0 mt-0.5">
-                                                    <div className="h-9 w-9 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xs flex items-center justify-center p-0.5">
-                                                        <img
-                                                            src="/berong-official-logo.webp"
-                                                            alt="SafeScape"
-                                                            className="w-full h-full object-contain rounded-full"
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                {/* Text Details Column */}
-                                                <div className="flex flex-col flex-1 min-w-0 justify-start">
-                                                    <h3 className="text-xs xs:text-sm sm:text-[15px] font-extrabold text-slate-800 dark:text-white line-clamp-2 leading-snug group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                                                        {video.title}
-                                                    </h3>
-
-                                                    {/* Metadata Line */}
-                                                    <div className="flex items-center gap-1.5 text-[10px] xs:text-[11px] sm:text-xs font-medium text-slate-400 dark:text-slate-500 mt-1">
-                                                        <span className="capitalize">
-                                                            {video.category || "Adult"}
-                                                        </span>
-                                                        <span>•</span>
-                                                        <span>
-                                                            {formatTimeAgo(
-                                                                video.created_at ||
-                                                                    video.createdAt
-                                                            )}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </Card>
+                                        <VideoCard
+                                            video={video}
+                                            accent="orange"
+                                            isSelected={selectedVideo?.id === video.id}
+                                            onSelect={() => handleSelectVideo(video)}
+                                        />
                                     </motion.div>
                                 ))}
                             </motion.div>
