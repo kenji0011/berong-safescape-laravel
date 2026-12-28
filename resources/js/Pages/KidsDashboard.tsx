@@ -11,14 +11,14 @@ import { Footer } from "@/Components/footer"
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import React from "react"
 import { toast } from "sonner"
-import Particles from "@/Components/ui/particles"
 import { useSettings } from "@/lib/settings-context"
 import { KidsWelcomeBannerSkeleton, ContentGridSkeleton } from "@/Components/dashboard-skeletons"
 import { MinecraftSMP } from "@/Components/MinecraftSMP"
 import { motion, AnimatePresence } from "motion/react"
-import { BookOpen, Sparkles } from "lucide-react"
+import { BookOpen } from "lucide-react"
 import { playSound } from '@/lib/audio'
 import { preloadKidsPages } from '@/lib/preload-kids-pages'
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
 
 interface KidsPageProps {
   modules?: any[]
@@ -34,6 +34,7 @@ const KidsDashboardPage = ({ modules, progress }: KidsPageProps) => {
   const [isMobile, setIsMobile] = useState(false)
 
   const [showFirstTimeTutorial, setShowFirstTimeTutorial] = useState(false)
+  useBodyScrollLock(showFirstTimeTutorial)
   const [pulseFirstModule, setPulseFirstModule] = useState(false)
 
   useEffect(() => {

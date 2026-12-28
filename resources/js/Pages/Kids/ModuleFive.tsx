@@ -9,6 +9,7 @@ import { AdaptiveQuiz } from "@/Components/AdaptiveQuiz"
 import { KidsModuleSkeleton } from "@/Components/dashboard-skeletons"
 import { useAuth } from "@/lib/auth-context"
 import { playSound } from '@/lib/audio'
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 
 const ModuleFivePage = ({ moduleNum, initialProgress }: { moduleNum: number; initialProgress?: any }) => {
   const { user } = useAuth()
@@ -27,6 +28,7 @@ const ModuleFivePage = ({ moduleNum, initialProgress }: { moduleNum: number; ini
   const pendingSyncRef = React.useRef<any>(null)
   const iframeRef = React.useRef<HTMLIFrameElement>(null)
   const [showBadgeModal, setShowBadgeModal] = useState(false)
+  useBodyScrollLock(showBadgeModal)
 
   useEffect(() => {
     if (showBadgeModal) {

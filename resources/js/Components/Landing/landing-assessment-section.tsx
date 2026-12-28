@@ -183,7 +183,7 @@ export function LandingAssessmentSection({ serverUser }: LandingAssessmentProps 
             initial={{ opacity: 0, y: 40 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="w-full bg-gradient-to-br from-slate-100 via-slate-50 to-orange-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 rounded-[2rem] sm:rounded-[2.5rem] py-10 sm:py-14 lg:py-16 px-6 sm:px-10 lg:px-12 border border-slate-200/80 dark:border-slate-700/50 shadow-sm relative overflow-hidden transition-colors duration-500"
+            className="w-full bg-gradient-to-br from-slate-100 via-slate-50 to-orange-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 lg:p-10 border border-slate-200/80 dark:border-slate-700/50 shadow-sm relative overflow-hidden transition-colors duration-500"
         >
             {/* Subtle Radial Wash & Dot Pattern */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(239,68,68,0.08),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(239,68,68,0.08),transparent_55%)] pointer-events-none" />
@@ -193,15 +193,15 @@ export function LandingAssessmentSection({ serverUser }: LandingAssessmentProps 
             }} />
             
             <div className="max-w-4xl mx-auto relative z-10">
-                <div className="text-center mb-8 sm:mb-14">
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
+                <div className="text-center mb-6 sm:mb-8">
+                    <motion.p
+                        initial={{ opacity: 0, y: 12 }}
                         animate={isInView ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 0.5, delay: 0.15 }}
-                        className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] mb-4 select-none"
+                        transition={{ duration: 0.45, delay: 0.1 }}
+                        className="text-red-600 dark:text-red-400 font-extrabold text-xs uppercase tracking-[0.22em] mb-2.5 select-none"
                     >
-                        <span>Certification</span>
-                    </motion.div>
+                        Certification
+                    </motion.p>
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         animate={isInView ? { opacity: 1, y: 0 } : {}}

@@ -152,6 +152,15 @@
   }
 }
 
+/* Unlayered root scroll lock so nothing in any layer can override it */
+html.modal-scroll-locked,
+html.modal-scroll-locked body,
+html:has(body[data-scroll-locked]) {
+  overflow: hidden !important;
+  overflow-y: hidden !important;
+  overscroll-behavior: none !important;
+}
+
 /* Chatbot Responsive Styles - ONLY for mobile/tablet screens */
 /* Desktop/Laptop (1024px+) is NOT affected - uses original component styles */
 

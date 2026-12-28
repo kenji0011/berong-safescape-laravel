@@ -748,7 +748,7 @@ export function Navigation() {
             <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl transform rotate-3 overflow-hidden p-1">
               <img src="/berong_logout.webp" alt="Logout" className="w-full h-full object-contain" />
             </div>
-            <DialogTitle className="text-2xl font-black text-white uppercase tracking-tight italic drop-shadow-md">Logging out?</DialogTitle>
+            <DialogTitle className="text-2xl font-black text-white uppercase tracking-tight drop-shadow-sm">Logging out?</DialogTitle>
           </div>
           <div className="p-8 text-center">
             <DialogDescription className="text-slate-500 dark:text-slate-400 font-bold text-lg leading-relaxed mb-8 transition-colors">

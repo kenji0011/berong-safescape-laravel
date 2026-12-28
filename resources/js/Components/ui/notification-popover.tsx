@@ -10,6 +10,7 @@ import { Bell, Check, MoreHorizontal, Trash2, ArrowRight, Trophy, X, ChevronDown
 import { ScrollArea } from "@/Components/ui/scroll-area";
 import { useAuth } from "@/lib/auth-context";
 import { motion, AnimatePresence } from 'motion/react';
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 
 interface Notification {
   id: number;
@@ -165,6 +166,7 @@ export function NotificationPopover({
 
   const [previewNotification, setPreviewNotification] = useState<Notification | null>(null);
   const [welcomeNotification, setWelcomeNotification] = useState<Notification | null>(null);
+  useBodyScrollLock(Boolean(welcomeNotification));
   const [mounted, setMounted] = useState(false);
   const prevNotificationsRef = useRef<Notification[]>([]);
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

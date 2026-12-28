@@ -5,7 +5,6 @@ import { ContentGrid } from "@/Components/content-grid"
 import type { ContentCardData } from "@/Components/content-card"
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import React from "react"
-import Particles from "@/Components/ui/particles"
 import { useSettings } from "@/lib/settings-context"
 import { ArrowLeft } from "lucide-react"
 import { Link } from "@inertiajs/react"
@@ -161,17 +160,6 @@ const KidsChallengesPage = ({ progress }: ChallengesProps) => {
 
   return (
     <div className="-mt-[104px] sm:-mt-[120px] pt-[88px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] relative bg-slate-50 dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] transition-colors duration-500 font-sans flex flex-col">
-      {/* Animated Particles Background */}
-      {!isMobile && !reduceMotion && (
-        <Particles
-          className="!fixed !inset-0 z-0"
-          quantity={50}
-          color="#3b82f6"
-          size={2}
-          staticity={50}
-          ease={70}
-        />
-      )}
 
       <div className="relative z-10 w-full h-full flex-1">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 sm:py-8">

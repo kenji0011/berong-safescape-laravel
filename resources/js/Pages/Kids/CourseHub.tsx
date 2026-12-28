@@ -7,6 +7,7 @@ import { playSound } from '@/lib/audio'
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import { cn } from "@/lib/utils"
 import { CourseModulesGridSkeleton } from "@/Components/dashboard-skeletons"
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 
 // ─────────────────────────────────────────────
 // Types
@@ -126,6 +127,7 @@ const STATIC_MODULES: ModuleData[] = [
 const CourseHubPage = ({ initialModules }: CourseHubProps) => {
   const { user } = useAuth()
   const [showCertModal, setShowCertModal] = useState(false)
+  useBodyScrollLock(showCertModal)
   const [activeMorphModuleId, setActiveMorphModuleId] = useState<number | null>(null)
   
   useEffect(() => {

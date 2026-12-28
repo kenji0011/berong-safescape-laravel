@@ -206,9 +206,8 @@ const QuizPage = () => {
     
     return (
       <div className="-mt-[104px] sm:-mt-[120px] pt-[104px] sm:pt-[120px] min-h-screen w-full flex-1 flex items-center justify-center bg-blue-50 dark:bg-slate-950 p-4 pb-20 sm:p-8 sm:pb-32 relative overflow-hidden">
-        {/* Background Decorative Elements */}
-        <div className="absolute top-[-10%] right-[-10%] w-96 h-96 bg-primary opacity-10 blur-[100px] rounded-full"></div>
-        <div className="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-blue-600 opacity-10 blur-[100px] rounded-full"></div>
+        {/* Subtle Ambient Wash */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(239,68,68,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(37,99,235,0.08),transparent_55%)] pointer-events-none" />
         
         <div className="bg-white dark:bg-slate-900 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-12 shadow-[0_32px_80px_rgba(0,0,0,0.1)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.3)] border-[4px] sm:border-[6px] border-white dark:border-slate-800 text-center max-w-lg w-full relative z-10 transition-colors">
           

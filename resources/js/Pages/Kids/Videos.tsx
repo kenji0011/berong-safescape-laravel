@@ -5,7 +5,6 @@ import DashboardLayout from "@/Layouts/DashboardLayout"
 import axios from "axios"
 import { cn } from "@/lib/utils"
 import confetti from 'canvas-confetti'
-import Particles from "@/Components/ui/particles"
 import { useSettings } from "@/lib/settings-context"
 import { useEffect } from "react"
 import { playSound } from '@/lib/audio'
@@ -241,18 +240,6 @@ const VideosPage = ({ initialVideos, watchedVideoIds }: VideosPageProps) => {
   return (
     <div className="-mt-[104px] sm:-mt-[120px] pt-[88px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] relative overflow-hidden bg-slate-50 dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] transition-colors duration-500 font-sans flex flex-col">
 
-      {/* Animated Particles */}
-      {!isMobile && !reduceMotion && (
-        <Particles
-          className="!fixed !inset-0 z-0"
-          quantity={60}
-          color="#3b82f6"
-          size={2}
-          staticity={50}
-          ease={70}
-        />
-      )}
-
       <div className="relative z-10 w-full h-full flex-1">
         <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 sm:py-8">
           
@@ -316,38 +303,47 @@ const VideosPage = ({ initialVideos, watchedVideoIds }: VideosPageProps) => {
             <div className="absolute -inset-4 bg-slate-900 rounded-[3rem] opacity-5 shadow-2xl"></div>
             
             <div className="relative bg-slate-900 rounded-[2.5rem] border-[8px] border-slate-800 dark:border-slate-800 shadow-2xl overflow-hidden">
-               {/* Player Header/Status Bar */}
-               <div className="bg-slate-800 px-6 py-4 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
-                    <h2 className="text-slate-300 font-black text-sm sm:text-lg tracking-widest uppercase">Target: {activeVideo.title}</h2>
+               {/* Player Header */}
+               <div className="bg-slate-800 px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Play className="h-4 w-4 text-red-500 fill-current shrink-0" />
+                    <h2 className="text-white font-black text-sm sm:text-lg tracking-tight truncate">{activeVideo.title}</h2>
                   </div>
-                  <div className="hidden sm:flex items-center gap-2">
-                    <div className="px-2 py-0.5 bg-slate-700 rounded text-[10px] text-slate-400 font-mono">SECURE FEED</div>
-                    <div className="px-2 py-0.5 bg-red-900/30 text-red-400 rounded text-[10px] font-mono border border-red-900/50">HQ DIRECT</div>
+                  <div className="hidden sm:flex items-center gap-2 shrink-0">
+                    {activeVideo.category && (
+                      <span className="px-2.5 py-1 bg-slate-700/90 rounded-lg text-[11px] text-slate-200 font-bold">
+                        {activeVideo.category}
+                      </span>
+                    )}
+                    {watchedVideos.has(String(activeVideo.id)) && (
+                      <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 rounded-lg text-[11px] font-bold border border-emerald-500/30 flex items-center gap-1">
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        Watched
+                      </span>
+                    )}
                   </div>
                </div>
 
                {/* Video Viewport */}
                <div className="w-full aspect-video relative group/iframe">
                   <div id="youtube-player" className="w-full h-full absolute inset-0"></div>
-                  {/* Subtle scanline effect overlay */}
-                  <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]"></div>
                </div>
 
-               {/* Tactical Info Panel */}
+               {/* Video Info Panel */}
                <div className="px-6 sm:px-10 py-6 bg-slate-800 border-t border-slate-700 flex flex-col sm:flex-row gap-6 items-center sm:items-start lg:items-center">
                   <div className="flex-1 text-center sm:text-left">
-                    <p className="text-slate-300 font-bold text-sm sm:text-lg leading-relaxed">
-                      " {activeVideo.description} "
+                    <p className="text-slate-200 font-semibold text-sm sm:text-base leading-relaxed">
+                      {activeVideo.description}
                     </p>
                   </div>
                   <div className="flex flex-wrap justify-center sm:justify-end gap-2 w-full sm:w-auto">
-                    <div className="px-3 sm:px-4 py-2 bg-slate-700 rounded-xl text-slate-300 font-black text-[10px] sm:text-xs uppercase tracking-tighter whitespace-nowrap">Day 0{activeVideo.id}</div>
-                    <div className="px-3 sm:px-4 py-2 bg-red-600 rounded-xl text-white font-black text-[10px] sm:text-xs uppercase tracking-tighter shadow-lg shadow-red-900/20 whitespace-nowrap">Active Intel</div>
-                    <div className="px-3 sm:px-4 py-2 bg-amber-500 rounded-xl text-white font-black text-[10px] sm:text-xs uppercase tracking-tighter shadow-lg shadow-amber-900/20 flex items-center gap-1.5 whitespace-nowrap">
+                    {activeVideo.duration && (
+                      <div className="px-3 sm:px-4 py-2 bg-slate-700 rounded-xl text-slate-200 font-bold text-xs whitespace-nowrap">{activeVideo.duration}</div>
+                    )}
+                    <div className="px-3 sm:px-4 py-2 bg-red-600 rounded-xl text-white font-black text-[10px] sm:text-xs uppercase tracking-wide shadow-sm whitespace-nowrap">Now Playing</div>
+                    <div className="px-3 sm:px-4 py-2 bg-amber-500 rounded-xl text-slate-950 font-black text-[10px] sm:text-xs uppercase tracking-wide shadow-sm flex items-center gap-1.5 whitespace-nowrap">
                       <img src="/badges/intel_hall.webp?v=2" className="h-4 w-4 object-contain shrink-0" alt="Intel Analyst" />
-                      <span>REWARD AVAILABLE</span>
+                      <span>Badge Progress</span>
                     </div>
                   </div>
                </div>
@@ -358,12 +354,12 @@ const VideosPage = ({ initialVideos, watchedVideoIds }: VideosPageProps) => {
           <div className="mb-20">
             <div className="flex items-center justify-between mb-10">
                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-red-500 rounded-2xl flex items-center justify-center shadow-lg shadow-red-200 dark:shadow-red-950/20 rotate-3 group-hover:rotate-0 transition-transform">
+                  <div className="w-12 h-12 bg-red-500 rounded-2xl flex items-center justify-center shadow-lg shadow-red-200 dark:shadow-red-950/20">
                      <Play className="h-6 w-6 text-white fill-current" />
                   </div>
                   <div>
-                    <h3 className="text-xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight uppercase">Mission Briefings</h3>
-                    <p className="text-slate-500 dark:text-slate-400 font-black text-[10px] uppercase tracking-[0.2em]">Select a target to begin training</p>
+                    <h3 className="text-xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">Safety Video Library</h3>
+                    <p className="text-slate-500 dark:text-slate-400 font-bold text-xs">Choose a video below to continue learning</p>
                   </div>
                </div>
             </div>

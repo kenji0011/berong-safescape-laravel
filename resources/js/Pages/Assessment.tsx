@@ -13,6 +13,7 @@ import { getScoreRating } from "@/lib/constants"
 import { useAuth } from "@/lib/auth-context"
 import { cn } from "@/lib/utils"
 import { playSound } from '@/lib/audio'
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
 
 interface AssessmentQuestion {
     id: number
@@ -47,6 +48,7 @@ export default function Assessment({ type }: AssessmentProps) {
         }
         return false
     })
+    useBodyScrollLock(showWarningModal)
 
     const answersRef = useRef<Record<number, number>>({})
 

@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "motion/react"
 import confetti from 'canvas-confetti'
 import { playSound } from '@/lib/audio'
 import { preloadKidsPages } from '@/lib/preload-kids-pages'
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
 
 interface KidsWelcomeBannerProps {
   completedModules: number[]
@@ -120,6 +121,8 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
   const [showPromotion, setShowPromotion] = useState(false)
   const [promotedRank, setPromotedRank] = useState<any>(null)
   const currentRankRef = useRef<HTMLDivElement>(null)
+
+  useBodyScrollLock(showRankGuide || showPromotion)
 
   // Auto-scroll to current rank when Hero Rank Guide modal opens
   useEffect(() => {
@@ -466,7 +469,7 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
       {typeof window !== 'undefined' && ReactDOM.createPortal(
         <AnimatePresence>
           {showRankGuide && (
-            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-x-hidden overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden overscroll-contain">
               {/* Backdrop with smooth fade */}
               <motion.div
                 key="hero-rank-guide-backdrop"
@@ -485,7 +488,7 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.88, y: 16 }}
                 transition={{ type: "spring", damping: 28, stiffness: 360, mass: 0.8 }}
-                className="relative w-full max-w-[94vw] xs:max-w-md sm:max-w-lg md:max-w-xl max-h-[88vh] sm:max-h-[90vh] bg-white dark:bg-slate-950 border-[3px] sm:border-[4px] border-primary rounded-[1.75rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col my-auto z-10"
+                className="relative w-full max-w-[94vw] xs:max-w-md sm:max-w-lg md:max-w-xl max-h-[88dvh] sm:max-h-[90dvh] bg-white dark:bg-slate-950 border-[3px] sm:border-[4px] border-primary rounded-[1.75rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col my-auto z-10"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Header */}
@@ -510,7 +513,7 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                 </div>
 
                 {/* Rank list with transition highlight on current rank */}
-                <div className="p-3 xs:p-4 sm:p-5 space-y-3 sm:space-y-3.5 bg-slate-50 dark:bg-slate-950 overflow-y-auto max-h-[56vh] sm:max-h-[60vh] scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div className="p-3 xs:p-4 sm:p-5 space-y-3 sm:space-y-3.5 bg-slate-50 dark:bg-slate-950 overflow-y-auto overscroll-contain max-h-[56dvh] sm:max-h-[60dvh] scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                   {RANKS.map((rank, i) => {
                     const isCurrent = currentRank.name === rank.name
 
@@ -542,9 +545,8 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             transition={{ delay: 0.22, type: "spring", bounce: 0.55 }}
-                            className="absolute -top-2.5 -right-1.5 sm:-top-3 sm:-right-2 bg-primary text-white text-[8.5px] sm:text-[9.5px] font-black px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-md border-2 border-white dark:border-slate-950 uppercase tracking-tight flex items-center gap-1"
+                            className="absolute -top-2.5 -right-1.5 sm:-top-3 sm:-right-2 bg-primary text-white text-[8.5px] sm:text-[9.5px] font-black px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-md border-2 border-white dark:border-slate-950 uppercase tracking-tight"
                           >
-                            <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                             Current Rank
                           </motion.div>
                         )}

@@ -235,7 +235,7 @@ export function Footer() {
       {/* ========================================================================= */}
       {/* 2. TABLET & DESKTOP FOOTER                                                */}
       {/* ========================================================================= */}
-      <footer ref={desktopFooterRef} className="hidden sm:block relative text-white pt-16 md:pt-20 pb-10 px-6 sm:px-10 lg:px-16 overflow-hidden w-full">
+      <footer ref={desktopFooterRef} className="hidden sm:block relative text-white pt-12 md:pt-14 pb-8 px-6 sm:px-10 lg:px-16 overflow-hidden w-full">
         <div className="absolute inset-0 bg-gradient-to-br from-[#0a0f1c] via-[#0f1729] to-[#0a0f1c]" />
 
         {/* Dot pattern overlay */}
@@ -254,7 +254,7 @@ export function Footer() {
             initial={{ opacity: 0, y: 16 }}
             animate={isDesktopInViewOnce ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.45, delay: 0.05 }}
-            className="w-full text-center mb-10 px-4"
+            className="w-full text-center mb-7 px-4"
           >
             <p className="text-[14px] sm:text-[16px] text-slate-400 font-medium tracking-wide max-w-3xl mx-auto leading-relaxed">
               Empowering communities with essential knowledge and interactive skills for fire safety.
@@ -262,7 +262,7 @@ export function Footer() {
           </motion.div>
 
           {/* 2. Sub-Category Links */}
-          <div className="grid grid-cols-3 gap-8 sm:gap-12 md:gap-16 lg:gap-24 mb-10 w-full max-w-4xl justify-items-center">
+          <div className="grid grid-cols-3 gap-8 sm:gap-12 md:gap-16 lg:gap-24 mb-8 w-full max-w-4xl justify-items-center">
             {footerColumns.map((column, index) => (
               <motion.div
                 key={index}
@@ -319,36 +319,32 @@ export function Footer() {
             initial={{ scaleX: 0 }}
             animate={isDesktopInViewOnce ? { scaleX: 1 } : {}}
             transition={{ duration: 0.65, delay: 0.25 }}
-            className="w-full h-px mb-10 bg-gradient-to-r from-transparent via-slate-700/60 to-transparent"
+            className="w-full h-px mb-7 bg-gradient-to-r from-transparent via-slate-700/60 to-transparent"
           />
 
-          {/* 4. Fluid Mascot + Berong Wordmark — Scales cleanly across 640px to 2560px */}
+          {/* 4. Fluid Mascot + Berong Wordmark — Mascot peeks flush from behind the "B" at every viewport */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={isDesktopInViewOnce ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="w-full flex justify-center items-end mb-6 px-2"
+            className="w-full flex justify-center items-center mb-4 px-2"
           >
-            <div className="flex items-end justify-center gap-2 sm:gap-3 lg:gap-4 max-w-full">
-              <motion.div
-                initial={{ opacity: 0, x: -24 }}
+            <div className="inline-flex items-baseline justify-center max-w-full font-sans text-[clamp(4.5rem,16vw,14.5rem)] leading-none select-none">
+              <motion.img
+                src="/rd-logo.webp"
+                alt="Berong Mascot"
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                initial={{ opacity: 0, x: 24 }}
                 animate={isDesktopInViewOnce ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.55, delay: 0.4, ease: "easeOut" }}
-                className="shrink-0 pointer-events-none select-none mb-[clamp(0.85rem,2.4vw,2.2rem)]"
-              >
-                <img 
-                  src="/rd-logo.webp" 
-                  alt="Berong Mascot" 
-                  loading="lazy"
-                  decoding="async"
-                  className="w-auto h-[clamp(3.75rem,11vw,10.5rem)] object-contain drop-shadow-2xl"
-                  draggable={false}
-                />
-              </motion.div>
+                transition={{ duration: 0.55, delay: 0.35, ease: "easeOut" }}
+                className="relative z-0 h-[0.82em] w-auto shrink-0 -mr-[0.08em] object-contain drop-shadow-2xl pointer-events-none select-none"
+              />
               
               <span
                 aria-hidden="true"
-                className="font-sans text-[clamp(4.5rem,16vw,14.5rem)] font-black tracking-[-0.04em] text-transparent bg-clip-text bg-gradient-to-b from-white via-white/95 to-white/40 leading-[0.88] pb-[0.12em] select-none whitespace-nowrap"
+                className="relative z-10 font-black tracking-[-0.04em] text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-200 to-slate-500 leading-[0.88] pb-[0.14em] select-none whitespace-nowrap"
               >
                 Berong
               </span>

@@ -8,6 +8,7 @@ import { ModuleNavigation } from "@/Components/module-navigation"
 import { AdaptiveQuiz } from "@/Components/AdaptiveQuiz"
 import { KidsModuleSkeleton } from "@/Components/dashboard-skeletons"
 import { playSound } from '@/lib/audio'
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 
 const ModuleFourPage = ({ moduleNum, initialProgress }: { moduleNum: number; initialProgress?: any }) => {
   const currentModule = moduleNum || 4
@@ -24,6 +25,7 @@ const ModuleFourPage = ({ moduleNum, initialProgress }: { moduleNum: number; ini
   const syncingRef = React.useRef(false)
   const iframeRef = React.useRef<HTMLIFrameElement>(null)
   const [showBadgeModal, setShowBadgeModal] = useState(false)
+  useBodyScrollLock(showBadgeModal)
 
   useEffect(() => {
     if (showBadgeModal) {

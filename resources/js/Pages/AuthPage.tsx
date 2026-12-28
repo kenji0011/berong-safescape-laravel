@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from "@/Components/ui/alert"
 import { Shield, AlertCircle, Loader2, KeyRound, Eye, EyeOff, ArrowLeft, CheckCircle2, XCircle } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/Components/ui/dialog"
 import { motion } from "motion/react"
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 
 const RegistrationWizard = lazy(() => import("@/Components/registration-wizard").then(m => ({ default: m.RegistrationWizard })))
 
@@ -27,6 +28,7 @@ function AuthContent() {
   const [loading, setLoading] = useState(false)
   const [isLogin, setIsLogin] = useState(true)
   const [showRegistrationWizard, setShowRegistrationWizard] = useState(false)
+  useBodyScrollLock(showRegistrationWizard)
   const [showPassword, setShowPassword] = useState(false)
   const defaultTab = searchParams.get("tab") || "login"
   const [activeTab, setActiveTab] = useState(defaultTab)

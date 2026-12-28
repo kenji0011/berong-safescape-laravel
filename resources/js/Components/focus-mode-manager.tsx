@@ -4,6 +4,7 @@ import { Shield, Volume2, VolumeX, Sun, Moon } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { cn } from "@/lib/utils"
 import { useSettings } from "@/lib/settings-context"
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 
 export function FocusModeManager() {
   const { url } = usePage()
@@ -11,6 +12,7 @@ export function FocusModeManager() {
 
   // Focus state variables
   const [showModeSelectionModal, setShowModeSelectionModal] = useState(false)
+  useBodyScrollLock(showModeSelectionModal)
   const [hasSelectedMode, setHasSelectedMode] = useState(false)
   const [selectedMode, setSelectedMode] = useState<"standard" | "focus" | null>(null)
   const [moduleFocusMode, setModuleFocusMode] = useState(false)

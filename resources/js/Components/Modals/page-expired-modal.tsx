@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { router } from "@inertiajs/react";
 import { RefreshCw, ShieldAlert, Clock, ArrowRight } from "lucide-react";
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 
 export function PageExpiredModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [countdown, setCountdown] = useState(30);
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     // 1. Intercept Inertia 419 Page Expired errors
@@ -82,7 +85,6 @@ export function PageExpiredModal() {
 
         {/* Status Badge */}
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-700/50 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2.5">
-          <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
           Session Security Timeout (419)
         </span>
 

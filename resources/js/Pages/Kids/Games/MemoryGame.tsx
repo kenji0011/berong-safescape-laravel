@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
 import { Link } from '@inertiajs/react'
-import { ArrowLeft, RotateCcw, Trophy, Sparkles } from "lucide-react"
+import { ArrowLeft, RotateCcw, Trophy } from "lucide-react"
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import axios from "axios"
 import { cn } from "@/lib/utils"

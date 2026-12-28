@@ -6,9 +6,9 @@ import { HeroCarousel } from '@/Components/ui/hero-carousel';
 import { FeaturedCards } from '@/Components/ui/featured-cards';
 import { Footer } from '@/Components/footer';
 import { HeroSection } from '@/Components/Landing/hero-section';
-import Particles from '@/Components/ui/particles';
 import { Smartphone, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 
 const LandingAboutSection = React.lazy(() =>
   import('@/Components/Landing/landing-about-section').then((m) => ({ default: m.LandingAboutSection }))
@@ -22,6 +22,7 @@ export default function Welcome({ carouselImages }: { carouselImages?: any[] }) 
   const serverUser = auth?.user;
   const [isMobile, setIsMobile] = useState(false);
   const [showShortcutGuide, setShowShortcutGuide] = useState(false);
+  useBodyScrollLock(showShortcutGuide);
   const [currentStep, setCurrentStep] = useState(0);
   const [showShortcutBtn, setShowShortcutBtn] = useState(true);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -144,47 +145,31 @@ export default function Welcome({ carouselImages }: { carouselImages?: any[] }) 
       <div className="min-h-screen flex flex-col relative">
         <Navigation />
 
-        {/* Global floating fire particles (desktop only, very subtle) */}
-        {!isMobile && (
-          <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-            <Particles
-              className="!absolute !inset-0"
-              quantity={20}
-              color={['#f97316', '#ef4444', '#fbbf24']}
-              size={1.2}
-              staticity={60}
-              ease={80}
-              vx={0}
-              vy={-0.05}
-            />
-          </div>
-        )}
-
-        <main className="flex-grow pt-[96px] sm:pt-[120px] pb-6 sm:pb-8 w-full relative z-10 overflow-x-clip">
+        <main className="flex-grow pt-[92px] sm:pt-[108px] pb-12 sm:pb-16 lg:pb-20 w-full relative z-10 overflow-x-clip">
           {/* Hero Carousel - Topmost Section */}
-          <section className="mb-8 sm:mb-32 w-[95vw] sm:w-full mx-auto sm:px-6 lg:px-8 max-w-7xl">
+          <section className="mb-12 sm:mb-16 lg:mb-20 w-[95vw] sm:w-full mx-auto sm:px-6 lg:px-8 max-w-7xl">
             <HeroCarousel initialImages={carouselImages} />
           </section>
 
-          {/* Cinematic Hero Section */}
-          <section ref={heroSectionRef} className="mb-8 sm:mb-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          {/* Hero CTA Section */}
+          <section ref={heroSectionRef} className="mb-12 sm:mb-16 lg:mb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <HeroSection />
           </section>
 
           {/* Choose Your Path (Featured Cards) */}
-          <section id="featured-section" className="mb-8 sm:mb-32 scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <section id="featured-section" className="mb-12 sm:mb-16 lg:mb-20 scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <FeaturedCards serverUser={mappedUser} />
           </section>
 
           {/* About SafeScape Sections */}
-          <section id="about-section" className="mb-8 sm:mb-32 scroll-mt-24 w-full">
+          <section id="about-section" className="mb-12 sm:mb-16 lg:mb-20 scroll-mt-24 w-full">
             <Suspense fallback={<div className="min-h-[400px]" />}>
               <LandingAboutSection />
             </Suspense>
           </section>
 
           {/* Assessment Section */}
-          <section id="final-assessment" className="mb-8 sm:mb-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <section id="final-assessment" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <Suspense fallback={<div className="min-h-[320px]" />}>
               <LandingAssessmentSection serverUser={mappedUser} />
             </Suspense>

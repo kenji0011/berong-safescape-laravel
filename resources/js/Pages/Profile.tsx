@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import {
   User, Key, CheckCircle, AlertCircle, Eye, EyeOff, Loader2,
   Trophy, BookOpen, ArrowUpRight, Minus, Lock, Check, Shield,
-  Camera, Mail, Award, Calendar, Sparkles
+  Camera, Mail, Award, Calendar
 } from "lucide-react"
 import { ScoreGauge } from "@/Components/score-gauge"
 import { ScoreCardsSkeleton } from "@/Components/dashboard-skeletons"

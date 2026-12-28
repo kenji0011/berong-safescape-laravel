@@ -5,6 +5,7 @@ import ReactDOM from "react-dom";
 import { Card, CardContent } from "@/Components/ui/card";
 import { FileText, Download, BookOpen, Eye, Loader2, Info, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 
 interface Manual {
   id: string;
@@ -47,6 +48,8 @@ export function ManualsDialog({ children }: { children: React.ReactNode }) {
     }
   }, [isOpen]);
 
+  useBodyScrollLock(isOpen);
+
   // Handle escape key to close
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,11 +59,9 @@ export function ManualsDialog({ children }: { children: React.ReactNode }) {
     };
     if (isOpen) {
       window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
     }
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 

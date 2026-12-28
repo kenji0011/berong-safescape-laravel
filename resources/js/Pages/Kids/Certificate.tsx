@@ -69,11 +69,8 @@ const CertificatePage = () => {
     <div className="-mt-[104px] sm:-mt-[120px] pt-[104px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] relative flex flex-col font-sans bg-background selection:bg-amber-300 selection:text-amber-900 transition-colors duration-500">
       <Head title="Your Certificate | SafeScape" />
       
-      {/* Decorative Background - Premium Ambient Glows */}
-      <div className="absolute top-0 right-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-10 -right-20 w-96 h-96 rounded-full bg-gradient-to-br from-amber-400/20 to-transparent blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 -left-20 w-80 h-80 rounded-full bg-gradient-to-tr from-orange-400/20 to-transparent blur-3xl pointer-events-none" />
-      </div>
+      {/* Subtle Warm Ambient Wash */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,191,36,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(251,146,60,0.10),transparent_55%)] pointer-events-none z-0" />
 
       <div className="relative z-10 w-full flex-1 flex flex-col py-2 sm:py-4">
         {/* Top Back Navigation aligned directly below the left edge of the floating navbar */}

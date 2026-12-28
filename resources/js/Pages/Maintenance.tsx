@@ -74,7 +74,7 @@ export default function Maintenance({ message, until }: MaintenanceProps) {
         </div>
 
         {/* Headline */}
-        <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase mb-4 leading-none italic">
+        <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase mb-4 leading-none">
           SYSTEM <span className="text-amber-400">MAINTENANCE</span>
         </h1>
 

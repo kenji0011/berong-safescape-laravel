@@ -12,6 +12,7 @@ import { playSound } from '@/lib/audio'
 import { RotateCcw as RotateCcwIcon } from "lucide-react"
 import { AdaptiveQuiz } from "@/Components/AdaptiveQuiz"
 import { KidsModuleSkeleton } from "@/Components/dashboard-skeletons"
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 
 // ─────────────────────────────────────────────
 // Types
@@ -61,6 +62,7 @@ const ModuleOnePage = ({ initialProgress }: { initialProgress?: any }) => {
   const [quizAnswers,     setQuizAnswers]     = useState<(number | null)[]>(initialProgress?.sectionData?.module1?.quizAnswers || [])
   const [pitItems,        setPitItems]        = useState<string[]>(initialProgress?.sectionData?.module1?.elementMixerCompleted ? CORRECT_IDS : [])
   const [showBadgeModal,  setShowBadgeModal]  = useState(false)
+  useBodyScrollLock(showBadgeModal)
 
   // PASS Method Interactive Simulator State
   const [passStep,        setPassStep]        = useState(0) // 0 = Pull, 1 = Aim, 2 = Squeeze, 3 = Sweep, 4 = Extinguished

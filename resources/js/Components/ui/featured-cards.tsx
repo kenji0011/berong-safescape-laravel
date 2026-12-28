@@ -322,18 +322,18 @@ export function FeaturedCards({ serverUser }: { serverUser?: ServerUser | null }
   const visibleCards = mockFeaturedCards;
 
   return (
-    <div ref={sectionRef} className="max-w-7xl mx-auto px-4">
+    <div ref={sectionRef} className="w-full">
       {/* Section Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5 }}
         style={{ willChange: "transform, opacity" }}
-        className="text-center mb-10 sm:mb-14"
+        className="text-center mb-6 sm:mb-8"
       >
-        <div className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] mb-6 select-none">
-          <span>Choose Your Path</span>
-        </div>
+        <p className="text-red-600 dark:text-red-400 font-extrabold text-xs uppercase tracking-[0.22em] mb-2 select-none">
+          Choose Your Path
+        </p>
         <h2 className="text-3xl sm:text-5xl font-black text-slate-800 dark:text-white tracking-tight">
           Start Your <span className="text-red-500 drop-shadow-sm">Fire Safety</span> Journey
         </h2>

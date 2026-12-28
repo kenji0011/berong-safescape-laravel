@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Mail, Phone, MapPin, X, Info, HelpCircle, AlertTriangle, ShieldCheck, FileText } from 'lucide-react';
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 
 const DIALOG_DATA = {
   contact: { title: 'Contact Us', description: 'Get in touch with our team for support and inquiries.', Icon: Phone, color: 'text-blue-500' },
@@ -19,15 +20,7 @@ interface FooterDialogContentProps {
 }
 
 export function FooterDialogContent({ isOpen, onClose, contentType }: FooterDialogContentProps) {
-  // Lock scroll when open - simple and effective
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => { document.body.style.overflow = 'unset'; };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   if (!isOpen || !contentType) return null;
 

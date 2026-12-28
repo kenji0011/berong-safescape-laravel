@@ -1,6 +1,5 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useScroll, useTransform, useReducedMotion, useInView } from "motion/react";
-import Particles from "@/Components/ui/particles";
 
 export function HeroSection() {
     const prefersReducedMotion = useReducedMotion();
@@ -31,7 +30,7 @@ export function HeroSection() {
     return (
         <section
             ref={sectionRef}
-            className="relative w-full min-h-[50vh] sm:min-h-[62vh] flex flex-col items-center justify-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-slate-200/80 dark:border-slate-800/80 shadow-xl mb-8 sm:mb-12"
+            className="relative w-full min-h-[50vh] sm:min-h-[62vh] flex flex-col items-center justify-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-slate-200/80 dark:border-slate-800/80 shadow-xl"
         >
             {/* === Clean Subtle Layered Background === */}
             <motion.div
@@ -52,25 +51,13 @@ export function HeroSection() {
                 </div>
             </motion.div>
 
-            {/* === Fire Particles (desktop only) === */}
-            {!isMobile && !reduceMotion && (
-                <Particles
-                    className="!absolute !inset-0 z-[1]"
-                    quantity={35}
-                    color={["#fbbf24"]}
-                    size={2}
-                    staticity={30}
-                    ease={60}
-                />
-            )}
-
             {/* === Main Content === */}
             <div className="relative z-10 flex flex-col items-center text-center px-6 sm:px-10 py-12 sm:py-20 md:py-24 max-w-4xl mx-auto">
-                {/* Badge */}
+                {/* Primary Institutional Badge */}
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 16 }}
                     animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.5, delay: 0.1 }}
+                    transition={{ duration: 0.45, delay: 0.05 }}
                     style={{ willChange: "transform, opacity" }}
                     className="mb-6 sm:mb-8"
                 >
