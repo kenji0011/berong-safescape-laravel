@@ -7,7 +7,7 @@ import { Button } from "@/Components/ui/button"
 import { Card, CardContent } from "@/Components/ui/card"
 import { Label } from "@/Components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/Components/ui/radio-group"
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, Shield, Star, Trophy, Flame, Award, Timer, Sparkles } from "lucide-react"
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, Shield, ShieldCheck, Star, Trophy, Flame, Award, Timer } from "lucide-react"
 import { motion, AnimatePresence } from 'motion/react'
 import { getScoreRating } from "@/lib/constants"
 import { useAuth } from "@/lib/auth-context"
@@ -429,7 +429,7 @@ export default function Assessment({ type }: AssessmentProps) {
                                 </p>
                             </div>
                             <div className="flex items-start gap-2.5 pt-2.5 border-t border-amber-200/50 dark:border-slate-800/80">
-                                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
+                                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                                 <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 leading-snug">
                                     <strong className="text-slate-900 dark:text-white">No Pressure:</strong> Read each question carefully and pick your best answer. You've got this!
                                 </p>

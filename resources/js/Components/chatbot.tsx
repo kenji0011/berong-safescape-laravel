@@ -1,14 +1,13 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback, Suspense } from "react"
-import { Button } from "@/Components/ui/button"
 import { Card } from "@/Components/ui/card"
 import { Input } from "@/Components/ui/input"
-import { MessageCircle, X, Send, Sparkles, Minimize2, Maximize2, Volume2, VolumeX, Mic, Square, User, Loader2 } from "lucide-react"
+import { X, Send, Minimize2, Maximize2, Volume2, VolumeX, Mic, Square, User, Loader2 } from "lucide-react"
 import Image from '@/Components/Image';
 import { motion, AnimatePresence, useMotionValue, animate } from "motion/react"
 import { useAuth } from "@/lib/auth-context"
-import { Link, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { createAudio, getVolume } from '@/lib/audio'
 
@@ -309,7 +308,7 @@ export function Chatbot() {
         {
           id: String(Date.now()),
           sender: 'bot',
-          text: "🎙️ **Voice Input Support:** Speech recognition is not fully supported by Opera GX or your current browser. For the best voice experience, please try using **Google Chrome** or **Microsoft Edge**!",
+          text: "**Voice Input Support:** Speech recognition is not fully supported by Opera GX or your current browser. For the best voice experience, please try using **Google Chrome** or **Microsoft Edge**.",
           timestamp: new Date()
         }
       ])
@@ -366,10 +365,12 @@ export function Chatbot() {
     }
   }
 
-  // Compact mode — small circle button instead of full mascot
+  // Compact mode — default to compact circle button on mobile (< 768px) unless user saved a preference
   const [useMiniButton, setUseMiniButton] = useState(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('chatbot-mini-mode') === 'true'
+      const saved = localStorage.getItem('chatbot-mini-mode')
+      if (saved !== null) return saved === 'true'
+      return window.innerWidth < 768
     }
     return false
   })
@@ -584,8 +585,8 @@ export function Chatbot() {
       // Add initial welcome message when the chatbot opens
       if (messages.length === 0) {
         const welcomeMessage = isAuthenticated
-          ? "Hello! I'm Berong the BFP Sta Cruz assistant. I'm powered by AI to help you with fire safety questions. Ask me anything!"
-          : "Hello! I'm Berong the BFP Sta Cruz assistant. How can I help you with fire safety today?\n\n💡 Tip: Sign in to unlock AI-powered responses for more personalized help!"
+          ? "Hello! I'm Berong, the BFP Sta. Cruz assistant. I'm powered by AI to help you with fire safety questions. Ask me anything!"
+          : "Hello! I'm Berong, the BFP Sta. Cruz assistant. How can I help you with fire safety today?\n\nTip: Sign in to unlock AI-powered responses for more personalized help."
 
         setMessages([
           {
@@ -680,7 +681,7 @@ export function Chatbot() {
   const generateBotResponse = async (input: string, currentHistory: Message[] = [], signal?: AbortSignal): Promise<string> => {
     // Guest users cannot use the chatbot (no API, no fallback)
     if (!isAuthenticated) {
-      return "💡 Please log in to your account to use the Berong AI Assistant!"
+      return "Please log in to your account to use the Berong AI Assistant."
     }
 
     try {
@@ -844,7 +845,6 @@ export function Chatbot() {
                       className="h-11 w-11 sm:h-13 sm:w-13 object-contain select-none drop-shadow-md group-hover:scale-110 transition-transform duration-200"
                       draggable={false}
                     />
-                    <div className="absolute inset-0 rounded-full border-2 border-orange-500/30 animate-ping opacity-30 pointer-events-none" />
                   </div>
                 </motion.div>
               ) : (
@@ -855,7 +855,7 @@ export function Chatbot() {
                     ✥ Drag me
                   </div>
 
-                  {/* Speech Bubble CTA */}
+                  {/* Speech Bubble CTA — desktop only so it never overlaps mobile/tablet hero content */}
                   <AnimatePresence>
                     {showCTA && (
                       <motion.div
@@ -867,7 +867,7 @@ export function Chatbot() {
                           y: { duration: 2.5, repeat: Infinity, ease: "easeInOut" },
                           default: { type: "spring", stiffness: 200 }
                         }}
-                        className={`absolute bottom-full mb-4 z-50 pointer-events-auto ${isOnLeft ? 'left-4' : 'right-0'}`}
+                        className={`hidden lg:block absolute bottom-full mb-4 z-50 pointer-events-auto ${isOnLeft ? 'left-4' : 'right-0'}`}
                       >
                         <div className="relative bg-white border-[4px] border-[#ff6b00] rounded-[2rem] px-5 sm:px-6 py-2 sm:py-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)]">
                           <div className="text-[#e60000] font-black text-xs sm:text-sm md:text-base leading-[1.2] text-center tracking-wide whitespace-nowrap">
@@ -910,7 +910,7 @@ export function Chatbot() {
                 transitionDuration: '500ms'
               }}
             >
-              <Card className="chatbot-window w-[480px] max-w-[90vw] h-[70vh] min-h-[450px] max-h-[620px] flex flex-col shadow-2xl p-0 gap-0 overflow-hidden border-[3px] border-[#ff6b00] rounded-2xl dark:bg-slate-900 dark:border-[#ff8c00]">
+              <Card className="chatbot-window w-[480px] max-w-[90vw] h-[min(70dvh,calc(100dvh-112px))] min-h-[min(420px,calc(100dvh-112px))] max-h-[min(620px,calc(100dvh-112px))] flex flex-col shadow-2xl p-0 gap-0 overflow-hidden border-[3px] border-[#ff6b00] rounded-2xl dark:bg-slate-900 dark:border-[#ff8c00]">
                 {/* Header — Orange */}
                 <div className="flex items-center justify-between px-4 py-3 bg-orange-600 text-white rounded-t-xl shrink-0">
                   <div className="flex items-center gap-3">
@@ -973,7 +973,7 @@ export function Chatbot() {
                   <div className="py-2 px-3 bg-gray-50 dark:bg-slate-950 border-b dark:border-slate-800 shrink-0">
                     {/* Header with Icon */}
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
                       <h4 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                         Suggested Topics
                       </h4>

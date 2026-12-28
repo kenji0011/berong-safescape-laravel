@@ -92,6 +92,7 @@
 }
 
 @theme inline {
+  --breakpoint-xs: 25rem;
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -162,10 +163,10 @@
   }
 
   .chatbot-window {
-    width: 450px !important;
-    height: 80vh !important;
-    min-height: 470px !important;
-    max-height: none !important;
+    width: min(450px, calc(100vw - 32px)) !important;
+    height: min(80dvh, calc(100dvh - 112px)) !important;
+    min-height: min(420px, calc(100dvh - 112px)) !important;
+    max-height: calc(100dvh - 112px) !important;
   }
 }
 
@@ -177,10 +178,10 @@
   }
 
   .chatbot-window {
-    width: calc(100vw - 24px) !important;
-    height: 75vh !important;
-    min-height: 420px !important;
-    max-height: none !important;
+    width: calc(100vw - 16px) !important;
+    height: min(75dvh, calc(100dvh - 96px)) !important;
+    min-height: min(360px, calc(100dvh - 96px)) !important;
+    max-height: calc(100dvh - 96px) !important;
   }
 }
 

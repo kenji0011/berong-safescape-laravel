@@ -23,9 +23,7 @@ export function HeroSection() {
         offset: ["start start", "end start"],
     });
 
-    const bgY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 150]);
-    const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-    const contentY = useTransform(scrollYProgress, [0, 0.6], [0, reduceMotion ? 0 : 80]);
+    const bgY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 120]);
 
     // Staggered word animation
     const headlineWords = ["Learn", "Fire", "Safety.", "Save", "Lives."];
@@ -33,39 +31,21 @@ export function HeroSection() {
     return (
         <section
             ref={sectionRef}
-            className="relative w-full min-h-[50vh] sm:min-h-[65vh] flex flex-col items-center justify-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-slate-200/80 dark:border-slate-800/80 shadow-xl mb-8 sm:mb-12"
+            className="relative w-full min-h-[50vh] sm:min-h-[62vh] flex flex-col items-center justify-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-slate-200/80 dark:border-slate-800/80 shadow-xl mb-8 sm:mb-12"
         >
-            {/* === Animated Background === */}
+            {/* === Clean Subtle Layered Background === */}
             <motion.div
-                className="absolute inset-0 z-0 bg-slate-50 dark:bg-[#0B1120] transition-colors duration-500"
+                className="absolute inset-0 z-0 bg-gradient-to-br from-slate-50 via-white to-orange-50/70 dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#1A1015] transition-colors duration-500"
                 style={{ y: bgY, willChange: "transform" }}
             >
-                {/* Modern Glow Effects */}
-                <motion.div
-                    className="absolute top-[-20%] right-[-10%] w-[60%] h-[60%] bg-red-600/20 rounded-full blur-[120px]"
-                    animate={reduceMotion ? {} : {
-                        x: [0, 30, 0],
-                        y: [0, -20, 0],
-                        scale: [1, 1.1, 1],
-                    }}
-                    transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                />
-                <motion.div
-                    className="absolute bottom-[-20%] left-[-10%] w-[50%] h-[50%] bg-orange-500/15 rounded-full blur-[100px]"
-                    animate={reduceMotion ? {} : {
-                        x: [0, -20, 0],
-                        y: [0, 15, 0],
-                        scale: [1, 1.2, 1],
-                    }}
-                    transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-                />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(239,68,68,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(249,115,22,0.10),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(239,68,68,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(249,115,22,0.14),transparent_55%)] pointer-events-none" />
 
                 {/* Subtle Grid Pattern */}
-                <div className="absolute inset-0 opacity-[0.05]">
+                <div className="absolute inset-0 opacity-[0.04] dark:opacity-[0.05] text-slate-900 dark:text-white">
                     <div
                         className="absolute inset-0"
                         style={{
-                            backgroundImage: "radial-gradient(circle at 2px 2px, #ffffff 1px, transparent 0)",
+                            backgroundImage: "radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)",
                             backgroundSize: "32px 32px",
                         }}
                     />
@@ -85,10 +65,7 @@ export function HeroSection() {
             )}
 
             {/* === Main Content === */}
-            <motion.div
-                className="relative z-10 flex flex-col items-center text-center px-6 sm:px-10 py-12 sm:py-20 md:py-24 max-w-4xl mx-auto"
-                style={{ opacity: contentOpacity, y: contentY, willChange: "transform, opacity" }}
-            >
+            <div className="relative z-10 flex flex-col items-center text-center px-6 sm:px-10 py-12 sm:py-20 md:py-24 max-w-4xl mx-auto">
                 {/* Badge */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -97,9 +74,9 @@ export function HeroSection() {
                     style={{ willChange: "transform, opacity" }}
                     className="mb-6 sm:mb-8"
                 >
-                    <span className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.15em] sm:tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none hover:-translate-y-0.5 hover:shadow-[0_5px_0_#fca5a5] dark:hover:shadow-[0_5px_0_#7f1d1d] active:translate-y-1 active:shadow-none transition-all duration-150 cursor-default leading-snug">
+                    <span className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.15em] sm:tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none leading-snug">
                         <span className="sm:hidden">BFP — Sta. Cruz</span>
-                        <span className="hidden sm:inline">Bureau of Fire Protection - Sta. Cruz, Laguna</span>
+                        <span className="hidden sm:inline">Bureau of Fire Protection — Sta. Cruz, Laguna</span>
                     </span>
                 </motion.div>
 
@@ -135,7 +112,7 @@ export function HeroSection() {
                     style={{ willChange: "transform, opacity" }}
                     className="text-base sm:text-xl md:text-2xl text-slate-700 dark:text-white/90 font-medium max-w-2xl leading-relaxed mb-8 sm:mb-10 px-2 transition-colors duration-500"
                 >
-                    Empowering every Filipino with interactive fire safety education - 
+                    Empowering every Filipino with interactive fire safety education — 
                     from kids to professionals.
                 </motion.p>
 
@@ -156,7 +133,7 @@ export function HeroSection() {
                         Get Started
                     </button>
                 </motion.div>
-            </motion.div>
+            </div>
         </section>
     );
 }

@@ -1011,7 +1011,7 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                                                         transition={{ delay: 0.22, type: "spring", bounce: 0.55 }}
                                                         className="absolute -top-2.5 -right-1.5 sm:-top-3 sm:-right-2 bg-red-500 text-white text-[8.5px] sm:text-[9.5px] font-black px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-md border-2 border-white dark:border-slate-950 uppercase tracking-tight flex items-center gap-1"
                                                     >
-                                                        <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
                                                         Current Rank
                                                     </motion.div>
                                                 )}

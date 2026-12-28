@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth-context"
 import { playSound } from '@/lib/audio'
 import { useSettings } from "@/lib/settings-context"
 import { Button } from "@/Components/ui/button"
-import { LogOut, User, Menu, X, Home, Users, Briefcase, Baby, Shield, Info, Settings, ChevronDown, ArrowRight, Clock, Sliders, BookOpen, Eye, Focus, Type, Zap, Sun, Moon, ZoomIn, Volume2, Gamepad2, Music, BellRing, Sparkles, MessageCircle } from "lucide-react"
+import { LogOut, User, Menu, X, Home, Users, Briefcase, Baby, Shield, Info, Settings, ChevronDown, ArrowRight, Clock, Sliders, BookOpen, Eye, Focus, Type, Zap, Sun, Moon, ZoomIn, Volume2, Gamepad2, Music, BellRing, MessageCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { NotificationPopover } from "@/Components/ui/notification-popover"
 import { SettingsPanel } from "@/Components/settings-panel"
@@ -304,9 +304,9 @@ export function Navigation() {
                 {/* Branding - Compact on mobile */}
                 <div className="min-w-0 shrink flex flex-col justify-center">
                   <p className="text-white font-extrabold text-[13px] leading-tight sm:text-[15px] whitespace-nowrap">Berong E-Learning</p>
-                  <h1 className="text-yellow-400 font-bold leading-tight text-[0.65rem] sm:text-xs hidden sm:block truncate">
+                  <p className="text-yellow-300 font-bold leading-tight text-[0.65rem] sm:text-xs hidden sm:block truncate">
                     Fire Safety Education Platform
-                  </h1>
+                  </p>
                 </div>
               </Link>
             </div>
@@ -429,7 +429,7 @@ export function Navigation() {
                       style={{
                         viewTransitionName: isNavigatingToProfile ? 'profile-avatar-morph' : 'none'
                       }}
-                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#facc15] border-[3px] border-white text-white shadow-[0_4px_0_#ca8a04] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#ca8a04] active:translate-y-1 active:scale-90 active:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer"
+                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#facc15] border-[3px] border-white text-slate-900 shadow-[0_4px_0_#ca8a04] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#ca8a04] active:translate-y-1 active:scale-90 active:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer"
                     >
                       <User className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
                     </Link>
@@ -529,7 +529,7 @@ export function Navigation() {
                           <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                         </DropdownMenuItem>
 
-                        <div className="h-[1px] bg-slate-100 dark:border-slate-800 my-1 transition-colors" />
+                        <div className="h-[1px] bg-slate-100 dark:bg-slate-800 my-1 transition-colors" />
 
                         {/* About Link */}
                         <Link href="/about" className="block w-full outline-none">
@@ -556,9 +556,9 @@ export function Navigation() {
                 </div>
               )}
 
-              {/* Mobile Sign In Button - visible when not authenticated */}
+              {/* Mobile & Tablet Sign In Button - visible below lg when not authenticated */}
               {!isAuthenticated && (
-                <Link href="/login" className="sm:hidden bg-yellow-400 border-[3px] border-white text-red-600 font-extrabold px-4 py-1.5 rounded-full shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-none transition-all duration-200 active:duration-75 text-[0.6875rem] tracking-wide shrink-0 whitespace-nowrap">
+                <Link href="/login" className="lg:hidden bg-yellow-400 border-[3px] border-white text-red-700 font-extrabold px-4 sm:px-5 py-1.5 rounded-full shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-none transition-all duration-200 active:duration-75 text-xs sm:text-sm tracking-wide shrink-0 whitespace-nowrap">
                   Sign In
                 </Link>
               )}
@@ -569,7 +569,7 @@ export function Navigation() {
                 aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-menu"
-                className={`lg:hidden flex items-center justify-center h-10 w-10 sm:h-12 sm:w-12 rounded-[14px] shrink-0 transition-all duration-200 active:scale-90 outline-none bg-yellow-400 border-[3px] border-white text-white ${
+                className={`lg:hidden flex items-center justify-center h-10 w-10 sm:h-12 sm:w-12 rounded-[14px] shrink-0 transition-all duration-200 active:scale-90 outline-none bg-yellow-400 border-[3px] border-white text-slate-900 ${
                   mobileMenuOpen 
                     ? "translate-y-1 shadow-[0_0px_0_#b45309]" 
                     : "shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-[0_0px_0_#b45309]"
@@ -590,7 +590,7 @@ export function Navigation() {
           {/* Caret pointing up to the hamburger */}
           <div className="absolute -top-2.5 right-3 w-5 h-5 bg-white/95 dark:bg-slate-900/95 rotate-45 rounded-[3px] z-[-1] border-l-2 border-t-2 border-slate-200/80 dark:border-slate-800 pointer-events-none"></div>
           
-          <div className="max-h-[calc(100vh-120px)] overflow-y-auto py-3 flex flex-col scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 scrollbar-track-transparent">
+          <div className="max-h-[calc(100dvh-112px)] overflow-y-auto py-3 flex flex-col scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 scrollbar-track-transparent">
             <Link
               href="/"
               className={`flex items-center gap-4 px-6 py-3.5 font-bold text-[0.9375rem] transition-colors ${url === '/' ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
@@ -679,8 +679,22 @@ export function Navigation() {
               <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
             </button>
 
-            {/* Mobile User Info */}
-            {isAuthenticated && (
+            {/* Mobile User Info or Guest Sign In */}
+            {!isAuthenticated ? (
+              <>
+                <div className="h-[1px] bg-slate-200 dark:bg-slate-800 w-full my-2"></div>
+                <div className="px-6 py-2">
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-yellow-400 border-[2px] border-white text-red-700 font-extrabold text-sm shadow-[0_3px_0_#b45309] active:translate-y-0.5 active:shadow-none transition-all"
+                  >
+                    Sign In to SafeScape
+                    <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+                  </Link>
+                </div>
+              </>
+            ) : (
               <>
                 <div className="h-[1px] bg-slate-200 dark:bg-slate-800 w-full my-2"></div>
                 
@@ -699,13 +713,13 @@ export function Navigation() {
                         }}
                         className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-yellow-400 border-[3px] border-white flex items-center justify-center shadow-[0_3px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_4px_0_#b45309] active:translate-y-0.5 active:shadow-[0_0px_0_#b45309] transition-all cursor-pointer shrink-0"
                       >
-                        <User className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={2.5} />
+                        <User className="h-5 w-5 sm:h-6 sm:w-6 text-slate-900" strokeWidth={2.5} />
                       </div>
                     </Link>
                     
                     {/* Dark Badge for role */}
                     <div className="bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 flex flex-col justify-center border border-slate-200 dark:border-slate-700 shadow-inner">
-                      <p className="text-slate-800 dark:text-white font-bold text-[0.6875rem] sm:text-xs leading-tight drop-shadow-sm truncate max-w-[80px] sm:max-w-[100px]">{user?.name || "User"}</p>
+                      <p className="text-slate-800 dark:text-white font-bold text-[0.6875rem] sm:text-xs leading-tight drop-shadow-sm truncate max-w-[130px] sm:max-w-[160px]">{user?.name || "User"}</p>
                       <p className="text-yellow-600 dark:text-yellow-400 font-semibold text-[0.625rem] sm:text-xs leading-tight capitalize drop-shadow-sm truncate">{user?.role || "Role"}</p>
                     </div>
                   </div>

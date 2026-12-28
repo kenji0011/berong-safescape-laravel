@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Head } from '@inertiajs/react'
-import { Hammer, RefreshCw, AlertTriangle } from 'lucide-react'
+import { Hammer, RefreshCw } from 'lucide-react'
 
 interface MaintenanceProps {
   message: string
@@ -52,17 +52,15 @@ export default function Maintenance({ message, until }: MaintenanceProps) {
   }, [until])
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans select-none">
+    <div className="min-h-dvh bg-slate-900 flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans select-none">
       <Head>
         <title>Under Maintenance - SafeScape</title>
         <meta name="description" content="SafeScape is currently undergoing scheduled maintenance." />
       </Head>
 
-      {/* Modern Background Effects */}
+      {/* Subtle Background Accents */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        {/* Radial Glows */}
-        <div className="absolute top-[-20%] left-[-20%] w-[60vw] h-[60vw] bg-amber-500/10 blur-[120px] rounded-full animate-pulse" style={{ animationDuration: '8s' }} />
-        <div className="absolute bottom-[-20%] right-[-20%] w-[60vw] h-[60vw] bg-orange-600/10 blur-[120px] rounded-full animate-pulse" style={{ animationDuration: '10s' }} />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(245,158,11,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(234,88,12,0.10),transparent_55%)]" />
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:24px_24px]" />
       </div>
@@ -110,21 +108,6 @@ export default function Maintenance({ message, until }: MaintenanceProps) {
           Berong E-Learning Platform
         </div>
       </div>
-
-      {/* Local keyframes style for slower animation */}
-      <style>{`
-        @keyframes bounceSlow {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-8px);
-          }
-        }
-        .animate-bounce-slow {
-          animation: bounceSlow 3s ease-in-out infinite;
-        }
-      `}</style>
     </div>
   )
 }

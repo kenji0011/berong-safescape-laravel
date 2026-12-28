@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 import { Link } from '@inertiajs/react';
-import { Briefcase, Users, Baby, Flame } from 'lucide-react';
+import { Briefcase, Users, Baby, Lock } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { FeaturedCardsSkeleton } from '@/Components/dashboard-skeletons';
 
@@ -160,8 +160,9 @@ function AnimatedFeaturedCard({
         {/* Action Button */}
         <div className="mt-auto pt-6 transition-all duration-500">
           {isRestricted ? (
-            <div className="w-full bg-slate-100 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 font-extrabold text-xs sm:text-sm py-3.5 sm:py-4 rounded-xl flex items-center justify-center tracking-[0.15em] uppercase cursor-not-allowed">
-              🔒 Locked
+            <div className="w-full bg-slate-100 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 font-extrabold text-xs sm:text-sm py-3.5 sm:py-4 rounded-xl flex items-center justify-center gap-2 tracking-[0.15em] uppercase cursor-not-allowed">
+              <Lock className="h-4 w-4" strokeWidth={2.5} />
+              Locked
             </div>
           ) : (
             <div className={`w-full bg-gradient-to-r ${card.gradient} text-white font-black text-xs sm:text-sm py-3.5 sm:py-4 rounded-xl ${card.btnShadow} transition-all flex items-center justify-center tracking-[0.15em] uppercase ${isRestricted ? '' : `${card.btnShadowHover} group-hover/card:-translate-y-1`}`}>
@@ -230,7 +231,8 @@ function MobileAnimatedCard({
       {/* Full Width Mobile Button */}
       {isRestricted ? (
         <div className="mt-4 w-full bg-slate-300 dark:bg-slate-600 text-slate-500 dark:text-slate-400 font-extrabold text-xs py-3 rounded-xl flex items-center justify-center gap-2 tracking-wide uppercase cursor-not-allowed">
-          🔒 Locked
+          <Lock className="h-3.5 w-3.5" strokeWidth={2.5} />
+          Locked
         </div>
       ) : (
         <div className={`mt-4 w-full bg-gradient-to-r ${card.gradient} text-white font-black text-xs py-3 rounded-xl ${card.btnShadow} transition-all group-hover:-translate-y-0.5 ${card.btnShadowHover} group-active:translate-y-[3px] group-active:shadow-none flex items-center justify-center tracking-wide uppercase`}>
@@ -329,7 +331,7 @@ export function FeaturedCards({ serverUser }: { serverUser?: ServerUser | null }
         style={{ willChange: "transform, opacity" }}
         className="text-center mb-10 sm:mb-14"
       >
-        <div className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] mb-6 select-none hover:-translate-y-0.5 hover:shadow-[0_5px_0_#fca5a5] dark:hover:shadow-[0_5px_0_#7f1d1d] active:translate-y-1 active:shadow-none transition-all duration-150 cursor-default">
+        <div className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] mb-6 select-none">
           <span>Choose Your Path</span>
         </div>
         <h2 className="text-3xl sm:text-5xl font-black text-slate-800 dark:text-white tracking-tight">
@@ -356,19 +358,27 @@ export function FeaturedCards({ serverUser }: { serverUser?: ServerUser | null }
             visibleCards.length === 1
               ? 'grid-cols-1 max-w-md mx-auto'
               : visibleCards.length === 2
-                ? 'grid-cols-2 max-w-4xl mx-auto'
-                : 'grid-cols-3 max-w-6xl mx-auto'
+                ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
+                : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto'
           }`}
         >
           {visibleCards.map((card, index) => (
-            <AnimatedFeaturedCard
+            <div
               key={card.id}
-              card={card}
-              index={index}
-              reduceMotion={reduceMotion}
-              isBento={visibleCards.length >= 3}
-              isRestricted={isCardRestricted(card)}
-            />
+              className={
+                visibleCards.length === 3 && index === 2
+                  ? 'md:col-span-2 md:max-w-md md:mx-auto md:w-full lg:col-span-1 lg:max-w-none'
+                  : 'w-full'
+              }
+            >
+              <AnimatedFeaturedCard
+                card={card}
+                index={index}
+                reduceMotion={reduceMotion}
+                isBento={visibleCards.length >= 3}
+                isRestricted={isCardRestricted(card)}
+              />
+            </div>
           ))}
         </div>
       )}

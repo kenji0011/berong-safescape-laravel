@@ -369,7 +369,7 @@ export default function ProfilePage() {
           className="mb-6 sm:mb-8 bg-white dark:bg-slate-900 rounded-[1.5rem] sm:rounded-[2rem] border-[3px] border-slate-200 dark:border-slate-800 shadow-[0_8px_0_#cbd5e1] dark:shadow-[0_8px_0_#0f172a] overflow-hidden transition-all relative z-10"
         >
           {/* Cover color band */}
-          <div className="h-28 sm:h-36 bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 dark:from-rose-800 dark:via-orange-850 dark:to-amber-600 relative overflow-hidden">
+          <div className="h-28 sm:h-36 bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 dark:from-rose-800 dark:via-orange-800 dark:to-amber-600 relative overflow-hidden">
             {/* Grid pattern overlay */}
             <div className="absolute inset-0 opacity-15 bg-[linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] bg-[size:14px_24px]" />
             <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/10 blur-xl" />
@@ -403,12 +403,12 @@ export default function ProfilePage() {
                   
                   {/* Hover Edit Overlay */}
                   <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity rounded-full">
-                    <Camera className="h-6 w-6 text-white animate-pulse" strokeWidth={2.5} />
+                    <Camera className="h-6 w-6 text-white" strokeWidth={2.5} />
                   </div>
                 </div>
                 {/* Plus/Edit Icon Badge */}
                 <div className="absolute bottom-0 right-0 h-7 w-7 sm:h-8 sm:w-8 bg-yellow-400 hover:bg-yellow-500 rounded-full border-4 border-white dark:border-slate-900 flex items-center justify-center shadow-md transition-transform group-hover:scale-110">
-                  <Camera className="text-white h-3.5 w-3.5" strokeWidth={3} />
+                  <Camera className="text-slate-900 h-3.5 w-3.5" strokeWidth={3} />
                 </div>
               </button>
               

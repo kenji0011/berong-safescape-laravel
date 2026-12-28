@@ -3,7 +3,7 @@
 import type React from "react"
 
 import { useState, Suspense, lazy } from "react"
-import { router, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/Components/ui/button"
 import { Input } from "@/Components/ui/input"
@@ -11,10 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Com
 import { Label } from "@/Components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs"
 import { Alert, AlertDescription } from "@/Components/ui/alert"
-import { Shield, AlertCircle, Loader2, KeyRound, Eye, EyeOff, ArrowLeft, CheckCircle2, XCircle, Lock, User, MapPin, Mail, FileText, Flame, Award, ShieldCheck } from "lucide-react"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/Components/ui/dialog"
-import { Link } from '@inertiajs/react';
-import Image from '@/Components/Image';
+import { Shield, AlertCircle, Loader2, KeyRound, Eye, EyeOff, ArrowLeft, CheckCircle2, XCircle } from "lucide-react"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/Components/ui/dialog"
 import { motion } from "motion/react"
 
 const RegistrationWizard = lazy(() => import("@/Components/registration-wizard").then(m => ({ default: m.RegistrationWizard })))
@@ -321,13 +319,15 @@ function AuthContent() {
   }
 
   return (
-    <div className="min-h-dvh bg-white dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] flex flex-col items-center p-4 sm:p-6 relative transition-colors duration-500">
+    <>
+    <Head title="Sign In — Berong SafeScape" />
+    <div className="min-h-dvh bg-white dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] flex flex-col items-center p-3 sm:p-5 relative transition-colors duration-500">
 
 
       {/* Registration Wizard Modal - Full screen overlay */}
       {showRegistrationWizard && (
         <div className="fixed inset-0 z-50 bg-white dark:bg-slate-900 overflow-hidden sm:bg-slate-50 dark:sm:bg-slate-950 sm:bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:sm:bg-[radial-gradient(#1e293b_1px,transparent_1px)] sm:[background-size:16px_16px] sm:flex sm:items-center sm:justify-center sm:p-4 transition-colors duration-500">
-          <div className="w-full max-w-3xl flex flex-col h-full sm:h-auto sm:max-h-[90vh]">
+          <div className="w-full max-w-3xl flex flex-col h-full sm:h-auto sm:max-h-[90dvh]">
             <Suspense fallback={
               <div className="flex flex-col items-center justify-center p-8 h-64 my-auto">
                 <Loader2 className="h-8 w-8 animate-spin text-orange-500 mb-2" />
@@ -340,14 +340,14 @@ function AuthContent() {
         </div>
       )}
 
-      <div className="w-full max-w-5xl z-10 relative flex flex-col lg:flex-row items-center gap-6 sm:gap-10 lg:gap-16 my-auto py-4 sm:py-8">
+      <div className="w-full max-w-5xl z-10 relative flex flex-col lg:flex-row items-center gap-5 sm:gap-8 lg:gap-14 my-auto py-2 sm:py-4">
         {/* Left Side — Branding & Highlights */}
         <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left">
-          <div className="flex justify-center lg:justify-start gap-3 sm:gap-4 mb-3 sm:mb-6">
-            <div className="h-14 w-14 sm:h-20 sm:w-20 bg-white dark:bg-slate-900 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.12)] border border-slate-100 dark:border-slate-800 flex items-center justify-center p-2 flex-shrink-0 transition-colors">
+          <div className="flex justify-center lg:justify-start gap-3 sm:gap-4 mb-3 sm:mb-5">
+            <div className="h-14 w-14 sm:h-18 sm:w-18 bg-white dark:bg-slate-900 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.12)] border border-slate-100 dark:border-slate-800 flex items-center justify-center p-2 flex-shrink-0 transition-colors">
               <img src="/bfp-logo-red.webp" alt="BFP Logo" width="72" height="72" className="object-contain w-full h-full" />
             </div>
-            <div className="h-14 w-14 sm:h-20 sm:w-20 bg-white dark:bg-slate-900 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.12)] border border-slate-100 dark:border-slate-800 flex items-center justify-center p-2 flex-shrink-0 transition-colors">
+            <div className="h-14 w-14 sm:h-18 sm:w-18 bg-white dark:bg-slate-900 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.12)] border border-slate-100 dark:border-slate-800 flex items-center justify-center p-2 flex-shrink-0 transition-colors">
               <img
                 src="/philippine-flag-seal.webp"
                 alt="Philippine Seal"
@@ -359,26 +359,26 @@ function AuthContent() {
           </div>
           <h1 className="text-3xl sm:text-5xl xl:text-6xl font-black text-[#d60000] dark:text-red-500 mb-2 sm:mb-3 tracking-tight transition-colors">Berong E-Learning</h1>
           <div className="inline-flex items-center justify-center px-4 sm:px-5 py-1.5 bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 rounded-full shadow-sm transition-colors">
-            <p className="text-[10px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest text-center leading-tight">BFP Sta Cruz Fire Safety Education</p>
+            <p className="text-[10px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest text-center leading-tight">BFP Sta. Cruz Fire Safety Education</p>
           </div>
         </div>
 
         {/* Right Side — Login Card */}
         <div className="w-full max-w-md flex-shrink-0">
-        <Card className="border-[2px] sm:border-[3px] border-[#fb923c] dark:border-orange-500/60 rounded-3xl sm:rounded-[2.5rem] shadow-2xl bg-white dark:bg-slate-900 overflow-hidden relative pb-2 sm:pb-4 mx-auto w-full transition-colors duration-500">
+        <Card className="border-[2px] sm:border-[3px] border-[#fb923c] dark:border-orange-500/60 rounded-3xl sm:rounded-[2.25rem] shadow-2xl bg-white dark:bg-slate-900 overflow-hidden relative pb-2 sm:pb-3 mx-auto w-full transition-colors duration-500">
 
-          <CardHeader className="pt-6 sm:pt-8 pb-0 sm:pb-2 relative z-10 px-5 sm:px-8">
-            <div className="flex flex-col items-center mb-1 sm:mb-2">
-              <div className="mx-auto w-10 h-10 sm:w-12 sm:h-12 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-2xl flex items-center justify-center mb-2 sm:mb-3 transition-colors">
+          <CardHeader className="pt-5 sm:pt-6 pb-0 sm:pb-1 relative z-10 px-5 sm:px-7">
+            <div className="flex flex-col items-center mb-1">
+              <div className="mx-auto w-10 h-10 sm:w-11 sm:h-11 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-2xl flex items-center justify-center mb-2 transition-colors">
                 <Shield className="h-5 w-5 sm:h-6 sm:w-6 text-[#d60000] dark:text-red-500" />
               </div>
               <CardTitle className="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight text-center transition-colors">Access your Account</CardTitle>
             </div>
-            <CardDescription className="text-center text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm transition-colors mt-1">Sign in or create an account to access learning materials</CardDescription>
+            <CardDescription className="text-center text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm transition-colors mt-0.5">Sign in or create an account to access learning materials</CardDescription>
           </CardHeader>
-          <CardContent className="relative z-10 px-5 sm:px-8">
+          <CardContent className="relative z-10 px-5 sm:px-7 pt-3">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl h-11 sm:h-14 mb-4 sm:mb-6 transition-colors relative border border-slate-200/70 dark:border-slate-700/70">
+              <TabsList className="grid w-full grid-cols-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl h-11 sm:h-12 mb-3 sm:mb-4 transition-colors relative border border-slate-200/70 dark:border-slate-700/70">
                 <TabsTrigger value="login" className="relative z-10 w-full h-full rounded-xl font-black text-slate-700 dark:text-slate-200 text-xs sm:text-sm data-[state=active]:text-white dark:data-[state=active]:text-white data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent data-[state=active]:shadow-none border-transparent outline-none transition-colors duration-300 hover:text-slate-900 dark:hover:text-white">
                   {activeTab === 'login' && (
                     <motion.div
@@ -403,8 +403,8 @@ function AuthContent() {
 
 
               {/* Login Tab */}
-              <TabsContent value="login" className="min-h-[300px] sm:min-h-[340px] flex flex-col justify-center mt-0 animate-in fade-in-0 slide-in-from-left-4 duration-300">
-                <form onSubmit={handleLogin} className="space-y-2 sm:space-y-4">
+              <TabsContent value="login" className="min-h-[260px] sm:min-h-[290px] flex flex-col justify-center mt-0 animate-in fade-in-0 slide-in-from-left-4 duration-300">
+                <form onSubmit={handleLogin} className="space-y-2.5 sm:space-y-3.5">
                   <div className="space-y-1 sm:space-y-1.5">
                     <Label htmlFor="login-username" className="text-xs font-black text-slate-700 dark:text-slate-300 ml-1 uppercase tracking-wider transition-colors">Username</Label>
                     <Input
@@ -491,19 +491,19 @@ function AuthContent() {
                     {loading ? "Signing in..." : "Log In"}
                   </button>
 
-                  <div className="flex flex-col items-center gap-0 sm:gap-2 pt-2 sm:pt-6 pb-0 sm:pb-2">
+                  <div className="flex flex-col items-center gap-0 sm:gap-1 pt-2 sm:pt-3 pb-0">
                     <Link href="/">
                       <Button variant="ghost" className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md sm:rounded-lg h-7 sm:h-8 px-2 sm:px-3 transition-colors">
                         <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1.5 text-slate-400 dark:text-slate-500" />
-                        Back to Dashboard
+                        Back to Home
                       </Button>
                     </Link>
                   </div>
                 </form>
               </TabsContent>
 
-              <TabsContent value="register" className="min-h-[300px] sm:min-h-[340px] flex flex-col justify-center mt-0 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-                <div className="space-y-3 sm:space-y-4 py-2 sm:py-4">
+              <TabsContent value="register" className="min-h-[260px] sm:min-h-[290px] flex flex-col justify-center mt-0 animate-in fade-in-0 slide-in-from-right-4 duration-300">
+                <div className="space-y-3 sm:space-y-4 py-2 sm:py-3">
                   <div className="text-center">
                     <h3 className="text-base sm:text-lg font-black text-slate-800 dark:text-white mb-1 tracking-tight transition-colors">Create Your Account</h3>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mb-3 sm:mb-4 transition-colors">
@@ -523,11 +523,11 @@ function AuthContent() {
                     Registration includes a quick fire safety assessment to personalize your learning experience.
                   </p>
                   
-                  <div className="flex flex-col items-center pt-2">
+                  <div className="flex flex-col items-center pt-1">
                     <Link href="/">
                       <Button variant="ghost" className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-8 px-3 transition-colors">
                         <ArrowLeft className="h-3.5 w-3.5 mr-1.5 text-slate-400 dark:text-slate-500" />
-                        Back to Dashboard
+                        Back to Home
                       </Button>
                     </Link>
                   </div>
@@ -745,10 +745,10 @@ function AuthContent() {
         <Dialog open={showOverwriteConfirm} onOpenChange={setShowOverwriteConfirm}>
           <DialogContent showCloseButton={false} className="max-w-[90vw] sm:max-w-md bg-white dark:bg-slate-900 border-none rounded-[2rem] p-0 overflow-hidden shadow-2xl transition-colors duration-500">
             <div className="bg-amber-500 dark:bg-amber-600 p-6 text-center border-b-[6px] border-white/20 dark:border-black/20">
-              <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl transform rotate-3 overflow-hidden p-2 transition-colors">
-                <Shield className="h-10 w-10 text-amber-600 dark:text-amber-500 animate-pulse" strokeWidth={2.5} />
+              <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl overflow-hidden p-2 transition-colors">
+                <Shield className="h-10 w-10 text-amber-600 dark:text-amber-500" strokeWidth={2.5} />
               </div>
-              <DialogTitle className="text-2xl font-black text-white uppercase tracking-tight italic drop-shadow-md">Active Session Detected</DialogTitle>
+              <DialogTitle className="text-2xl font-black text-white uppercase tracking-tight drop-shadow-md">Active Session Detected</DialogTitle>
             </div>
             <div className="p-6 sm:p-8 text-center">
               <DialogDescription className="text-slate-500 dark:text-slate-400 font-bold text-base sm:text-lg leading-relaxed mb-6 transition-colors">
@@ -778,12 +778,13 @@ function AuthContent() {
         </div>
       </div>
     </div>
+    </>
   )
 }
 
 function AuthLoading() {
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] flex items-center justify-center p-4 transition-colors duration-500">
+    <div className="min-h-dvh bg-white dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] flex items-center justify-center p-4 transition-colors duration-500">
       <div className="flex flex-col items-center gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
         <p className="text-slate-500 dark:text-slate-400 font-medium">Loading platform...</p>

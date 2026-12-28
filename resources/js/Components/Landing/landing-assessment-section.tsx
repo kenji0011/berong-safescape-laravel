@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { motion, useInView, useReducedMotion } from "motion/react"
+import { motion, useInView } from "motion/react"
 import { router } from '@inertiajs/react';
 import axios from 'axios';
 import { Button } from "@/Components/ui/button"
@@ -10,7 +10,6 @@ import {
     Lock,
     Trophy,
     Loader2,
-    LogIn,
     X,
     Download,
     Shield
@@ -76,7 +75,6 @@ export function LandingAssessmentSection({ serverUser }: LandingAssessmentProps 
     const certificateRef = useRef<HTMLDivElement>(null)
     const sectionRef = useRef<HTMLDivElement>(null)
     const isInView = useInView(sectionRef, { once: true, margin: "-100px" })
-    const prefersReducedMotion = useReducedMotion()
 
     // Format date properly
     const formatDate = (dateString?: string) => {
@@ -187,10 +185,8 @@ export function LandingAssessmentSection({ serverUser }: LandingAssessmentProps 
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="w-full bg-gradient-to-br from-slate-100 via-slate-50 to-orange-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 rounded-[2rem] sm:rounded-[2.5rem] py-10 sm:py-14 lg:py-16 px-6 sm:px-10 lg:px-12 border border-slate-200/80 dark:border-slate-700/50 shadow-sm relative overflow-hidden transition-colors duration-500"
         >
-            {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-orange-200/30 dark:bg-orange-900/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-80 h-80 bg-red-200/20 dark:bg-red-900/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4" />
-            {/* Dot pattern */}
+            {/* Subtle Radial Wash & Dot Pattern */}
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(239,68,68,0.08),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(239,68,68,0.08),transparent_55%)] pointer-events-none" />
             <div className="absolute inset-0 opacity-[0.03]" style={{
                 backgroundImage: "radial-gradient(circle at 2px 2px, rgba(0,0,0,0.4) 1px, transparent 0)",
                 backgroundSize: "24px 24px",
@@ -202,7 +198,7 @@ export function LandingAssessmentSection({ serverUser }: LandingAssessmentProps 
                         initial={{ opacity: 0, y: 15 }}
                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                         transition={{ duration: 0.5, delay: 0.15 }}
-                        className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] mb-4 select-none hover:-translate-y-0.5 hover:shadow-[0_5px_0_#fca5a5] dark:hover:shadow-[0_5px_0_#7f1d1d] active:translate-y-1 active:shadow-none transition-all duration-150 cursor-default"
+                        className="inline-flex items-center gap-2 px-5 py-1.5 sm:py-2 rounded-full bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] mb-4 select-none"
                     >
                         <span>Certification</span>
                     </motion.div>

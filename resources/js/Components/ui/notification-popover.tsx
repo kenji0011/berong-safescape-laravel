@@ -512,7 +512,7 @@ export function NotificationPopover({
                            <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-black ${
                              filter === option.id
                                ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
-                               : "bg-slate-100 text-slate-500 dark:bg-slate-850 dark:text-slate-400"
+                               : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                            }`}>
                              {count}
                            </span>

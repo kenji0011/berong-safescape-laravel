@@ -339,7 +339,7 @@ const KidsDashboardPage = ({ modules, progress }: KidsPageProps) => {
               contents={allContent}
               activeMorphCardId={activeMorphCardId}
               onCardClick={handleContentClick}
-              emptyMessage="No content available yet. Check back soon! 🎉"
+              emptyMessage="No content available yet. Check back soon!"
             />
           </Deferred>
           

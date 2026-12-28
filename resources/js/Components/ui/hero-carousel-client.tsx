@@ -5,6 +5,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Autoplay from "embla-carousel-autoplay"
 import { Maximize2 } from "lucide-react"
 import Image from '@/Components/Image';
+import { cn } from '@/lib/utils';
 
 const ImageViewerModal = React.lazy(() =>
     import("@/Components/Modals/image-viewer-modal").then((m) => ({ default: m.ImageViewerModal }))
@@ -29,6 +30,7 @@ export function HeroCarouselClient({ images }: HeroCarouselClientProps) {
     const [isViewerOpen, setIsViewerOpen] = useState(false)
     const [selectedImage, setSelectedImage] = useState<CarouselImage | null>(null)
     const [api, setApi] = useState<CarouselApi>()
+    const [currentSlide, setCurrentSlide] = useState(0)
     // Load only the LCP slide (index 0) initially so off-screen slides never compete for Slow 4G bandwidth
     const [loadedSlides, setLoadedSlides] = useState<Set<number>>(() => new Set([0]))
 
@@ -71,11 +73,13 @@ export function HeroCarouselClient({ images }: HeroCarouselClientProps) {
 
         const handleSelect = () => {
             const current = api.selectedScrollSnap()
+            setCurrentSlide(current)
             const nextIdx = (current + 1) % images.length
             const prevIdx = (current - 1 + images.length) % images.length
             markSlidesLoaded([current, nextIdx, prevIdx])
         }
 
+        handleSelect()
         api.on("select", handleSelect)
         return () => {
             api.off("select", handleSelect)
@@ -99,7 +103,7 @@ export function HeroCarouselClient({ images }: HeroCarouselClientProps) {
                         const shouldRenderImage = loadedSlides.has(index)
                         return (
                             <CarouselItem key={image.id}>
-                                <div className="relative isolate w-full aspect-video overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-200 dark:border-slate-800 group/slide bg-slate-200 dark:bg-slate-800 transition-colors duration-500">
+                                <div className="relative isolate w-full aspect-[4/3] sm:aspect-video sm:max-h-[calc(100dvh-160px)] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-200 dark:border-slate-800 group/slide bg-slate-200 dark:bg-slate-800 transition-colors duration-500">
                                     {shouldRenderImage && (
                                         <Image
                                             src={image.imageUrl}
@@ -115,13 +119,13 @@ export function HeroCarouselClient({ images }: HeroCarouselClientProps) {
                                     )}
 
                                     {/* Gradient Overlay - Bottom Left aligned */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent flex flex-col justify-end items-start p-6 pb-10 sm:p-10 sm:pb-14 md:p-12 md:pb-16 pointer-events-none rounded-[2rem] sm:rounded-[2.5rem]">
+                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/50 to-transparent flex flex-col justify-end items-start p-6 pb-10 sm:p-10 sm:pb-14 md:p-12 md:pb-16 pointer-events-none rounded-[2rem] sm:rounded-[2.5rem]">
                                         <div className="relative z-10 text-white w-full max-w-5xl pointer-events-auto transition-[transform,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slide:-translate-y-1">
-                                            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-3 sm:mb-4 drop-shadow-2xl tracking-tight leading-tight">
+                                            <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-2 sm:mb-4 drop-shadow-2xl tracking-tight leading-tight">
                                                 {image.title}
-                                            </h1>
+                                            </h2>
                                             {image.altText && (
-                                                <p className="text-sm sm:text-base md:text-lg font-medium text-gray-200 drop-shadow-md max-w-3xl hidden sm:block leading-relaxed">
+                                                <p className="text-sm sm:text-base md:text-lg font-medium text-slate-100 drop-shadow-md max-w-3xl hidden sm:block leading-relaxed">
                                                     {image.altText}
                                                 </p>
                                             )}
@@ -145,9 +149,32 @@ export function HeroCarouselClient({ images }: HeroCarouselClientProps) {
                         )
                     })}
                 </CarouselContent>
-                {/* Hide arrows on mobile, show on tablet+ */}
-                <CarouselPrevious className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 hidden sm:flex" />
-                <CarouselNext className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 hidden sm:flex" />
+                {/* Navigation Arrows */}
+                <CarouselPrevious className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-10 sm:w-10" />
+                <CarouselNext className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-10 sm:w-10" />
+
+                {/* Slide Indicator Bars */}
+                {images.length > 1 && (
+                    <div className="absolute bottom-4 right-6 sm:bottom-6 sm:right-8 flex items-center gap-1.5 sm:gap-2 z-20 pointer-events-auto">
+                        {images.map((img, index) => (
+                            <button
+                                key={img.id}
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation()
+                                    api?.scrollTo(index)
+                                }}
+                                className={cn(
+                                    "h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer",
+                                    currentSlide === index
+                                        ? "w-6 sm:w-7 bg-yellow-400"
+                                        : "w-1.5 sm:w-2 bg-white/50 hover:bg-white/80"
+                                )}
+                                aria-label={`Go to slide ${index + 1}`}
+                            />
+                        ))}
+                    </div>
+                )}
             </Carousel>
 
             {/* Lazy Image Viewer Modal (only loads when user clicks an image) */}

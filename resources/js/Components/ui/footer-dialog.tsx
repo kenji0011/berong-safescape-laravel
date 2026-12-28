@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { Mail, Phone, MapPin, X, Loader2, Info, HelpCircle, AlertTriangle, ShieldCheck, FileText } from 'lucide-react';
+import { Mail, Phone, MapPin, X, Info, HelpCircle, AlertTriangle, ShieldCheck, FileText } from 'lucide-react';
 
 const DIALOG_DATA = {
   contact: { title: 'Contact Us', description: 'Get in touch with our team for support and inquiries.', Icon: Phone, color: 'text-blue-500' },
@@ -53,6 +53,8 @@ export function FooterDialogContent({ isOpen, onClose, contentType }: FooterDial
             <h3 className="text-xl font-black text-slate-800 dark:text-white">{data.title}</h3>
           </div>
           <button 
+            type="button"
+            aria-label="Close dialog"
             onClick={onClose}
             className="p-2 md:hover:bg-slate-100 md:dark:hover:bg-slate-800 rounded-full text-slate-400 transition-colors"
           >
@@ -61,7 +63,7 @@ export function FooterDialogContent({ isOpen, onClose, contentType }: FooterDial
         </div>
 
         {/* Content */}
-        <div className="p-6 max-h-[60vh] overflow-y-auto scrollbar-hide text-slate-600 dark:text-slate-400">
+        <div className="p-6 max-h-[65dvh] overflow-y-auto scrollbar-hide text-slate-600 dark:text-slate-400">
           <p className="font-bold mb-4">{data.description}</p>
           
           <div className="space-y-4">
@@ -88,7 +90,7 @@ export function FooterDialogContent({ isOpen, onClose, contentType }: FooterDial
                </div>
             )}
             
-            {contentType === 'about' && <p>BFP Berong is a fire safety platform by BFP Sta. Cruz Laguna. We educate through interactive technology.</p>}
+            {contentType === 'about' && <p>Berong SafeScape is a fire safety e-learning platform by BFP Sta. Cruz, Laguna. We educate communities through interactive technology.</p>}
             {contentType === 'faq' && (
               <div className="space-y-6">
                 {[
@@ -115,7 +117,7 @@ export function FooterDialogContent({ isOpen, onClose, contentType }: FooterDial
             )}
             {contentType === 'privacy' && (
               <div className="space-y-6">
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">At BFP Berong, we are committed to protecting your privacy and safeguarding your personal information.</p>
+                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">At Berong SafeScape, we are committed to protecting your privacy and safeguarding your personal information.</p>
                 
                 {[
                   { 
@@ -140,7 +142,7 @@ export function FooterDialogContent({ isOpen, onClose, contentType }: FooterDial
             )}
             {contentType === 'terms' && (
               <div className="space-y-6">
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">These terms govern your use of the BFP Berong educational platform.</p>
+                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">These terms govern your use of the Berong SafeScape educational platform.</p>
                 
                 {[
                   { 
@@ -149,7 +151,7 @@ export function FooterDialogContent({ isOpen, onClose, contentType }: FooterDial
                   },
                   { 
                     title: "Content Ownership", 
-                    text: "All educational content is owned by the Bureau of Fire Protection Sta. Cruz Laguna and is provided for educational purposes." 
+                    text: "All educational content is owned by the Bureau of Fire Protection Sta. Cruz, Laguna and is provided for educational purposes." 
                   }
                 ].map((item, i) => (
                   <div key={i} className="space-y-2">

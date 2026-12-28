@@ -1,24 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform, useInView, useReducedMotion, useSpring, AnimatePresence } from "motion/react";
-import { Link } from '@inertiajs/react';
+import { motion, useScroll, useTransform, useInView, useReducedMotion, AnimatePresence } from "motion/react";
 import {
-    Github,
-    Linkedin,
-    Instagram,
-    Globe,
-    Flame,
     GraduationCap,
     Shield,
     BookOpen,
-    Cpu,
     Gamepad2,
-    Code,
-    Database,
     Brain,
-    Palette,
-    Music,
     ChevronLeft,
     ChevronRight,
     Maximize2,
@@ -29,208 +18,13 @@ import { Button } from "@/Components/ui/button";
 import { FireExtinguishedText, BinaryScrambleText } from "@/Components/Effects";
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/Components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-
-// Team member data
-const teamMembers = [
-    {
-        name: "John Kervin D. Evangelista",
-        roles: ["Project Head", "DevOps", "AI/ML Engineer", "Developer"],
-        image: "/evangelista_1x1.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/Toneejake", label: "GitHub" },
-            { icon: Globe, url: "https://toneejake.tech", label: "Portfolio" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/jkevangelista/", label: "LinkedIn" },
-        ],
-        color: "from-red-500 to-orange-500",
-        roleIcons: [Shield, Code, Brain, Cpu],
-    },
-    {
-        name: "Aedran Gabriel R. Teaño",
-        roles: ["Game Developer", "3D/2D Artist", "Sound Designer"],
-        image: "/teano_1x1.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/Izect", label: "GitHub" },
-            { icon: Instagram, url: "https://www.instagram.com/aedraaann/", label: "Instagram" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/aedran-gabriel-teano-76b38a257/", label: "LinkedIn" },
-        ],
-        color: "from-purple-500 to-pink-500",
-        roleIcons: [Gamepad2, Palette, Music],
-    },
-    {
-        name: "Keinji C. Velina",
-        roles: ["Developer", "Data Scientist", "AI Engineer"],
-        image: "/velina_1x1.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/sitol2", label: "GitHub" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/keinji-velina-423736326/", label: "LinkedIn" },
-        ],
-        color: "from-blue-500 to-cyan-500",
-        roleIcons: [Code, Database, Brain],
-    },
-    {
-        name: "Kean Gabriel E. Salvahan",
-        roles: ["Developer", "UI Designer", "UX Designer"],
-        image: "/salvahan_pr.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/kenji0011", label: "GitHub" },
-            { icon: Globe, url: "https://kenji-v2-beta-green.vercel.app/#about", label: "Portfolio" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/salvahan-kean-gabriel-e-06760537b", label: "LinkedIn" },
-        ],
-        color: "from-emerald-500 to-teal-500",
-        roleIcons: [Cpu, GraduationCap, Palette],
-    },
-    {
-        name: "Prince Genel R. Umali",
-        roles: ["AI Engineer", "Developer", "Data Scientist"],
-        image: "/umali_pr.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/UmaliPrinceGenel", label: "GitHub" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/umali-prince-genel-r-66a60637b/", label: "LinkedIn" },
-        ],
-        color: "from-amber-500 to-yellow-500",
-        roleIcons: [Brain, Cpu, Database],
-    },
-    {
-        name: "Justin Angelo A. Luzande",
-        roles: ["Developer", "UI Designer", "UX Designer"],
-        image: "/luzande_pr.webp",
-        socials: [
-            { icon: Github, url: "#", label: "GitHub" },
-            { icon: Linkedin, url: "#", label: "LinkedIn" },
-        ],
-        color: "from-rose-500 to-pink-500",
-        roleIcons: [Cpu, GraduationCap, Palette],
-    },
-    {
-        name: "Aeron Jhed V. Lachano",
-        roles: ["Game Designer", "Game Developer","Task Master"],
-        image: "/lachano_pr.webp",
-        socials: [
-            { icon: Github, url: "#", label: "GitHub" },
-            { icon: Linkedin, url: "#", label: "LinkedIn" },
-        ],
-        color: "from-indigo-500 to-blue-500",
-        roleIcons: [Palette, Gamepad2],
-    },
-    {
-        name: "Axcel Andrei V. Delos Reyes",
-        roles: ["Game Designer", "Game Developer","Task Master"],
-        image: "/delosreyes_pr.webp",
-        socials: [
-            { icon: Github, url: "#", label: "GitHub" },
-            { icon: Linkedin, url: "#", label: "LinkedIn" },
-        ],
-        color: "from-violet-500 to-purple-500",
-        roleIcons: [Palette, Gamepad2],
-    },
-    {
-        name: "Zyril G. Dela Paz",
-        roles: ["Game Designer", "Game Developer","The Right Call"],
-        image: "/delapaz_pr.webp",
-        socials: [
-            { icon: Github, url: "#", label: "GitHub" },
-            { icon: Linkedin, url: "#", label: "LinkedIn" },
-        ],
-        color: "from-orange-500 to-red-500",
-        roleIcons: [Palette, Gamepad2],
-    },
-    {
-        name: "Allain A. Kumar",
-        roles: ["EDITH Simulation"],
-        image: "/kumar_pr.webp",
-        socials: [
-            { icon: Github, url: "#", label: "GitHub" },
-            { icon: Linkedin, url: "#", label: "LinkedIn" },
-        ],
-        color: "from-cyan-500 to-blue-500",
-        roleIcons: [Cpu],
-    },
-    {
-        name: "Aron Gabriel L. Ogayon",
-        roles: ["AI", "Backend Developer", "EDITH Simulation"],
-        image: "/ogayon_pr.webp",
-        socials: [
-            { icon: Github, url: "#", label: "GitHub" },
-            { icon: Linkedin, url: "#", label: "LinkedIn" },
-        ],
-        color: "from-fuchsia-500 to-purple-500",
-        roleIcons: [Cpu, Code, Cpu],
-    },
-    {
-        name: "Janvher Lucas J. Sarmiento",
-        roles: ["UI Designer", "EDITH Simulation"],
-        image: "/sarmiento_pr.webp",
-        socials: [
-            { icon: Github, url: "#", label: "GitHub" },
-            { icon: Linkedin, url: "#", label: "LinkedIn" },
-        ],
-        color: "from-lime-500 to-green-500",
-        roleIcons: [GraduationCap, Cpu],
-    },
-    {
-        name: "Francis Neil M. Mistica",
-        roles: ["AI/ML Engineer", "Minecraft SMP"],
-        image: "/mistica_pr.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/Kiko915", label: "GitHub" },
-            { icon: Globe, url: "https://francismistica.me", label: "Portfolio" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/devkaiko/", label: "LinkedIn" },
-        ],
-        color: "from-orange-500 to-amber-500",
-        roleIcons: [Cpu],
-    },
-    {
-        name: "Ian Patrick Z. Mesias",
-        roles: ["Research & Communications", "Minecraft SMP"],
-        image: "/mesias_pr.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/imPickleRiick", label: "GitHub" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/ian-patrick-mesias-6a935421b/", label: "LinkedIn" },
-        ],
-        color: "from-pink-500 to-rose-500",
-        roleIcons: [Code],
-    },
-    {
-        name: "Dheyn Michael Orlanda",
-        roles: ["Software Engineer", "Minecraft SMP"],
-        image: "/orlanda_pr.webp",
-        socials: [
-            { icon: Github, url: "https://github.com/Necookie", label: "GitHub" },
-            { icon: Globe, url: "https://necookie.dev", label: "Portfolio" },
-            { icon: Linkedin, url: "https://www.linkedin.com/in/dheyn-michael-orlanda-35b6b931b/", label: "LinkedIn" },
-        ],
-        color: "from-violet-500 to-indigo-500",
-        roleIcons: [Code],
-    },
-];
-
-// Feature Data
-const features = [
-    {
-        icon: BookOpen,
-        title: "E-Learning Modules",
-        description: "Interactive courses for kids tailored to different learning needs.",
-        color: "bg-blue-600 text-white",
-    },
-    {
-        icon: Brain,
-        title: "Chatbot",
-        description: "Ask Berong any question about fire prevention, emergency preparedness, and BFP guidelines.",
-        color: "bg-purple-600 text-white",
-    },
-    {
-        icon: Flame, // Or generic icon, change if needed
-        title: "Fire Simulation",
-        description: "Practice your home fire escape plan with a realistic 3D fire spread simulation (EDITH).",
-        color: "bg-emerald-600 text-white",
-    },
-    {
-        icon: Gamepad2,
-        title: "Educational Games",
-        description: "Play interactive mini-games like Task Master, Hazard Blitz, and more to test your fire safety knowledge.",
-        color: "bg-orange-500 text-white",
-    },
-];
+import {
+    teamMembers,
+    platformFeatures,
+    firefighterSlides,
+    type TeamMember,
+    type PlatformFeature,
+} from "@/lib/about-data";
 
 // Animated Counter Component
 function AnimatedCounter({ value, suffix = "", label, icon: Icon, delay = 0 }: { value: number; suffix?: string; label: string; icon: any; delay?: number }) {
@@ -288,7 +82,7 @@ function FeatureCard({
     index,
     reduceMotion
 }: {
-    feature: { icon: any; title: string; description: string; color: string };
+    feature: PlatformFeature;
     index: number;
     reduceMotion: boolean;
 }) {
@@ -334,37 +128,11 @@ function FeatureCard({
     );
 }
 
-const getGlowColor = (colorStr: string) => {
-    if (colorStr.includes("red-500")) return "rgba(239, 68, 68, 0.35)";
-    if (colorStr.includes("purple-500")) return "rgba(168, 85, 247, 0.35)";
-    if (colorStr.includes("blue-500")) return "rgba(59, 130, 246, 0.35)";
-    if (colorStr.includes("emerald-500")) return "rgba(16, 185, 129, 0.35)";
-    if (colorStr.includes("amber-500")) return "rgba(245, 158, 11, 0.35)";
-    if (colorStr.includes("rose-500")) return "rgba(244, 63, 94, 0.35)";
-    if (colorStr.includes("indigo-500")) return "rgba(99, 102, 241, 0.35)";
-    if (colorStr.includes("violet-500")) return "rgba(139, 92, 246, 0.35)";
-    if (colorStr.includes("orange-500")) return "rgba(249, 115, 22, 0.35)";
-    return "rgba(239, 68, 68, 0.3)";
-};
-
-const getBorderGlowColor = (colorStr: string) => {
-    if (colorStr.includes("red-500")) return "rgb(239, 68, 68)";
-    if (colorStr.includes("purple-500")) return "rgb(168, 85, 247)";
-    if (colorStr.includes("blue-500")) return "rgb(59, 130, 246)";
-    if (colorStr.includes("emerald-500")) return "rgb(16, 185, 129)";
-    if (colorStr.includes("amber-500")) return "rgb(245, 158, 11)";
-    if (colorStr.includes("rose-500")) return "rgb(244, 63, 94)";
-    if (colorStr.includes("indigo-500")) return "rgb(99, 102, 241)";
-    if (colorStr.includes("violet-500")) return "rgb(139, 92, 246)";
-    if (colorStr.includes("orange-500")) return "rgb(249, 115, 22)";
-    return "rgb(239, 68, 68)";
-};
-
 // Static Team Card Component for Mobile / Tablet Viewports
-function StaticTeamCard({ member, index }: { member: typeof teamMembers[0]; index: number }) {
+function StaticTeamCard({ member }: { member: TeamMember; index: number }) {
     return (
         <div className="h-full w-full">
-            <div className="group relative bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[1.75rem] overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 border-2 border-slate-200 dark:border-slate-700 h-full flex flex-col cursor-pointer transition-all duration-300">
+            <div className="group relative bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[1.75rem] overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 border-2 border-slate-200 dark:border-slate-700 h-full flex flex-col transition-all duration-300">
                 {/* Gradient Header */}
                 <div className={`h-28 sm:h-32 bg-gradient-to-r ${member.color} relative overflow-hidden`}>
                     <div className="absolute inset-0 bg-black/20" />
@@ -412,26 +180,29 @@ function StaticTeamCard({ member, index }: { member: typeof teamMembers[0]; inde
                         ))}
                     </div>
 
-                    {/* Social Links */}
-                    <div className="flex justify-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 mt-auto transition-colors">
-                        {member.socials.map((social, socialIndex) => (
-                            <a
-                                key={socialIndex}
-                                href={social.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group/social"
-                            >
-                                <Button
-                                    variant="outline"
-                                    size="icon"
-                                    className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl dark:bg-slate-700 dark:border-slate-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all duration-300 group-hover/social:scale-110"
+                    {/* Social Links — only rendered when member has real profile URLs */}
+                    {member.socials.length > 0 && (
+                        <div className="flex justify-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 mt-auto transition-colors">
+                            {member.socials.map((social, socialIndex) => (
+                                <a
+                                    key={socialIndex}
+                                    href={social.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`${member.name} ${social.label}`}
+                                    className="group/social"
                                 >
-                                    <social.icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                                </Button>
-                            </a>
-                        ))}
-                    </div>
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl dark:bg-slate-700 dark:border-slate-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all duration-300 group-hover/social:scale-110"
+                                    >
+                                        <social.icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    </Button>
+                                </a>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
@@ -488,27 +259,27 @@ function DeveloperTeamCarousel() {
             </div>
 
             {/* Mobile Navigation Dots & Arrow Controls */}
-            <div className="flex sm:hidden items-center justify-center gap-3 mt-2">
+            <div className="flex sm:hidden items-center justify-center gap-2 mt-2">
                 <button
                     type="button"
                     onClick={() => scrollToIndex(Math.max(0, activeIndex - 1))}
                     disabled={activeIndex === 0}
-                    className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed border border-slate-200 dark:border-slate-700 active:scale-95 transition-all"
+                    className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed border border-slate-200 dark:border-slate-700 active:scale-95 transition-all shrink-0"
                     aria-label="Previous developer"
                 >
                     <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap justify-center max-w-[230px]">
                     {teamMembers.map((_, i) => (
                         <button
                             key={i}
                             type="button"
                             onClick={() => scrollToIndex(i)}
-                            className={`h-2.5 rounded-full transition-all duration-300 ${
+                            className={`h-2 rounded-full transition-all duration-300 ${
                                 activeIndex === i 
-                                    ? "w-8 bg-[#d60000] dark:bg-red-500 shadow-sm" 
-                                    : "w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400"
+                                    ? "w-6 bg-[#d60000] dark:bg-red-500 shadow-sm" 
+                                    : "w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400"
                             }`}
                             aria-label={`Go to developer ${i + 1}`}
                         />
@@ -519,7 +290,7 @@ function DeveloperTeamCarousel() {
                     type="button"
                     onClick={() => scrollToIndex(Math.min(teamMembers.length - 1, activeIndex + 1))}
                     disabled={activeIndex === teamMembers.length - 1}
-                    className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed border border-slate-200 dark:border-slate-700 active:scale-95 transition-all"
+                    className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed border border-slate-200 dark:border-slate-700 active:scale-95 transition-all shrink-0"
                     aria-label="Next developer"
                 >
                     <ChevronRight className="w-4 h-4" />
@@ -651,26 +422,29 @@ function TeamCard({ member, index, reduceMotion, progress, totalCards = 9 }: { k
                     ))}
                 </div>
 
-                {/* Social Links */}
-                <div className="flex justify-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 mt-auto transition-colors">
-                    {member.socials.map((social, socialIndex) => (
-                        <a
-                            key={socialIndex}
-                            href={social.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group/social"
-                        >
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl dark:bg-slate-700 dark:border-slate-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all duration-300 group-hover/social:scale-110"
+                {/* Social Links — only rendered when member has real profile URLs */}
+                {member.socials.length > 0 && (
+                    <div className="flex justify-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 mt-auto transition-colors">
+                        {member.socials.map((social, socialIndex) => (
+                            <a
+                                key={socialIndex}
+                                href={social.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${member.name} ${social.label}`}
+                                className="group/social"
                             >
-                                <social.icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                            </Button>
-                        </a>
-                    ))}
-                </div>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl dark:bg-slate-700 dark:border-slate-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all duration-300 group-hover/social:scale-110"
+                                >
+                                    <social.icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                                </Button>
+                            </a>
+                        ))}
+                    </div>
+                )}
             </div>
             </motion.div>
         </motion.div>
@@ -745,45 +519,17 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
 
     const reduceMotion = Boolean(prefersReducedMotion || isMobileViewport);
 
-    // Hero section scroll animation
+    // Hero section subtle mascot motion (no scroll-fade-to-zero)
     const heroRef = useRef(null);
     const { scrollYProgress: heroScrollProgress } = useScroll({
         target: heroRef,
         offset: ["start end", "end start"]
     });
-    const mascotRotateY = useTransform(heroScrollProgress, [0, 1], [0, 15]);
-    const mascotScale = useTransform(heroScrollProgress, [0, 0.5], [1, 0.9]);
-    const heroTextY = useTransform(heroScrollProgress, [0, 1], [0, 0]);
-    const heroOpacity = useTransform(heroScrollProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-    const heroScale = useTransform(heroScrollProgress, [0, 0.8], [1, 0.95]);
+    const mascotRotateY = useTransform(heroScrollProgress, [0, 1], [0, 12]);
+    const heroDotY = useTransform(heroScrollProgress, [0, 1], [0, 40]);
 
-    // Platform Overview section scroll animation
-    const platformRef = useRef(null);
-    const { scrollYProgress: platformScrollProgress } = useScroll({
-        target: platformRef,
-        offset: ["start end", "end start"]
-    });
-    const platformOpacity = useTransform(platformScrollProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-    const platformScale = useTransform(platformScrollProgress, [0, 0.2, 0.8, 1], [0.95, 1, 1, 0.95]);
-
-    // Partnership section scroll animation
-    const partnershipRef = useRef(null);
-    const { scrollYProgress: partnershipScrollProgress } = useScroll({
-        target: partnershipRef,
-        offset: ["start end", "end start"]
-    });
-    const partnershipOpacity = useTransform(partnershipScrollProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-    const partnershipScale = useTransform(partnershipScrollProgress, [0, 0.2, 0.8, 1], [0.95, 1, 1, 0.95]);
-
-    // Team section scroll animation
+    // Team section ref & subtle pattern entrance
     const teamRef = useRef(null);
-    const { scrollYProgress: teamScrollProgress } = useScroll({
-        target: teamRef,
-        offset: ["start end", "end start"]
-    });
-    const teamOpacity = useTransform(teamScrollProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-    const teamScale = useTransform(teamScrollProgress, [0, 0.2, 0.8, 1], [0.95, 1, 1, 0.95]);
-
     const { scrollYProgress: teamEnterProgress } = useScroll({
         target: teamRef,
         offset: ["start end", "start center"]
@@ -794,32 +540,8 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
     const [carouselWidth, setCarouselWidth] = useState(0);
     const carouselRef = useRef<HTMLDivElement>(null);
 
-    // Firefighter Carousel State
-    const firefighterSlides = [
-        {
-            image: "/firefighters_1.webp",
-            title: "BFP Santa Cruz Station Personnel",
-            description: "The dedicated firefighting force of Santa Cruz Fire Station, always prepared for emergency response."
-        },
-        {
-            image: "/firefighters_2.webp",
-            title: "Community Fire Safety Drills",
-            description: "Conducting practical fire prevention drills, hands-on extinguisher operations, and life-safety seminars."
-        },
-        {
-            image: "/firefighters_3.webp",
-            title: "Emergency Rescue & Response Team",
-            description: "Specially trained for rapid urban search, swift water rescue, and advanced emergency medical care."
-        },
-        {
-            image: "/firefighters_4.webp",
-            title: "Youth & School Safety Outreach",
-            description: "Instilling fire safety consciousness and prevention awareness in the next generation of youth."
-        }
-    ];
     const [carouselApi, setCarouselApi] = useState<CarouselApi>();
     const [currentSlide, setCurrentSlide] = useState(0);
-    const [isHovered, setIsHovered] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [isBerongFlipped, setIsBerongFlipped] = useState(false);
 
@@ -863,15 +585,23 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
     useEffect(() => {
         const updateWidth = () => {
             if (carouselRef.current) {
-                // We scroll exactly until the end of the carousel
-                // Centering padding handles the rest natively
-                setCarouselWidth(carouselRef.current.scrollWidth - document.documentElement.clientWidth);
+                setCarouselWidth(Math.max(0, carouselRef.current.scrollWidth - document.documentElement.clientWidth));
             }
         };
         updateWidth();
+
+        let observer: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== "undefined" && carouselRef.current) {
+            observer = new ResizeObserver(updateWidth);
+            observer.observe(carouselRef.current);
+        }
+
         window.addEventListener("resize", updateWidth);
-        return () => window.removeEventListener("resize", updateWidth);
-    }, []);
+        return () => {
+            window.removeEventListener("resize", updateWidth);
+            observer?.disconnect();
+        };
+    }, [isLaptopOrSmaller, reduceMotion]);
 
     const { scrollYProgress: horizontalScrollProgress } = useScroll({
         target: teamRef,
@@ -890,19 +620,17 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
         <div className="space-y-10 sm:space-y-20 mt-10 sm:mt-20">
             {/* Meet Berong Section */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full scroll-mt-24">
-                <motion.section
+                <section
                     ref={heroRef}
-                    className="relative bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-[#0B1120] py-10 sm:py-14 lg:py-16 overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-slate-200 dark:border-slate-800/80 shadow-2xl mx-2 sm:mx-0 transition-colors duration-500 transform-gpu will-change-transform"
-                    style={{ opacity: heroOpacity, scale: heroScale }}
+                    className="relative bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-[#0B1120] py-10 sm:py-14 lg:py-16 overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-slate-200 dark:border-slate-800/80 shadow-2xl mx-0 transition-colors duration-500"
                 >
-                    {/* Modern Glow Effects */}
-                    <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-red-500/10 dark:bg-red-500/20 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-                    <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-orange-500/10 dark:bg-orange-500/10 rounded-full blur-[80px] translate-x-1/3 translate-y-1/3 pointer-events-none" />
+                    {/* Subtle Radial Wash */}
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(239,68,68,0.09),transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(249,115,22,0.08),transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(239,68,68,0.16),transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(249,115,22,0.12),transparent_50%)] pointer-events-none" />
 
                     {/* Subtle Dot Pattern */}
                     <motion.div
                         className="absolute inset-0 opacity-[0.03] dark:opacity-[0.04]"
-                        style={{ y: useTransform(heroScrollProgress, [0, 1], [0, 50]) }}
+                        style={{ y: heroDotY }}
                     >
                         <div className="absolute inset-0" style={{
                             backgroundImage: `radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)`,
@@ -915,10 +643,7 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                             {/* Berong Mascot - 3D Rotation on Scroll & Interactive Coin Flip on Hover */}
                             <motion.div
                                 className="flex-shrink-0 flex justify-center lg:justify-end lg:w-[45%]"
-                                style={{
-                                    rotateY: mascotRotateY,
-                                    scale: mascotScale,
-                                }}
+                                style={reduceMotion ? undefined : { rotateY: mascotRotateY }}
                             >
                                 <div 
                                     className="relative w-48 h-48 sm:w-72 sm:h-72 lg:w-[320px] lg:h-[320px] xl:w-[380px] xl:h-[380px] cursor-pointer select-none touch-manipulation"
@@ -1003,11 +728,8 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                                     </motion.div>
                                 </div>
                             </motion.div>
-                            {/* Hero Content - Parallax Text */}
-                            <motion.div
-                                className="text-center lg:text-left flex-grow lg:w-[55%] flex flex-col justify-center my-auto lg:-ml-2"
-                                style={reduceMotion ? undefined : { y: heroTextY }}
-                            >
+                            {/* Hero Content */}
+                            <div className="text-center lg:text-left flex-grow lg:w-[55%] flex flex-col justify-center my-auto lg:-ml-2">
                                 <motion.div
                                     initial={{ opacity: 0, y: 20 }}
                                     whileInView={{ opacity: 1, y: 0 }}
@@ -1015,12 +737,12 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                                     transition={{ duration: 0.4 }}
                                     className="mb-3 sm:mb-4 flex justify-center lg:justify-start"
                                 >
-                                    <span className="bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none hover:-translate-y-0.5 hover:shadow-[0_5px_0_#fca5a5] dark:hover:shadow-[0_5px_0_#7f1d1d] active:translate-y-1 active:shadow-none transition-all duration-150 cursor-default">
+                                    <span className="bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none">
                                         About SafeScape
                                     </span>
                                 </motion.div>
                                 
-                                <motion.h1
+                                <motion.h2
                                     className="text-3xl sm:text-5xl xl:text-6xl font-black mb-2 sm:mb-3 text-slate-800 dark:text-white tracking-tight transition-colors flex flex-wrap justify-center lg:justify-start"
                                     initial="hidden"
                                     whileInView="visible"
@@ -1044,7 +766,7 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                                             </motion.span>
                                         ))}
                                     </span>
-                                </motion.h1>
+                                </motion.h2>
                                 
                                 <motion.div
                                     className="text-lg sm:text-2xl xl:text-3xl font-extrabold mb-4 sm:mb-5 text-orange-500 tracking-tight flex flex-wrap justify-center lg:justify-start"
@@ -1077,16 +799,16 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                                     <strong className="text-slate-900 dark:text-slate-100 font-bold">SafeScape</strong>, locally known as <strong className="text-slate-900 dark:text-slate-100 font-bold">&quot;Berong E-Learning&quot;</strong>, is named after the official mascot of the Bureau of Fire Protection.
                                     Berong represents our commitment to making fire safety education accessible, engaging, and effective for every Filipino.
                                 </motion.p>
-                            </motion.div>
+                            </div>
                         </div>
                     </div>
-                </motion.section>
+                </section>
             </div>
 
             {/* Animated Stats Counter Strip */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                 <motion.section
-                    className="py-6 sm:py-8 bg-gradient-to-r from-red-700 via-red-600 to-orange-600 dark:from-red-950 dark:via-red-900 dark:to-orange-900 rounded-[1.75rem] sm:rounded-[2rem] shadow-sm mx-2 sm:mx-0 relative overflow-hidden transition-colors duration-500"
+                    className="py-6 sm:py-8 bg-gradient-to-r from-red-700 via-red-600 to-orange-600 dark:from-red-950 dark:via-red-900 dark:to-orange-900 rounded-[1.75rem] sm:rounded-[2rem] shadow-sm mx-0 relative overflow-hidden transition-colors duration-500"
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
@@ -1111,14 +833,9 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
 
             {/* Platform Overview Section */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full scroll-mt-24">
-                <motion.section
-                    ref={platformRef}
-                    className="py-10 sm:py-14 lg:py-16 bg-red-600 dark:bg-[#0B1120] text-white relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-sm dark:shadow-2xl border border-transparent dark:border-slate-800/80 mx-2 sm:mx-0 transition-colors duration-500 transform-gpu will-change-transform"
-                    style={{ opacity: platformOpacity, scale: platformScale }}
-                >
-                    {/* Modern Glow Effects for Dark Mode */}
-                    <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-red-500/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none hidden dark:block" />
-                    <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-orange-500/10 rounded-full blur-[100px] translate-y-1/3 -translate-x-1/3 pointer-events-none hidden dark:block" />
+                <section className="py-10 sm:py-14 lg:py-16 bg-red-600 dark:bg-[#0B1120] text-white relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-sm dark:shadow-2xl border border-transparent dark:border-slate-800/80 mx-0 transition-colors duration-500">
+                    {/* Subtle Dark Mode Wash */}
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(239,68,68,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(249,115,22,0.12),transparent_55%)] pointer-events-none hidden dark:block" />
 
                     {/* Background Pattern */}
                     <div className="absolute inset-0 opacity-10 dark:opacity-5">
@@ -1143,12 +860,12 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                         </motion.div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" style={{ perspective: 1000 }}>
-                            {features.map((feature, index) => (
+                            {platformFeatures.map((feature, index) => (
                                 <FeatureCard key={index} feature={feature} index={index} reduceMotion={reduceMotion} />
                             ))}
                         </div>
                     </div>
-                </motion.section>
+                </section>
             </div>
 
             {/* Carousel Injection (Between Sections) */}
@@ -1160,30 +877,9 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
 
             {/* Partnership Section */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full scroll-mt-24">
-                <motion.section
-                    ref={partnershipRef}
-                    className="py-10 sm:py-14 lg:py-16 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-xl dark:shadow-md border border-slate-200 dark:border-transparent transition-colors duration-500 transform-gpu will-change-transform"
-                    style={{ opacity: partnershipOpacity, scale: partnershipScale }}
-                >
-                    {/* Animated Background decoration */}
-                    <motion.div
-                        className="absolute top-0 right-0 w-96 h-96 bg-red-500/10 rounded-full"
-                        animate={reduceMotion ? undefined : {
-                            x: [0, 30, 0],
-                            y: [0, -20, 0],
-                            scale: [1, 1.1, 1]
-                        }}
-                        transition={reduceMotion ? undefined : { duration: 8, repeat: Infinity }}
-                    />
-                    <motion.div
-                        className="absolute bottom-0 left-0 w-96 h-96 bg-yellow-500/10 rounded-full"
-                        animate={reduceMotion ? undefined : {
-                            x: [0, -30, 0],
-                            y: [0, 20, 0],
-                            scale: [1, 1.2, 1]
-                        }}
-                        transition={reduceMotion ? undefined : { duration: 10, repeat: Infinity }}
-                    />
+                <section className="py-10 sm:py-14 lg:py-16 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-xl dark:shadow-md border border-slate-200 dark:border-slate-800/80 transition-colors duration-500">
+                    {/* Subtle Static Radial Accents */}
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(239,68,68,0.07),transparent_50%),radial-gradient(ellipse_at_bottom_left,rgba(234,179,8,0.07),transparent_50%)] pointer-events-none" />
 
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                         <motion.div
@@ -1193,7 +889,7 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                             viewport={{ once: true }}
                             transition={{ duration: 0.7 }}
                         >
-                            <span className="bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-amber-200 dark:border-amber-900/50 shadow-[0_3px_0_#fcd34d] dark:shadow-[0_3px_0_#78350f] sm:shadow-[0_4px_0_#fcd34d] sm:dark:shadow-[0_4px_0_#78350f] mb-3 sm:mb-4 select-none hover:-translate-y-0.5 hover:shadow-[0_5px_0_#fcd34d] dark:hover:shadow-[0_5px_0_#78350f] active:translate-y-1 active:shadow-none transition-all duration-150 cursor-default">
+                            <span className="bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-amber-200 dark:border-amber-900/50 shadow-[0_3px_0_#fcd34d] dark:shadow-[0_3px_0_#78350f] sm:shadow-[0_4px_0_#fcd34d] sm:dark:shadow-[0_4px_0_#78350f] mb-3 sm:mb-4 select-none">
                                 Collaborative Initiative
                             </span>
                             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black mb-2 sm:mb-3">
@@ -1273,13 +969,13 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                             </PartnershipCard>
                         </div>
                     </div>
-                </motion.section>
+                </section>
             </div>
 
             {/* Meet Your Firefighters Section */}
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full scroll-mt-24">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full scroll-mt-24">
                 <motion.section
-                    className="py-7 sm:py-9 lg:py-10 px-4 sm:px-8 bg-gradient-to-br from-orange-600 to-red-700 dark:from-orange-900 dark:to-red-950 text-white relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] shadow-xl dark:shadow-md border border-red-500/30 transition-colors duration-500"
+                    className="py-7 sm:py-9 lg:py-10 px-4 sm:px-8 bg-gradient-to-br from-orange-600 to-red-700 dark:from-orange-900 dark:to-red-950 text-white relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-xl dark:shadow-md border border-red-500/30 transition-colors duration-500"
                     initial={{ opacity: 0, y: 50 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-100px" }}
@@ -1519,7 +1215,7 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                         {/* Dynamic Dotted Pattern Background */}
                         <div className="absolute inset-0 pointer-events-none z-[0] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]" />
                         
-                        <div className="relative z-10 px-4 sm:px-8">
+                        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                             <div className="text-center mb-10 sm:mb-16 shrink-0 w-full">
                                 <div className="mb-6 flex justify-center">
                                     <button
@@ -1548,11 +1244,8 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                     </section>
                 </div>
             ) : (
-                <div ref={teamRef} id="meet-the-developers" className="w-full">
-                    <motion.section
-                        className="bg-transparent relative h-[400vh] transform-gpu will-change-transform"
-                        style={{ opacity: teamOpacity }}
-                    >
+                <div ref={teamRef} id="meet-the-developers" className="w-full overflow-x-clip">
+                    <section className="bg-transparent relative h-[400vh]">
                         <div className="w-full relative z-10 sticky top-0 h-screen flex flex-col justify-start pt-[60px] sm:pt-[80px] overflow-hidden">
                             {/* Dynamic Dotted Pattern Background using Tailwind classes */}
                             <motion.div 
@@ -1608,7 +1301,7 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                                 </motion.div>
                             </div>
                         </div>
-                    </motion.section>
+                    </section>
                 </div>
             )}
         </div>

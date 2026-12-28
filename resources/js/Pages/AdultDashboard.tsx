@@ -580,16 +580,12 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                             )}
                         </motion.div>
                     ) : (
-                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                             {filteredBlogs.map((blog, idx) => {
                                 const authorFull =
                                     typeof blog.author === "string"
                                         ? blog.author
                                         : blog.author?.name || "BFP Admin"
-                                const authorShort =
-                                    authorFull.length > 10
-                                        ? authorFull.split(" ")[0]
-                                        : authorFull
 
                                 return (
                                     <motion.div
@@ -613,9 +609,9 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                                             }
                                             className="outline-none block w-full group h-full"
                                         >
-                                            <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-xl sm:rounded-[1.75rem] overflow-hidden relative transition-[transform,box-shadow,border-color] duration-300 ease-out border-[2px] border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] group-hover:-translate-y-1.5 group-hover:border-orange-500/35 group-hover:shadow-[0_14px_32px_rgba(0,0,0,0.1)] dark:group-hover:shadow-[0_14px_32px_rgba(249,115,22,0.14)] group-active:translate-y-0">
+                                            <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[1.75rem] overflow-hidden relative transition-[transform,box-shadow,border-color] duration-300 ease-out border-[2px] border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] group-hover:-translate-y-1.5 group-hover:border-orange-500/35 group-hover:shadow-[0_14px_32px_rgba(0,0,0,0.1)] dark:group-hover:shadow-[0_14px_32px_rgba(249,115,22,0.14)] group-active:translate-y-0">
                                                 {/* Image Section */}
-                                                <div className="relative h-28 sm:h-52 shrink-0 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                                                <div className="relative h-44 sm:h-52 shrink-0 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
                                                     <img
                                                         src={
                                                             blog.imageUrl ||
@@ -629,33 +625,30 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                                                 </div>
 
                                                 {/* Accent Line */}
-                                                <div className="h-[2px] sm:h-[3px] w-full bg-gradient-to-r from-orange-500 via-red-500 to-orange-400" />
+                                                <div className="h-[3px] w-full bg-gradient-to-r from-orange-500 via-red-500 to-orange-400" />
 
                                                 {/* Content Area */}
-                                                <div className="p-2.5 sm:p-5 flex flex-col flex-1 bg-white dark:bg-slate-900 transition-colors">
-                                                    <h3 className="font-black text-[11px] sm:text-[1.05rem] text-slate-800 dark:text-white line-clamp-2 mb-1.5 sm:mb-2.5 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors leading-snug tracking-tight">
+                                                <div className="p-4 sm:p-5 flex flex-col flex-1 bg-white dark:bg-slate-900 transition-colors">
+                                                    <h3 className="font-black text-base sm:text-[1.05rem] text-slate-800 dark:text-white line-clamp-2 mb-2 sm:mb-2.5 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors leading-snug tracking-tight">
                                                         {blog.title}
                                                     </h3>
 
-                                                    <p className="text-[10px] sm:text-sm font-medium text-slate-500 dark:text-slate-400 line-clamp-2 sm:line-clamp-3 mb-2.5 sm:mb-5 leading-relaxed flex-1 transition-colors">
+                                                    <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 line-clamp-2 sm:line-clamp-3 mb-4 sm:mb-5 leading-relaxed flex-1 transition-colors">
                                                         {blog.excerpt || ""}
                                                     </p>
 
                                                     {/* Footer */}
-                                                    <div className="flex items-center justify-between pt-2 sm:pt-4 border-t border-slate-100 dark:border-slate-800 mt-auto transition-colors">
+                                                    <div className="flex items-center justify-between pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800 mt-auto transition-colors">
                                                         <div className="flex flex-col min-w-0 leading-tight">
-                                                            <span className="hidden sm:inline text-xs font-extrabold text-slate-700 dark:text-slate-300 truncate transition-colors">
+                                                            <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300 truncate transition-colors">
                                                                 {authorFull}
                                                             </span>
-                                                            <span className="sm:hidden text-[10px] font-extrabold text-slate-600 dark:text-slate-400 truncate transition-colors">
-                                                                {authorShort}
-                                                            </span>
-                                                            <span className="text-[8px] sm:text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
+                                                            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
                                                                 Publisher
                                                             </span>
                                                         </div>
 
-                                                        <span className="text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+                                                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
                                                             {formatTimeAgo(
                                                                 (blog as any).created_at ||
                                                                     blog.createdAt

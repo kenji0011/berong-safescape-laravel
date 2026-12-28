@@ -9,7 +9,6 @@ import { HeroSection } from '@/Components/Landing/hero-section';
 import Particles from '@/Components/ui/particles';
 import { Smartphone, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { cn } from '@/lib/utils';
 
 const LandingAboutSection = React.lazy(() =>
   import('@/Components/Landing/landing-about-section').then((m) => ({ default: m.LandingAboutSection }))
@@ -224,7 +223,7 @@ export default function Welcome({ carouselImages }: { carouselImages?: any[] }) 
                 initial={{ scale: 0.9, y: 20 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.9, y: 20 }}
-                className="bg-white dark:bg-slate-900 border-[3px] border-red-500 rounded-[1.75rem] sm:rounded-[2rem] w-full max-w-sm overflow-hidden shadow-2xl relative flex flex-col max-h-[90vh]"
+                className="bg-white dark:bg-slate-900 border-[3px] border-red-500 rounded-[1.75rem] sm:rounded-[2rem] w-full max-w-sm overflow-hidden shadow-2xl relative flex flex-col max-h-[90dvh]"
               >
                 {/* Modal Header */}
                 <div className="bg-red-500 p-5 text-center relative shrink-0">
@@ -232,6 +231,8 @@ export default function Welcome({ carouselImages }: { carouselImages?: any[] }) 
                     Create Mobile Shortcut
                   </h3>
                   <button
+                    type="button"
+                    aria-label="Close tutorial"
                     onClick={() => setShowShortcutGuide(false)}
                     className="absolute top-4 right-4 p-1 rounded-full bg-black/10 hover:bg-black/20 text-white transition-colors cursor-pointer"
                   >
@@ -243,7 +244,7 @@ export default function Welcome({ carouselImages }: { carouselImages?: any[] }) 
                 <div className="p-5 sm:p-6 flex-grow overflow-y-auto flex flex-col justify-between gap-4">
                   <div className="space-y-4">
                     {/* Image Container */}
-                    <div className="h-[280px] w-full bg-slate-100 dark:bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center p-2.5 border border-slate-200 dark:border-slate-850">
+                    <div className="h-[280px] w-full bg-slate-100 dark:bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center p-2.5 border border-slate-200 dark:border-slate-800">
                       <img
                         src={tutorialSteps[currentStep].image}
                         alt={tutorialSteps[currentStep].title}
@@ -256,7 +257,7 @@ export default function Welcome({ carouselImages }: { carouselImages?: any[] }) 
                       <h4 className="text-sm font-black text-red-600 dark:text-red-400 uppercase tracking-wide">
                         {tutorialSteps[currentStep].title}
                       </h4>
-                      <p className="text-xs font-semibold text-slate-650 dark:text-slate-400 leading-relaxed">
+                      <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 leading-relaxed">
                         {tutorialSteps[currentStep].desc}
                       </p>
                     </div>
@@ -267,8 +268,10 @@ export default function Welcome({ carouselImages }: { carouselImages?: any[] }) 
                     {/* Previous Button */}
                     {currentStep > 0 ? (
                       <button
+                        type="button"
+                        aria-label="Previous step"
                         onClick={() => setCurrentStep((prev) => prev - 1)}
-                        className="p-2 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-850 transition-colors cursor-pointer"
+                        className="p-2 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
