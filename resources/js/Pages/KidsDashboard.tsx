@@ -313,17 +313,6 @@ const KidsDashboardPage = ({ modules, progress }: KidsPageProps) => {
         </div>
       )}
 
-      {!isMobile && !reduceMotion && (
-        <Particles 
-          className="!fixed !inset-0 z-0" 
-          quantity={60} 
-          color={["#ef4444"]} 
-          size={2.5} 
-          staticity={40} 
-          ease={70} 
-        />
-      )}
-
       <div className="relative z-10 w-full h-full flex-1">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-8">
           {/* Deferred Welcome Banner */}
