@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type TextSize = 'normal' | 'large' | 'xlarge';
+export type TextSize = 'small' | 'normal' | 'large' | 'xlarge';
 export type ColorBlindness = 'none' | 'protanopia' | 'deuteranopia' | 'tritanopia';
 
 interface SettingsContextType {
@@ -69,7 +69,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
 
     const savedTextSize = localStorage.getItem("safescape-text-size") as TextSize | null;
-    if (savedTextSize && ['normal', 'large', 'xlarge'].includes(savedTextSize)) {
+    if (savedTextSize && ['small', 'normal', 'large', 'xlarge'].includes(savedTextSize)) {
       setTextSizeState(savedTextSize);
     }
 
@@ -286,24 +286,22 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
 
 
-  // Sync text-size class on <html> for global CSS scaling
+  // Sync text-size class & typography scale variable on <html> (scales ONLY text, never layout chrome)
   useEffect(() => {
-    // Use requestAnimationFrame to let React finish the button state update first
     const frame = requestAnimationFrame(() => {
       const root = document.documentElement;
-      
-      // Update classes
-      root.classList.remove("text-size-normal", "text-size-large", "text-size-xlarge");
+      const scaleMap: Record<TextSize, string> = {
+        small: '0.9',
+        normal: '1',
+        large: '1.125',
+        xlarge: '1.25',
+      };
+
+      root.classList.remove("text-size-small", "text-size-normal", "text-size-large", "text-size-xlarge");
       root.classList.add(`text-size-${textSize}`);
-      
-      // Update inline style for legacy/fallback
-      if (textSize === 'xlarge') {
-        root.style.fontSize = '20px';
-      } else if (textSize === 'large') {
-        root.style.fontSize = '18px';
-      } else {
-        root.style.fontSize = '';
-      }
+      root.style.setProperty("--text-scale", scaleMap[textSize] || '1');
+      // Never mutate root font-size so rem-based spacing, navbars, and modals stay rock-solid
+      root.style.fontSize = '';
     });
 
     return () => cancelAnimationFrame(frame);

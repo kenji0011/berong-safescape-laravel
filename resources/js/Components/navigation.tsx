@@ -12,7 +12,7 @@ import { Link, usePage, router } from '@inertiajs/react';
 import React, { Suspense, useState, useEffect, useRef } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { playSound } from '@/lib/audio'
-import { LogOut, User, Menu, X, Home, Briefcase, Baby, Shield, Info, Settings, ChevronDown, ArrowRight, Clock, Sliders } from "lucide-react"
+import { LogOut, User, Menu, X, Home, Briefcase, Baby, Shield, Info, Settings, ChevronDown, ChevronRight, Clock, Sliders } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
@@ -271,7 +271,7 @@ export function Navigation() {
               <Link 
                 href="/" 
                 className={isDashboard 
-                  ? "font-extrabold text-sm tracking-wide uppercase px-4 xl:px-5 py-1.5 rounded-full border-[3px] border-white dark:border-slate-200 bg-yellow-400 text-black shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-none transition-none"
+                  ? "font-extrabold text-sm tracking-wide uppercase px-4 xl:px-5 py-1.5 rounded-full border-[3px] border-white dark:border-slate-200 bg-yellow-400 text-black shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-none transition-none"
                   : "font-extrabold text-sm tracking-wide uppercase text-white md:hover:text-yellow-200 transition-none drop-shadow-sm py-1.5 px-2 xl:px-3 whitespace-nowrap"
                 }
               >
@@ -282,7 +282,7 @@ export function Navigation() {
                 <Link
                   href={accessibleItems[0].href}
                   className={accessibleItems[0].active
-                    ? "font-extrabold text-sm tracking-wide uppercase px-4 xl:px-5 py-1.5 rounded-full border-[3px] border-white dark:border-slate-200 bg-yellow-400 text-black shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-none transition-none flex items-center gap-1.5 whitespace-nowrap outline-none" 
+                    ? "font-extrabold text-sm tracking-wide uppercase px-4 xl:px-5 py-1.5 rounded-full border-[3px] border-white dark:border-slate-200 bg-yellow-400 text-black shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-none transition-none flex items-center gap-1.5 whitespace-nowrap outline-none"
                     : "font-extrabold text-sm tracking-wide uppercase text-white md:hover:text-yellow-200 transition-none drop-shadow-sm py-1.5 px-2 xl:px-3 flex items-center gap-1.5 whitespace-nowrap outline-none cursor-pointer"
                   }
                 >
@@ -294,7 +294,7 @@ export function Navigation() {
                     className={cn(
                       "font-extrabold text-sm tracking-wide uppercase flex items-center gap-1.5 outline-none cursor-pointer group transition-all duration-200 active:scale-95",
                       (!isDashboard && url !== '/login' && url !== '/register' && url !== '/about' && url !== '/profile')
-                        ? "px-4 xl:px-5 py-1.5 rounded-full border-[3px] border-white dark:border-slate-200 bg-yellow-400 text-black shadow-[0_4px_0_#b45309] data-[state=closed]:md:hover:-translate-y-0.5 data-[state=closed]:md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none" 
+                        ? "px-4 xl:px-5 py-1.5 rounded-full border-[3px] border-white dark:border-slate-200 bg-yellow-400 text-black shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none"
                         : "text-white md:hover:text-yellow-200 data-[state=open]:text-yellow-400 drop-shadow-sm py-1.5 px-2 xl:px-3 whitespace-nowrap"
                     )}
                   >
@@ -386,7 +386,7 @@ export function Navigation() {
                       style={{
                         viewTransitionName: isNavigatingToProfile ? 'profile-avatar-morph' : 'none'
                       }}
-                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#facc15] border-[3px] border-white text-white shadow-[0_4px_0_#ca8a04] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#ca8a04] active:translate-y-1 active:scale-90 active:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer"
+                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#facc15] border-[3px] border-white text-white shadow-[0_4px_0_#ca8a04] active:translate-y-1 active:scale-90 active:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer"
                     >
                       <User className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
                     </Link>
@@ -397,7 +397,7 @@ export function Navigation() {
 
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
-                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#e11d48] border-[3px] border-white text-white shadow-[0_4px_0_#9f1239] data-[state=closed]:md:hover:-translate-y-0.5 data-[state=closed]:md:hover:shadow-[0_6px_0_#9f1239] active:translate-y-1 active:scale-90 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none dark:data-[state=open]:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer group"
+                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#e11d48] border-[3px] border-white text-white shadow-[0_4px_0_#9f1239] active:translate-y-1 active:scale-90 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none dark:data-[state=open]:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer group"
                     >
                       <Settings className="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-300 group-hover:rotate-45" strokeWidth={2.5} />
                     </DropdownMenuTrigger>
@@ -421,7 +421,7 @@ export function Navigation() {
                             <Sliders className="h-4 w-4 text-emerald-500 group-hover:text-emerald-600 transition-colors" strokeWidth={2.5} />
                             Accessibility Center
                           </span>
-                          <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                          <ChevronRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                         </DropdownMenuItem>
                         
                         <div className="h-[1px] bg-slate-100 dark:bg-slate-800 my-1 transition-colors" />
@@ -454,12 +454,12 @@ export function Navigation() {
                 </div>
               ) : (
                 <div className="hidden lg:flex items-center gap-3">
-                  <Link href="/login" className="bg-yellow-400 border-[3px] border-white text-red-600 font-extrabold px-6 py-1.5 rounded-full shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-none transition-all duration-200 active:duration-75 text-sm tracking-wide">
+                  <Link href="/login"className="bg-yellow-400 border-[3px] border-white text-red-600 font-extrabold px-6 py-1.5 rounded-full shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-none transition-all duration-200 active:duration-75 text-sm tracking-wide">
                     Sign In
                   </Link>
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
-                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#e11d48] border-[3px] border-white text-white shadow-[0_4px_0_#9f1239] data-[state=closed]:md:hover:-translate-y-0.5 data-[state=closed]:md:hover:shadow-[0_6px_0_#9f1239] active:translate-y-1 active:scale-90 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none dark:data-[state=open]:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer group"
+                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#e11d48] border-[3px] border-white text-white shadow-[0_4px_0_#9f1239] active:translate-y-1 active:scale-90 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none dark:data-[state=open]:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer group"
                     >
                       <Settings className="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-300 group-hover:rotate-45" strokeWidth={2.5} />
                     </DropdownMenuTrigger>
@@ -483,7 +483,7 @@ export function Navigation() {
                             <Sliders className="h-4 w-4 text-emerald-500 group-hover:text-emerald-600 transition-colors" strokeWidth={2.5} />
                             Accessibility Center
                           </span>
-                          <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                          <ChevronRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                         </DropdownMenuItem>
 
                         <div className="h-[1px] bg-slate-100 dark:bg-slate-800 my-1 transition-colors" />
@@ -517,7 +517,7 @@ export function Navigation() {
 
               {/* Mobile & Tablet Sign In Button - visible below lg when not authenticated */}
               {!isAuthenticated && (
-                <Link href="/login" className="lg:hidden bg-yellow-400 border-[3px] border-white text-red-700 font-extrabold px-4 sm:px-5 py-1.5 rounded-full shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-none transition-all duration-200 active:duration-75 text-xs sm:text-sm tracking-wide shrink-0 whitespace-nowrap">
+                <Link href="/login"className="lg:hidden bg-yellow-400 border-[3px] border-white text-red-700 font-extrabold px-4 sm:px-5 py-1.5 rounded-full shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-none transition-all duration-200 active:duration-75 text-xs sm:text-sm tracking-wide shrink-0 whitespace-nowrap">
                   Sign In
                 </Link>
               )}
@@ -528,10 +528,10 @@ export function Navigation() {
                 aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-menu"
-                className={`lg:hidden flex items-center justify-center h-10 w-10 sm:h-12 sm:w-12 rounded-[14px] shrink-0 transition-all duration-200 active:scale-90 outline-none bg-yellow-400 border-[3px] border-white text-slate-900 ${
+                className={`lg:hidden flex items-center justify-center h-10 w-10 sm:h-12 sm:w-12 rounded-[14px] shrink-0 transition-all duration-200 active:scale-90 outline-none bg-yellow-400 border-[3px] border-white text-white ${
                   mobileMenuOpen 
                     ? "translate-y-1 shadow-[0_0px_0_#b45309]" 
-                    : "shadow-[0_4px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-[0_0px_0_#b45309]"
+                    : "shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-[0_0px_0_#b45309]"
                 }`}
                 onClick={handleToggleMobileMenu}
               >
@@ -552,69 +552,69 @@ export function Navigation() {
           <div className="max-h-[calc(100dvh-112px)] overflow-y-auto py-3 flex flex-col scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 scrollbar-track-transparent">
             <Link
               href="/"
-              className={`flex items-center gap-4 px-6 py-3.5 font-bold text-[0.9375rem] transition-colors ${url === '/' ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
+              className={`group flex items-center gap-4 px-6 py-3.5 font-bold text-[0.9375rem] transition-colors ${url === '/' ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
               onClick={() => setMobileMenuOpen(false)}
             >
               <Home className="h-5 w-5 shrink-0" strokeWidth={2.5} />
               <span className="flex-1">Dashboard</span>
-              {url === '/' && <div className="h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15]" />}
+              <ChevronRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${url === '/' ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`} />
             </Link>
 
             <Link
               href="/about"
-              className={`flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url === '/about' ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
+              className={`group flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url === '/about' ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
               onClick={() => setMobileMenuOpen(false)}
             >
               <Info className="h-5 w-5 shrink-0" strokeWidth={2.5} />
               <span className="flex-1">About</span>
-              {url === '/about' && <div className="h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15]" />}
+              <ChevronRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${url === '/about' ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`} />
             </Link>
 
             {isAuthenticated && user?.permissions.accessProfessional && (
               <Link
                 href="/professional"
-                className={`flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url.startsWith('/professional') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
+                className={`group flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url.startsWith('/professional') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <Briefcase className="h-5 w-5 shrink-0" strokeWidth={2.5} />
                 <span className="flex-1">Professional</span>
-                {url.startsWith('/professional') && <div className="h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15]" />}
+                <ChevronRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${url.startsWith('/professional') ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`} />
               </Link>
             )}
 
             {isAuthenticated && user?.permissions.accessAdult && (
               <Link
                 href="/adult"
-                className={`flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url.startsWith('/adult') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
+                className={`group flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url.startsWith('/adult') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <User className="h-5 w-5 shrink-0" strokeWidth={2.5} />
                 <span className="flex-1">Adults</span>
-                {url.startsWith('/adult') && <div className="h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15]" />}
+                <ChevronRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${url.startsWith('/adult') ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`} />
               </Link>
             )}
 
             {isAuthenticated && user?.permissions.accessKids && (
               <Link
                 href="/kids"
-                className={`flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url.startsWith('/kids') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
+                className={`group flex items-center gap-4 px-6 py-3.5 font-bold text-[15px] transition-colors ${url.startsWith('/kids') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <Baby className="h-5 w-5 shrink-0" strokeWidth={2.5} />
                 <span className="flex-1">Kids</span>
-                {url.startsWith('/kids') && <div className="h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15]" />}
+                <ChevronRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${url.startsWith('/kids') ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`} />
               </Link>
             )}
 
             {isAuthenticated && user?.permissions?.isAdmin && (
               <Link
                 href="/admin"
-                className={`flex items-center gap-4 px-6 py-3.5 font-bold text-[0.9375rem] transition-colors ${url.startsWith('/admin') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
+                className={`group flex items-center gap-4 px-6 py-3.5 font-bold text-[0.9375rem] transition-colors ${url.startsWith('/admin') ? 'text-yellow-600 dark:text-yellow-400 bg-slate-100 dark:bg-slate-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <Shield className="h-5 w-5 shrink-0" strokeWidth={2.5} />
                 <span className="flex-1">Admin</span>
-                {url.startsWith('/admin') && <div className="h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15]" />}
+                <ChevronRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${url.startsWith('/admin') ? 'text-yellow-600 dark:text-yellow-400' : 'text-slate-400'}`} />
               </Link>
             )}
 
@@ -635,7 +635,7 @@ export function Navigation() {
             >
               <Sliders className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={2.5} />
               <span className="flex-1">Accessibility Settings</span>
-              <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
+              <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
             </button>
 
             {/* Mobile User Info or Guest Sign In */}
@@ -649,7 +649,7 @@ export function Navigation() {
                     className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-yellow-400 border-[2px] border-white text-red-700 font-extrabold text-sm shadow-[0_3px_0_#b45309] active:translate-y-0.5 active:shadow-none transition-all"
                   >
                     Sign In to SafeScape
-                    <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+                    <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
                   </Link>
                 </div>
               </>
@@ -670,7 +670,7 @@ export function Navigation() {
                         style={{
                           viewTransitionName: isNavigatingToProfile ? 'profile-avatar-morph' : 'none'
                         }}
-                        className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-yellow-400 border-[3px] border-white flex items-center justify-center shadow-[0_3px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_4px_0_#b45309] active:translate-y-0.5 active:shadow-[0_0px_0_#b45309] transition-all cursor-pointer shrink-0"
+                        className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-yellow-400 border-[3px] border-white flex items-center justify-center shadow-[0_3px_0_#b45309] active:translate-y-0.5 active:shadow-[0_0px_0_#b45309] transition-all cursor-pointer shrink-0"
                       >
                         <User className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={2.5} />
                       </div>
@@ -689,7 +689,7 @@ export function Navigation() {
                       setMobileMenuOpen(false)
                       setShowLogoutConfirm(true)
                     }}
-                    className="rounded-full bg-[#e11d48] border-[2px] border-white text-white md:hover:bg-rose-700 h-9 sm:h-10 px-3 sm:px-4 font-bold text-xs sm:text-sm shadow-[0_3px_0_#9f1239] md:hover:-translate-y-0.5 md:hover:shadow-[0_4px_0_#9f1239] active:translate-y-1 active:shadow-[0_0px_0_#9f1239] transition-all shrink-0 outline-none flex items-center justify-center"
+                    className="rounded-full bg-[#e11d48] border-[2px] border-white text-white md:hover:bg-rose-700 h-9 sm:h-10 px-3 sm:px-4 font-bold text-xs sm:text-sm shadow-[0_3px_0_#9f1239] active:translate-y-1 active:shadow-[0_0px_0_#9f1239] transition-all shrink-0 outline-none flex items-center justify-center"
                   >
                     <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" strokeWidth={2.5} />
                     Log out
@@ -725,7 +725,7 @@ export function Navigation() {
                   setShowLogoutConfirm(false)
                   logout()
                 }}
-                className="flex-1 bg-[#ff4b3e] hover:bg-red-600 text-white font-black py-4 rounded-2xl shadow-[0_4px_0_#b91c1c] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none transition-all uppercase tracking-widest text-sm"
+                className="flex-1 bg-[#ff4b3e] hover:bg-red-600 text-white font-black py-4 rounded-2xl shadow-[0_4px_0_#b91c1c] active:translate-y-1 active:shadow-none transition-all uppercase tracking-widest text-sm"
               >
                 Sign Out
               </button>

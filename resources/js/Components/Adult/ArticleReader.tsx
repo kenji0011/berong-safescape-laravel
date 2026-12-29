@@ -6,16 +6,15 @@ import { motion, AnimatePresence, useMotionValue, animate } from "motion/react"
 import ReactMarkdown from "react-markdown"
 import DOMPurify from "dompurify"
 import {
-    ArrowLeft,
-    Calendar,
-    ChevronLeft,
-    ChevronRight,
-    Clock,
-    Maximize2,
-    ShieldAlert,
-    X,
-    ZoomIn,
-    ZoomOut,
+  ChevronLeft,
+  Calendar,
+  ChevronRight,
+  Clock,
+  Maximize2,
+  ShieldAlert,
+  X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSettings } from "@/lib/settings-context"
@@ -470,7 +469,7 @@ export const ArticlePagerFooter: React.FC<ArticlePagerFooterProps> = ({
                 <button
                     type="button"
                     onClick={() => onSelect(activeIndex - 1, -1)}
-                    className="group text-left px-3.5 py-2.5 sm:py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 hover:border-orange-500/40 shadow-xs hover:shadow-md transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 cursor-pointer flex items-center gap-3"
+                    className="group text-left px-3.5 py-2.5 sm:py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 hover:border-orange-500/40 shadow-xs hover:shadow-md transition-[transform,box-shadow,border-color] duration-200 ease-out cursor-pointer flex items-center gap-3"
                 >
                     <div className="h-8 w-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
                         <ChevronLeft
@@ -495,7 +494,7 @@ export const ArticlePagerFooter: React.FC<ArticlePagerFooterProps> = ({
                 <button
                     type="button"
                     onClick={() => onSelect(activeIndex + 1, 1)}
-                    className="group text-right px-3.5 py-2.5 sm:py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 hover:border-orange-500/40 shadow-xs hover:shadow-md transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 cursor-pointer flex items-center justify-end gap-3"
+                    className="group text-right px-3.5 py-2.5 sm:py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 hover:border-orange-500/40 shadow-xs hover:shadow-md transition-[transform,box-shadow,border-color] duration-200 ease-out cursor-pointer flex items-center justify-end gap-3"
                 >
                     <div className="min-w-0">
                         <span className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -843,7 +842,7 @@ export const ArticleReaderOverlay: React.FC<ArticleReaderOverlayProps> = ({
                                     onClick={triggerClose}
                                     className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm border border-slate-200/90 dark:border-slate-700 hover:border-orange-500/50 hover:text-orange-600 dark:hover:text-orange-400 shadow-md transition-colors cursor-pointer"
                                 >
-                                    <ArrowLeft
+                                    <ChevronLeft
                                         className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform"
                                         strokeWidth={2.5}
                                     />

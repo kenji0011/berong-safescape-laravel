@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react"
 import { Head, router } from '@inertiajs/react'
-import { ArrowLeft, Maximize, RotateCcw, Cloud, ShieldCheck } from "lucide-react"
+import { ChevronLeft, Maximize, Cloud, Trophy } from "lucide-react"
+import { OrientationPrompt } from "@/Components/ui/orientation-prompt"
 import axios from "axios"
 import { useAuth } from "@/lib/auth-context"
 import { playSound } from '@/lib/audio'
@@ -127,7 +128,7 @@ export default function RightCall() {
         className="fixed inset-0 bg-black z-[9999] flex items-center justify-center overflow-hidden touch-none"
       >
         {/* Top Controls Bar */}
-        <div className="absolute top-4 left-4 z-[10000] flex items-center gap-3">
+        <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-[10000] flex items-center gap-2 sm:gap-3">
           <button 
             onClick={() => {
               if (window.history.length > 1) {
@@ -136,10 +137,10 @@ export default function RightCall() {
                 router.visit(isProfessional ? "/professional" : "/kids");
               }
             }}
-            className="bg-black/50 hover:bg-black/80 text-white p-3 rounded-full transition-all border border-white/20 shadow-xl flex items-center gap-2 group cursor-pointer"
+            className="bg-slate-900/75 hover:bg-slate-900/95 backdrop-blur-md text-white px-3 py-2.5 sm:px-4 sm:py-2.5 rounded-2xl transition-all border border-white/20 shadow-lg flex items-center gap-1.5 active:scale-95 cursor-pointer"
           >
-            <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-bold hidden sm:inline">Exit Game</span>
+            <ChevronLeft className="h-5 w-5" />
+            <span className="font-bold text-sm hidden sm:inline">Exit Game</span>
           </button>
 
           <button 
@@ -152,16 +153,16 @@ export default function RightCall() {
                 document.exitFullscreen();
               }
             }}
-            className="bg-black/50 hover:bg-black/80 text-white p-3 rounded-full transition-all border border-white/20 shadow-xl flex items-center gap-2 group cursor-pointer"
+            className="bg-slate-900/75 hover:bg-slate-900/95 backdrop-blur-md text-white px-3 py-2.5 sm:px-4 sm:py-2.5 rounded-2xl transition-all border border-white/20 shadow-lg flex items-center gap-1.5 active:scale-95 cursor-pointer"
           >
-            <Maximize className="h-5 w-5 group-hover:scale-110 transition-transform" />
-            <span className="font-bold hidden sm:inline">Fullscreen</span>
+            <Maximize className="h-5 w-5" />
+            <span className="font-bold text-sm hidden sm:inline">Fullscreen</span>
           </button>
         </div>
 
         {/* Top Right Cloud Progress Chip */}
         {user && (
-          <div className="absolute top-4 right-4 z-[10000] flex items-center gap-2 bg-black/60 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/15 text-white shadow-xl text-xs sm:text-sm font-semibold select-none pointer-events-none">
+          <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-[10000] flex items-center gap-2 bg-slate-900/75 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15 text-white shadow-lg text-xs sm:text-sm font-semibold select-none pointer-events-none">
             <Cloud className={`h-4 w-4 ${isSyncing ? "text-yellow-400 animate-pulse" : "text-emerald-400"}`} />
             <span className="hidden sm:inline text-slate-300">
               {cloudProgress ? cloudProgress.current_rank : "Cloud Synced"}
@@ -183,41 +184,40 @@ export default function RightCall() {
           scrolling="no"
         />
 
-        {/* Please Rotate Device Warning for Mobile */}
+        {/* Unified Landscape Orientation Prompt */}
         {isPortrait && !dismissWarning && (
-          <div className="absolute inset-0 z-[10001] bg-slate-900/95 flex flex-col items-center justify-center text-white p-6 text-center">
-            <RotateCcw className="h-16 w-16 mb-6 text-blue-400 animate-pulse" />
-            <h2 className="text-3xl font-black uppercase mb-4 tracking-wider">Rotate Your Device</h2>
-            <p className="text-lg font-medium text-slate-300 max-w-sm mb-8">
-              The Right Call is best played in landscape mode. Please turn your phone sideways to play!
-            </p>
-            <button
-              onClick={() => setDismissWarning(true)}
-              className="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl font-bold transition-colors"
-            >
-              Play Anyway
-            </button>
-          </div>
+          <OrientationPrompt
+            target="landscape"
+            onBack={() => {
+              if (window.history.length > 1) {
+                window.history.back();
+              } else {
+                router.visit(isProfessional ? "/professional" : "/kids");
+              }
+            }}
+            backLabel="Exit Game"
+            onDismiss={() => setDismissWarning(true)}
+          />
         )}
 
         {/* Win Notification Overlay */}
         {showWinNotification && (
-          <div className="absolute inset-0 z-[10002] bg-black/80 flex flex-col items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 sm:p-12 max-w-md w-full text-center shadow-[0_0_100px_rgba(59,130,246,0.3)] transform scale-100 animate-in zoom-in duration-300">
-              <div className="w-24 h-24 mx-auto bg-gradient-to-br from-yellow-300 to-amber-500 rounded-full flex items-center justify-center shadow-inner border-4 border-white dark:border-slate-800 mb-6 relative overflow-hidden">
-                <span className="text-4xl">🏆</span>
+          <div className="absolute inset-0 z-[10002] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+            <div className="bg-[#fffdf9] dark:bg-slate-900 border-[3px] border-[#e6e1d6] dark:border-slate-700 rounded-[2rem] p-7 sm:p-10 max-w-md w-full text-center shadow-2xl animate-in zoom-in-95 duration-300">
+              <div className="w-20 h-20 mx-auto bg-amber-100 dark:bg-amber-500/20 rounded-2xl flex items-center justify-center border-2 border-amber-300 dark:border-amber-600/50 mb-5 text-amber-600 dark:text-amber-400">
+                <Trophy className="h-10 w-10" />
               </div>
-              <h2 className="text-3xl font-black text-slate-800 dark:text-white uppercase mb-2">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white uppercase mb-2">
                 {isProfessional ? "Simulation Complete!" : "Badge Earned!"}
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 font-bold mb-8">
+              <p className="text-slate-600 dark:text-slate-400 font-semibold text-sm sm:text-base mb-7 leading-relaxed">
                 {isProfessional 
                   ? "Congratulations! You completed The Right Call and successfully handled the emergency calls!"
                   : "Congratulations! You completed The Right Call and earned the Dispatch Hero Badge!"}
               </p>
               <a 
                 href={isProfessional ? "/professional" : "/kids/badges?highlight=dispatch%20hero"} 
-                className="w-full inline-flex items-center justify-center py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black uppercase tracking-widest transition-colors shadow-lg"
+                className="w-full inline-flex items-center justify-center py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-black uppercase tracking-widest transition-all shadow-[0_5px_0_#1d4ed8] active:translate-y-[3px] active:shadow-none text-sm"
               >
                 {isProfessional ? "Return to Dashboard" : "View in Badge Hall"}
               </a>

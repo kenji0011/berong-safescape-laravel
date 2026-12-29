@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Com
 import { Label } from "@/Components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs"
 import { Alert, AlertDescription } from "@/Components/ui/alert"
-import { Shield, AlertCircle, Loader2, KeyRound, Eye, EyeOff, ArrowLeft, CheckCircle2, XCircle } from "lucide-react"
+import { Shield, AlertCircle, Loader2, KeyRound, Eye, EyeOff, ChevronLeft, CheckCircle2, XCircle } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/Components/ui/dialog"
 import { motion } from "motion/react"
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
@@ -488,7 +488,7 @@ function AuthContent() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-[#d60000] hover:bg-[#b80000] dark:bg-red-600 dark:hover:bg-red-700 text-white font-extrabold h-12 sm:h-13 rounded-2xl text-sm sm:text-base mt-2 shadow-[0_4px_0_#8a0000] dark:shadow-[0_4px_0_#7f1d1d] active:translate-y-1 active:shadow-none transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                    className="w-full bg-[#d60000] hover:bg-[#b80000] dark:bg-red-600 dark:hover:bg-red-700 text-white font-extrabold h-12 sm:h-13 rounded-2xl text-sm sm:text-base mt-2 shadow-[0_4px_0_#8a0000] dark:shadow-[0_4px_0_#7f1d1d] active:translate-y-1 active:shadow-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {loading ? "Signing in..." : "Log In"}
                   </button>
@@ -496,7 +496,7 @@ function AuthContent() {
                   <div className="flex flex-col items-center gap-0 sm:gap-1 pt-2 sm:pt-3 pb-0">
                     <Link href="/">
                       <Button variant="ghost" className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md sm:rounded-lg h-7 sm:h-8 px-2 sm:px-3 transition-colors">
-                        <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1.5 text-slate-400 dark:text-slate-500" />
+                        <ChevronLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1.5 text-slate-400 dark:text-slate-500" />
                         Back to Home
                       </Button>
                     </Link>
@@ -528,7 +528,7 @@ function AuthContent() {
                   <div className="flex flex-col items-center pt-1">
                     <Link href="/">
                       <Button variant="ghost" className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg h-8 px-3 transition-colors">
-                        <ArrowLeft className="h-3.5 w-3.5 mr-1.5 text-slate-400 dark:text-slate-500" />
+                        <ChevronLeft className="h-3.5 w-3.5 mr-1.5 text-slate-400 dark:text-slate-500" />
                         Back to Home
                       </Button>
                     </Link>

@@ -13,7 +13,7 @@ function Switch({
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        'peer data-[state=checked]:bg-primary data-[state=unchecked]:bg-input focus-visible:border-ring focus-visible:ring-ring/50 dark:data-[state=unchecked]:bg-input/80 inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        'peer group relative inline-flex h-[30px] w-[52px] shrink-0 cursor-pointer items-center rounded-full p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] transition-colors duration-250 outline-none data-[state=checked]:bg-[#34C759] data-[state=unchecked]:bg-slate-300/85 dark:data-[state=unchecked]:bg-slate-700/90 focus-visible:ring-4 focus-visible:ring-[#34C759]/25 disabled:cursor-not-allowed disabled:opacity-45',
         className,
       )}
       {...props}
@@ -21,11 +21,50 @@ function Switch({
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={
-          'bg-background dark:data-[state=unchecked]:bg-foreground dark:data-[state=checked]:bg-primary-foreground pointer-events-none block size-4 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0'
+          'pointer-events-none block h-[24px] w-[30px] rounded-full bg-[#ffffff] shadow-[0_2px_6px_rgba(0,0,0,0.22),0_0.5px_1.5px_rgba(0,0,0,0.12)] ring-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] group-active:scale-x-[1.12] data-[state=checked]:translate-x-[16px] data-[state=unchecked]:translate-x-0'
         }
       />
     </SwitchPrimitive.Root>
   )
 }
 
-export { Switch }
+interface CupertinoToggleProps {
+  checked: boolean
+  activeColor?: string
+  size?: 'default' | 'sm'
+  className?: string
+}
+
+/**
+ * Pure visual iOS / Cupertino 26 pill toggle for clickable setting rows.
+ * Zero GPU blur cost — pure transform + background transition.
+ */
+function CupertinoToggle({
+  checked,
+  activeColor = 'bg-[#34C759]',
+  size = 'default',
+  className,
+}: CupertinoToggleProps) {
+  const isSm = size === 'sm'
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'relative inline-flex shrink-0 items-center rounded-full p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.14)] transition-colors duration-250',
+        isSm ? 'h-[26px] w-[46px]' : 'h-[30px] w-[52px]',
+        checked ? activeColor : 'bg-slate-300/85 dark:bg-slate-700/90',
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          'block rounded-full bg-[#ffffff] shadow-[0_2px_6px_rgba(0,0,0,0.22),0_0.5px_1.5px_rgba(0,0,0,0.12)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] group-active:scale-x-[1.12]',
+          isSm ? 'h-[20px] w-[26px]' : 'h-[24px] w-[30px]',
+          checked ? (isSm ? 'translate-x-[14px]' : 'translate-x-[16px]') : 'translate-x-0',
+        )}
+      />
+    </span>
+  )
+}
+
+export { Switch, CupertinoToggle }

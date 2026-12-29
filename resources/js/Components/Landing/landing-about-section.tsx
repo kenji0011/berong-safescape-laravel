@@ -4,16 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, useInView, useReducedMotion, AnimatePresence } from "motion/react";
 import { Link } from "@inertiajs/react";
 import {
-    GraduationCap,
-    Shield,
-    BookOpen,
-    Gamepad2,
-    Brain,
-    ChevronLeft,
-    ChevronRight,
-    Maximize2,
-    X,
-    ArrowRight
+  GraduationCap,
+  Shield,
+  BookOpen,
+  Gamepad2,
+  Brain,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/Components/ui/carousel";
@@ -571,9 +570,9 @@ export function LandingAboutSection({ carouselNode }: { carouselNode?: React.Rea
                                     </div>
                                 </div>
 
-                                <span className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-red-600 to-orange-500 group-hover:from-red-500 group-hover:to-orange-400 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_4px_0_#991b1b] group-hover:-translate-y-0.5 group-hover:shadow-[0_5px_0_#991b1b] group-active:translate-y-1 group-active:shadow-none transition-all duration-150 shrink-0 w-full sm:w-auto">
+                                <span className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-red-600 to-orange-500 group-hover:from-red-500 group-hover:to-orange-400 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_4px_0_#991b1b] group-active:translate-y-1 group-active:shadow-none transition-all duration-150 shrink-0 w-full sm:w-auto">
                                     View Developers
-                                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" strokeWidth={2.5} />
+                                    <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" strokeWidth={2.5} />
                                 </span>
                             </Link>
                         </div>

@@ -6,7 +6,7 @@ import { Button } from "@/Components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/Components/ui/popover";
 import { router } from '@inertiajs/react';
 import { Badge } from "@/Components/ui/badge";
-import { Bell, Check, MoreHorizontal, Trash2, ArrowRight, Trophy, X, ChevronDown, Shield, BookOpen, Play } from "lucide-react";
+import { Bell, Check, MoreHorizontal, Trash2, ChevronRight, Trophy, X, ChevronDown, Shield, BookOpen, Play } from "lucide-react";
 import { ScrollArea } from "@/Components/ui/scroll-area";
 import { useAuth } from "@/lib/auth-context";
 import { motion, AnimatePresence } from 'motion/react';
@@ -376,7 +376,7 @@ export function NotificationPopover({
     <>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <button className="relative flex items-center justify-center h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#0ea5e9] border-[3px] border-white text-white shadow-[0_4px_0_#0284c7] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#0284c7] active:translate-y-1 active:scale-90 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer">
+        <button className="relative flex items-center justify-center h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#0ea5e9] border-[3px] border-white text-white shadow-[0_4px_0_#0284c7] active:translate-y-1 active:scale-90 active:shadow-none data-[state=open]:translate-y-1 data-[state=open]:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer">
           <Bell className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
           {unreadCount > 0 && (
             <Badge className="absolute -top-1 -right-1 h-4 w-4 sm:h-5 sm:w-5 border-2 border-white rounded-full p-0 flex items-center justify-center text-[9px] sm:text-[10px] bg-red-500 hover:bg-red-500">
@@ -431,7 +431,7 @@ export function NotificationPopover({
                     <div className="w-1.5 h-1.5 rounded-full bg-blue-300 animate-pulse delay-150" />
                   </div>
                   <div className="text-xs font-black text-blue-600 dark:text-blue-400 flex items-center gap-1">
-                    View Details <ArrowRight className="h-3.5 w-3.5" />
+                    View Details <ChevronRight className="h-3.5 w-3.5" />
                   </div>
                 </div>
               </div>
@@ -449,7 +449,7 @@ export function NotificationPopover({
           <div className="flex items-center justify-between p-4 lg:px-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-sm transition-colors">
           <h3 className="font-extrabold text-slate-800 dark:text-white text-lg tracking-tight transition-colors">Notifications</h3>
           {unreadCount > 0 && (
-            <Button variant="outline" size="sm" onClick={markAllAsRead} className="h-auto py-1.5 px-3 text-xs rounded-full font-bold shadow-[0_3px_0_#e2e8f0] dark:shadow-[0_3px_0_#1e293b] hover:-translate-y-0.5 hover:shadow-[0_4px_0_#e2e8f0] dark:hover:shadow-[0_4px_0_#1e293b] active:translate-y-0.5 active:shadow-[0_1px_0_#e2e8f0] dark:active:shadow-none border-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 transition-all outline-none">
+            <Button variant="outline"size="sm"onClick={markAllAsRead} className="h-auto py-1.5 px-3 text-xs rounded-full font-bold shadow-[0_3px_0_#e2e8f0] dark:shadow-[0_3px_0_#1e293b] active:translate-y-0.5 active:shadow-[0_1px_0_#e2e8f0] dark:active:shadow-none border-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 transition-all outline-none">
               <Check className="h-3.5 w-3.5 mr-1" strokeWidth={3} />
               Mark all as read
             </Button>
@@ -546,8 +546,8 @@ export function NotificationPopover({
                       exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, borderTopWidth: 0, borderBottomWidth: 0, overflow: "hidden", scale: 0.95 }}
                       transition={{ duration: 0.2 }}
                       className={`p-3.5 rounded-xl transition-all group relative border-2 ${openDropdownId === notification.id ? "z-[50]" : "z-10"} ${!notification.isRead
-                        ? "bg-blue-50/50 dark:bg-blue-900/20 border-blue-200/50 dark:border-blue-800/30 hover:bg-blue-50/80 dark:hover:bg-blue-900/30 hover:-translate-y-0.5 hover:shadow-sm"
-                        : "bg-white dark:bg-slate-800/40 border-transparent dark:border-slate-700/50 hover:border-slate-100 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 hover:-translate-y-0.5 hover:shadow-sm"
+                        ? "bg-blue-50/50 dark:bg-blue-900/20 border-blue-200/50 dark:border-blue-800/30 hover:bg-blue-50/80 dark:hover:bg-blue-900/30 hover:shadow-sm"
+                        : "bg-white dark:bg-slate-800/40 border-transparent dark:border-slate-700/50 hover:border-slate-100 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 hover:shadow-sm"
                         }`}
                     >
                       <div className="flex items-start gap-3">
@@ -573,7 +573,7 @@ export function NotificationPopover({
                             e.stopPropagation();
                             setOpenDropdownId(openDropdownId === notification.id ? null : notification.id);
                           }}
-                          className="h-7 w-7 rounded-full text-slate-400 dark:text-slate-500 bg-transparent hover:bg-white dark:hover:bg-slate-700 border-2 border-transparent hover:border-slate-200 dark:hover:border-slate-600 hover:text-slate-600 dark:hover:text-white shadow-none hover:shadow-[0_2px_0_#e2e8f0] dark:hover:shadow-[0_2px_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0 active:shadow-none transition-all outline-none"
+                          className="h-7 w-7 rounded-full text-slate-400 dark:text-slate-500 bg-transparent hover:bg-white dark:hover:bg-slate-700 border-2 border-transparent hover:border-slate-200 dark:hover:border-slate-600 hover:text-slate-600 dark:hover:text-white shadow-none active:translate-y-0 active:shadow-none transition-all outline-none"
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
@@ -588,7 +588,7 @@ export function NotificationPopover({
                               className="absolute top-full right-0 mt-1 w-48 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 shadow-xl rounded-[14px] p-1.5 z-[200] origin-top-right overflow-hidden transition-colors"
                             >
                                <button onClick={() => { handleGo(notification); setOpenDropdownId(null); }} className="w-full text-left px-3 py-2 bg-transparent outline-none text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center transition-colors">
-                                <ArrowRight className="mr-2 h-4 w-4" /> Go
+                                <ChevronRight className="mr-2 h-4 w-4" /> Go
                               </button>
                               <button onClick={() => { toggleReadStatus(notification.id, !notification.isRead); setOpenDropdownId(null); }} className="w-full text-left px-3 py-2 bg-transparent outline-none text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center transition-colors mt-1">
                                 {!notification.isRead ? <Check className="mr-2 h-4 w-4" /> : <Bell className="mr-2 h-4 w-4" />}
@@ -681,7 +681,7 @@ export function NotificationPopover({
                   className="flex-1 px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-red-900/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-100 flex items-center justify-center gap-2"
                 >
                   <span>Enter Dashboard</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" />
                 </button>
                 <button
                   onClick={handleDismissWelcome}

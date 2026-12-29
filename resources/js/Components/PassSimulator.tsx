@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react"
-import { Check, RotateCcw, AlertTriangle, Hand, MoveHorizontal } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, RotateCcw, AlertTriangle, Hand, MoveHorizontal } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { cn } from "@/lib/utils"
 import { playSound, getVolume } from "@/lib/audio"
@@ -880,9 +880,11 @@ export function PassSimulator({ onComplete, alreadyCompleted = false }: PassSimu
                   {!isSweeping && (
                     <g transform="translate(-14, 178)">
                       <rect x="0" y="0" width="118" height="22" rx="11" fill="#f59e0b" />
-                      <text x="59" y="14.5" textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="900" letterSpacing="0.7">
-                        ◀ SWIPE TO SWEEP ▶
+                      <path d="M 13 8 L 9.5 11 L 13 14" fill="none" stroke="#0f172a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <text x="59" y="14.5" textAnchor="middle" fill="#0f172a" fontSize="9.2" fontWeight="900" letterSpacing="0.6">
+                        SWIPE TO SWEEP
                       </text>
+                      <path d="M 105 8 L 108.5 11 L 105 14" fill="none" stroke="#0f172a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </g>
                   )}
                 </g>
@@ -1150,9 +1152,10 @@ export function PassSimulator({ onComplete, alreadyCompleted = false }: PassSimu
                     <circle cx="89" cy="36.5" r="20" fill="none" stroke="#fde047" strokeWidth="2" strokeDasharray="4 4" className="animate-spin" style={{ transformOrigin: "89px 36.5px", animationDuration: "6s" }} />
                     <g transform="translate(114, 27)" className="pass-pin-nudge">
                       <rect x="0" y="0" width="84" height="22" rx="11" fill="#f59e0b" />
-                      <text x="42" y="14.5" textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="900" letterSpacing="0.6">
-                        PULL PIN →
+                      <text x="36" y="14.5" textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="900" letterSpacing="0.6">
+                        PULL PIN
                       </text>
+                      <path d="M 66 7.5 L 70 11 L 66 14.5" fill="none" stroke="#0f172a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </g>
                   </>
                 )}
@@ -1230,9 +1233,16 @@ export function PassSimulator({ onComplete, alreadyCompleted = false }: PassSimu
                 type="button"
                 onClick={completePullPin}
                 disabled={pinPulled}
-                className="w-full sm:w-auto shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3 rounded-full text-xs sm:text-sm uppercase tracking-wider border-b-[4px] border-amber-600 active:border-b-0 active:translate-y-1 transition-all cursor-pointer"
+                className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3 rounded-full text-xs sm:text-sm uppercase tracking-wider border-b-[4px] border-amber-600 active:border-b-0 active:translate-y-1 transition-all cursor-pointer"
               >
-                {pinPulled ? "Pin Pulled!" : "Pull Safety Pin →"}
+                {pinPulled ? (
+                  "Pin Pulled!"
+                ) : (
+                  <>
+                    <span>Pull Safety Pin</span>
+                    <ChevronRight className="h-4 w-4 stroke-[2.75]" />
+                  </>
+                )}
               </button>
             </>
           )}
@@ -1272,77 +1282,35 @@ export function PassSimulator({ onComplete, alreadyCompleted = false }: PassSimu
           )}
 
           {passStep === 3 && (
-            <div className="w-full flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-200">
-                <span className="flex items-center gap-1.5">
-                  <MoveHorizontal className="h-4 w-4 text-amber-400 shrink-0" />
-                  {sweepHint ? (
-                    <span className="text-amber-300">{sweepHint}</span>
-                  ) : (
-                    <span>
-                      <strong className="text-amber-400">Drag/swipe side-to-side</strong> across the fire base (or slide below)
-                    </span>
-                  )}
-                </span>
-                <span className="text-emerald-400 font-black shrink-0 tabular-nums">
+            <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-200 text-center sm:text-left">
+                <MoveHorizontal className="h-4 w-4 text-amber-400 shrink-0 hidden sm:block" />
+                {sweepHint ? (
+                  <span className="text-amber-300">{sweepHint}</span>
+                ) : (
+                  <span>
+                    <strong className="text-amber-400">Drag/swipe side-to-side</strong> across the fire base
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-emerald-400 font-black text-xs sm:text-sm tabular-nums mr-1">
                   {100 - fireHealth}% out
                 </span>
-              </div>
-
-              {/* Tactile Interactive Nozzle Swipe Slider Bar */}
-              <div
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                  setIsSweeping(true)
-                  setSprayActive(true)
-                  const norm = mapStageClientXToNorm(e.clientX, e.currentTarget.getBoundingClientRect(), true)
-                  startSpraySound(norm)
-                  lastSwipeNormRef.current = norm
-                  setSweepNorm(norm)
-                }}
-                onPointerMove={(e) => {
-                  if (!isSweeping) return
-                  const norm = mapStageClientXToNorm(e.clientX, e.currentTarget.getBoundingClientRect(), true)
-                  applySweepDelta(norm)
-                }}
-                onPointerUp={handleStagePointerUp}
-                onPointerCancel={handleStagePointerUp}
-                className="relative h-12 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center px-3 cursor-grab active:cursor-grabbing touch-none overflow-hidden"
-              >
-                {/* Extinguishing progress fill */}
-                <div
-                  className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-500/20 to-emerald-500/25 pointer-events-none transition-all duration-150"
-                  style={{ width: `${100 - fireHealth}%` }}
-                />
-                <div className="w-full flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-500 pointer-events-none px-1 z-10">
-                  <span>◀ Left</span>
-                  <span className="text-slate-400">Swipe Nozzle</span>
-                  <span>Right ▶</span>
-                </div>
-                {/* Sliding Nozzle Thumb */}
-                <div
-                  className="absolute top-1.5 bottom-1.5 w-16 -ml-8 rounded-xl bg-amber-400 border-b-[3px] border-amber-600 shadow-lg flex items-center justify-center text-slate-950 font-black text-xs pointer-events-none z-20"
-                  style={{ left: `${((sweepNorm + 1) / 2) * 82 + 9}%` }}
-                >
-                  ◀ ▶
-                </div>
-              </div>
-
-              {/* Compact keyboard/tap fallback for kids who prefer tapping */}
-              <div className="flex items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => triggerDirectionalSweep("left")}
-                  className="text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
                 >
-                  ◀ Tap Left
+                  <ChevronLeft className="h-3.5 w-3.5" /> Tap Left
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerDirectionalSweep("right")}
-                  className="text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
                 >
-                  Tap Right ▶
+                  Tap Right <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -1407,7 +1375,7 @@ export function PassSimulator({ onComplete, alreadyCompleted = false }: PassSimu
           100% { transform: translate(16px, -16px) rotate(55deg); opacity: 0; }
         }
         .pass-flame-main { transform-origin: 45px 112px; animation: passFlameFlicker 0.55s ease-in-out infinite; }
-        .pass-flame-mid  { transform-origin: 45px 112px; animation: passFlameFlicker 0.42s ease-in-out infinite reverse; }
+        .pass-flame-mid { transform-origin: 45px 112px; animation: passFlameFlicker 0.42s ease-in-out infinite reverse; }
         .pass-flame-core { transform-origin: 45px 112px; animation: passFlameFlicker 0.35s ease-in-out infinite; }
         .pass-ember-1 { animation: passEmberRise 1.4s ease-out infinite; }
         .pass-ember-2 { animation: passEmberRise 1.8s ease-out infinite 0.4s; }

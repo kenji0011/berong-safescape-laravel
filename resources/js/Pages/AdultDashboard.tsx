@@ -5,13 +5,13 @@ import { Deferred, Link } from "@inertiajs/react"
 import { motion, AnimatePresence } from "motion/react"
 import { Card } from "@/Components/ui/card"
 import {
-    Flame,
-    Search,
-    BookOpen,
-    ArrowRight,
-    Play,
-    X,
-    ChevronDown,
+  Flame,
+  Search,
+  BookOpen,
+  ChevronRight,
+  Play,
+  X,
+  ChevronDown,
 } from "lucide-react"
 import type { BlogPost } from "@/types"
 import DashboardLayout from "@/Layouts/DashboardLayout"
@@ -359,8 +359,8 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                 {/* Welcome Banner */}
                 <AdultWelcomeBanner />
 
-                {/* Feature Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-10 sm:mb-12">
+                {/* Feature Cards — Unified size, visible artwork & tactile 3D press */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-8 sm:mb-10">
                     {/* Fire Safety Articles Feature (Mobile) */}
                     <motion.div
                         initial={{ opacity: 0, y: 12 }}
@@ -383,34 +383,35 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                             }}
                             className="block group h-full outline-none"
                         >
-                            <div className="relative overflow-hidden bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[2rem] p-3 sm:p-4 flex items-center gap-3 sm:gap-6 shadow-[0_6px_0_#cbd5e1] dark:shadow-[0_6px_0_#1e293b] sm:shadow-[0_8px_0_#cbd5e1] sm:dark:shadow-[0_8px_0_#1e293b] border-[3px] border-white dark:border-slate-700 h-full hover:translate-y-[2px] active:translate-y-[6px] sm:hover:translate-y-[2px] sm:active:translate-y-[8px] hover:shadow-[0_4px_0_#cbd5e1] dark:hover:shadow-[0_4px_0_#1e293b] sm:hover:shadow-[0_6px_0_#cbd5e1] sm:dark:hover:shadow-[0_6px_0_#1e293b] active:shadow-none transition-[transform,box-shadow,border-color] duration-200 ease-out">
-                                <div className="absolute inset-0 z-0 opacity-[0.05] dark:opacity-[0.1] group-hover:opacity-[0.08] dark:group-hover:opacity-[0.15] transition-opacity duration-500">
+                            <div className="relative overflow-hidden bg-[#fffdf9] dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-800/95 rounded-[1.5rem] sm:rounded-[1.75rem] px-4 py-3.5 sm:px-5 sm:py-4 min-h-[84px] sm:min-h-[108px] flex items-center gap-3.5 sm:gap-5 shadow-[0_7px_0_#d6cfc2] dark:shadow-[0_7px_0_#0f172a] border-[3px] border-[#e6e1d6] dark:border-slate-700 h-full group-active:translate-y-[7px] group-active:shadow-[0_0px_0_#d6cfc2] dark:group-active:shadow-[0_0px_0_#0f172a] transition-[transform,box-shadow,background-color] duration-150 group-active:duration-75">
+                                <div className="absolute inset-0 z-0 pointer-events-none">
                                     <img
                                         src="/articles-modal.webp"
-                                        className="w-full h-full object-cover dark:brightness-50"
+                                        className="w-full h-full object-cover opacity-[0.28] dark:opacity-[0.36] group-hover:opacity-[0.38] dark:group-hover:opacity-[0.46] group-hover:scale-105 transition-all duration-500"
                                         alt=""
                                     />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#fffdf9]/92 via-[#fffdf9]/72 to-[#fffdf9]/25 dark:from-slate-900/90 dark:via-slate-900/68 dark:to-slate-900/25" />
                                 </div>
 
-                                <div className="h-12 w-12 sm:h-20 sm:w-20 rounded-xl sm:rounded-[1.5rem] bg-white dark:bg-slate-900 border-[2px] sm:border-[3px] border-slate-100 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-300">
+                                <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl bg-[#fffdf9]/95 dark:bg-slate-900/95 border-2 border-[#e6e1d6] dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-200">
                                     <BookOpen
-                                        className="h-6 w-6 sm:h-10 sm:w-10 text-orange-500"
+                                        className="h-6 w-6 sm:h-8 sm:w-8 text-orange-500"
                                         strokeWidth={2.5}
                                     />
                                 </div>
 
                                 <div className="flex-1 z-10 min-w-0">
-                                    <h3 className="text-sm sm:text-lg md:text-base lg:text-lg xl:text-2xl font-black text-slate-800 dark:text-white leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                                    <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors truncate">
                                         Fire Safety Articles
                                     </h3>
-                                    <p className="text-slate-500 dark:text-slate-400 font-bold text-[10px] sm:text-sm mt-0.5 sm:mt-1.5 line-clamp-1 transition-colors">
+                                    <p className="text-slate-600 dark:text-slate-300 font-semibold text-xs sm:text-sm mt-0.5 line-clamp-1 transition-colors">
                                         {blogs.length} professional fire safety guides
                                     </p>
                                 </div>
 
-                                <div className="h-8 w-8 sm:h-12 sm:w-12 bg-orange-500 dark:bg-orange-600 rounded-full border-[2px] sm:border-[3px] border-orange-400 dark:border-orange-500 flex items-center justify-center text-white group-hover:scale-110 group-hover:shadow-[0_0_24px_rgba(249,115,22,0.65)] group-hover:ring-4 group-hover:ring-orange-500/25 transition-all duration-300 z-10 shrink-0">
-                                    <ArrowRight
-                                        className="h-4 w-4 sm:h-6 sm:w-6"
+                                <div className="h-9 w-9 sm:h-11 sm:w-11 bg-orange-500 dark:bg-orange-600 rounded-full border-2 border-orange-400 dark:border-orange-500 flex items-center justify-center text-white shadow-md group-hover:brightness-105 transition-all duration-200 z-10 shrink-0">
+                                    <ChevronRight
+                                        className="h-4.5 w-4.5 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-0.5"
                                         strokeWidth={3}
                                     />
                                 </div>
@@ -435,34 +436,35 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                             rel="noopener noreferrer"
                             className="block group h-full outline-none relative"
                         >
-                            <div className="relative overflow-hidden bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[2rem] p-3 sm:p-4 flex items-center gap-3 sm:gap-6 shadow-[0_6px_0_#cbd5e1] dark:shadow-[0_6px_0_#1e293b] sm:shadow-[0_8px_0_#cbd5e1] sm:dark:shadow-[0_8px_0_#1e293b] border-[3px] border-white dark:border-slate-700 h-full hover:translate-y-[2px] active:translate-y-[6px] sm:hover:translate-y-[2px] sm:active:translate-y-[8px] hover:shadow-[0_4px_0_#cbd5e1] dark:hover:shadow-[0_4px_0_#1e293b] sm:hover:shadow-[0_6px_0_#cbd5e1] sm:dark:hover:shadow-[0_6px_0_#1e293b] active:shadow-none transition-[transform,box-shadow,border-color] duration-200 ease-out">
-                                <div className="absolute inset-0 z-0 opacity-[0.05] dark:opacity-[0.1] group-hover:opacity-[0.08] dark:group-hover:opacity-[0.15] transition-opacity duration-500">
+                            <div className="relative overflow-hidden bg-[#fffdf9] dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-800/95 rounded-[1.5rem] sm:rounded-[1.75rem] px-4 py-3.5 sm:px-5 sm:py-4 min-h-[84px] sm:min-h-[108px] flex items-center gap-3.5 sm:gap-5 shadow-[0_7px_0_#d6cfc2] dark:shadow-[0_7px_0_#0f172a] border-[3px] border-[#e6e1d6] dark:border-slate-700 h-full group-active:translate-y-[7px] group-active:shadow-[0_0px_0_#d6cfc2] dark:group-active:shadow-[0_0px_0_#0f172a] transition-[transform,box-shadow,background-color] duration-150 group-active:duration-75">
+                                <div className="absolute inset-0 z-0 pointer-events-none">
                                     <img
                                         src="/edith-modal.webp"
-                                        className="w-full h-full object-cover dark:brightness-50"
+                                        className="w-full h-full object-cover opacity-[0.28] dark:opacity-[0.36] group-hover:opacity-[0.38] dark:group-hover:opacity-[0.46] group-hover:scale-105 transition-all duration-500"
                                         alt=""
                                     />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#fffdf9]/92 via-[#fffdf9]/72 to-[#fffdf9]/25 dark:from-slate-900/90 dark:via-slate-900/68 dark:to-slate-900/25" />
                                 </div>
 
-                                <div className="h-12 w-12 sm:h-20 sm:w-20 rounded-xl sm:rounded-[1.5rem] bg-white dark:bg-slate-900 border-[2px] sm:border-[3px] border-slate-100 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-300">
+                                <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl bg-[#fffdf9]/95 dark:bg-slate-900/95 border-2 border-[#e6e1d6] dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-200">
                                     <Flame
-                                        className="h-6 w-6 sm:h-10 sm:w-10 text-red-500"
+                                        className="h-6 w-6 sm:h-8 sm:w-8 text-red-500"
                                         strokeWidth={2.5}
                                     />
                                 </div>
 
                                 <div className="flex-1 z-10 min-w-0">
-                                    <h3 className="text-sm sm:text-lg md:text-base lg:text-lg xl:text-2xl font-black text-slate-800 dark:text-white leading-tight group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
-                                        Launch Exit Drill (EDITH) Simulator
+                                    <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors truncate">
+                                        Exit Drill (EDITH) Simulator
                                     </h3>
-                                    <p className="text-slate-500 dark:text-slate-400 font-bold text-[10px] sm:text-sm mt-0.5 sm:mt-1.5 line-clamp-1 transition-colors">
+                                    <p className="text-slate-600 dark:text-slate-300 font-semibold text-xs sm:text-sm mt-0.5 line-clamp-1 transition-colors">
                                         Interactive home fire spread simulator
                                     </p>
                                 </div>
 
-                                <div className="h-8 w-8 sm:h-12 sm:w-12 bg-red-500 dark:bg-red-600 rounded-full border-[2px] sm:border-[3px] border-red-400 dark:border-red-500 flex items-center justify-center text-white group-hover:scale-110 group-hover:shadow-[0_0_24px_rgba(239,68,68,0.65)] group-hover:ring-4 group-hover:ring-red-500/25 transition-all duration-300 z-10 shrink-0">
-                                    <ArrowRight
-                                        className="h-4 w-4 sm:h-6 sm:w-6"
+                                <div className="h-9 w-9 sm:h-11 sm:w-11 bg-red-500 dark:bg-red-600 rounded-full border-2 border-red-400 dark:border-red-500 flex items-center justify-center text-white shadow-md group-hover:brightness-105 transition-all duration-200 z-10 shrink-0">
+                                    <ChevronRight
+                                        className="h-4.5 w-4.5 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-0.5"
                                         strokeWidth={3}
                                     />
                                 </div>
@@ -493,34 +495,35 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                             }}
                             className="block group h-full outline-none"
                         >
-                            <div className="relative overflow-hidden bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[2rem] p-3 sm:p-4 flex items-center gap-3 sm:gap-6 shadow-[0_6px_0_#cbd5e1] dark:shadow-[0_6px_0_#1e293b] sm:shadow-[0_8px_0_#cbd5e1] sm:dark:shadow-[0_8px_0_#1e293b] border-[3px] border-white dark:border-slate-700 h-full hover:translate-y-[2px] active:translate-y-[6px] sm:hover:translate-y-[2px] sm:active:translate-y-[8px] hover:shadow-[0_4px_0_#cbd5e1] dark:hover:shadow-[0_4px_0_#1e293b] sm:hover:shadow-[0_6px_0_#cbd5e1] sm:dark:hover:shadow-[0_6px_0_#1e293b] active:shadow-none transition-[transform,box-shadow,border-color] duration-200 ease-out">
-                                <div className="absolute inset-0 z-0 opacity-[0.05] dark:opacity-[0.1] group-hover:opacity-[0.08] dark:group-hover:opacity-[0.15] transition-opacity duration-500">
+                            <div className="relative overflow-hidden bg-[#fffdf9] dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-800/95 rounded-[1.5rem] sm:rounded-[1.75rem] px-4 py-3.5 sm:px-5 sm:py-4 min-h-[84px] sm:min-h-[108px] flex items-center gap-3.5 sm:gap-5 shadow-[0_7px_0_#d6cfc2] dark:shadow-[0_7px_0_#0f172a] border-[3px] border-[#e6e1d6] dark:border-slate-700 h-full group-active:translate-y-[7px] group-active:shadow-[0_0px_0_#d6cfc2] dark:group-active:shadow-[0_0px_0_#0f172a] transition-[transform,box-shadow,background-color] duration-150 group-active:duration-75">
+                                <div className="absolute inset-0 z-0 pointer-events-none">
                                     <img
                                         src="/videos-modal.webp"
-                                        className="w-full h-full object-cover dark:brightness-50"
+                                        className="w-full h-full object-cover opacity-[0.28] dark:opacity-[0.36] group-hover:opacity-[0.38] dark:group-hover:opacity-[0.46] group-hover:scale-105 transition-all duration-500"
                                         alt=""
                                     />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#fffdf9]/92 via-[#fffdf9]/72 to-[#fffdf9]/25 dark:from-slate-900/90 dark:via-slate-900/68 dark:to-slate-900/25" />
                                 </div>
 
-                                <div className="h-12 w-12 sm:h-20 sm:w-20 rounded-xl sm:rounded-[1.5rem] bg-white dark:bg-slate-900 border-[2px] sm:border-[3px] border-slate-100 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-300">
+                                <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl bg-[#fffdf9]/95 dark:bg-slate-900/95 border-2 border-[#e6e1d6] dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-200">
                                     <Play
-                                        className="h-6 w-6 sm:h-10 sm:w-10 text-orange-500"
+                                        className="h-6 w-6 sm:h-8 sm:w-8 text-orange-500"
                                         strokeWidth={2.5}
                                     />
                                 </div>
 
                                 <div className="flex-1 z-10 min-w-0">
-                                    <h3 className="text-sm sm:text-lg md:text-base lg:text-lg xl:text-2xl font-black text-slate-800 dark:text-white leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                                    <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors truncate">
                                         Fire Safety Videos
                                     </h3>
-                                    <p className="text-slate-500 dark:text-slate-400 font-bold text-[10px] sm:text-sm mt-0.5 sm:mt-1.5 line-clamp-1 transition-colors">
+                                    <p className="text-slate-600 dark:text-slate-300 font-semibold text-xs sm:text-sm mt-0.5 line-clamp-1 transition-colors">
                                         {videos.length} interactive safety videos
                                     </p>
                                 </div>
 
-                                <div className="h-8 w-8 sm:h-12 sm:w-12 bg-orange-500 dark:bg-orange-600 rounded-full border-[2px] sm:border-[3px] border-orange-400 dark:border-orange-500 flex items-center justify-center text-white group-hover:scale-110 group-hover:shadow-[0_0_24px_rgba(249,115,22,0.65)] group-hover:ring-4 group-hover:ring-orange-500/25 transition-all duration-300 z-10 shrink-0">
-                                    <ArrowRight
-                                        className="h-4 w-4 sm:h-6 sm:w-6"
+                                <div className="h-9 w-9 sm:h-11 sm:w-11 bg-orange-500 dark:bg-orange-600 rounded-full border-2 border-orange-400 dark:border-orange-500 flex items-center justify-center text-white shadow-md group-hover:brightness-105 transition-all duration-200 z-10 shrink-0">
+                                    <ChevronRight
+                                        className="h-4.5 w-4.5 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-0.5"
                                         strokeWidth={3}
                                     />
                                 </div>
@@ -535,15 +538,15 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                         Fire Safety Articles
                     </h2>
 
-                    {/* Article Search Bar */}
+                    {/* Article Search Bar — Same rounded pill-card shape as top cards */}
                     <div className="mb-6 relative group max-w-md w-full">
-                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 dark:text-slate-500 group-focus-within:text-orange-500 transition-colors duration-300" />
+                        <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 dark:text-slate-500 group-focus-within:text-orange-500 transition-colors duration-200" />
                         <input
                             type="text"
                             placeholder="Search fire safety articles..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-[3px] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#0f172a] focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/20 text-sm font-semibold transition-all duration-300"
+                            className="w-full pl-12 pr-5 py-3.5 rounded-[1.5rem] sm:rounded-[1.75rem] border-[3px] border-[#e6e1d6] dark:border-slate-700 hover:border-[#d6cfc2] dark:hover:border-slate-600 bg-[#fffdf9] dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#0f172a] focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15 text-sm font-semibold transition-all duration-200"
                         />
                     </div>
 
@@ -577,7 +580,7 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                                 <button
                                     type="button"
                                     onClick={() => setSearchQuery("")}
-                                    className="mt-8 inline-flex items-center gap-2 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-black px-6 py-3 rounded-full border-[3px] border-slate-200 dark:border-slate-600 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#1e293b] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#cbd5e1] dark:hover:shadow-[0_6px_0_#1e293b] active:translate-y-1 active:shadow-none transition-[transform,box-shadow] uppercase tracking-wide text-sm cursor-pointer"
+                                    className="mt-8 inline-flex items-center gap-2 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-black px-6 py-3 rounded-full border-[3px] border-slate-200 dark:border-slate-600 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#1e293b] active:translate-y-1 active:shadow-none transition-[transform,box-shadow] uppercase tracking-wide text-sm cursor-pointer"
                                 >
                                     Clear Search & View All
                                 </button>
@@ -613,7 +616,7 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                                             }
                                             className="outline-none block w-full group h-full"
                                         >
-                                            <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[1.75rem] overflow-hidden relative transition-[transform,box-shadow,border-color] duration-300 ease-out border-[2px] border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] group-hover:-translate-y-1.5 group-hover:border-orange-500/35 group-hover:shadow-[0_14px_32px_rgba(0,0,0,0.1)] dark:group-hover:shadow-[0_14px_32px_rgba(249,115,22,0.14)] group-active:translate-y-0">
+                                            <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[1.75rem] overflow-hidden relative transition-[transform,box-shadow,border-color] duration-300 ease-out border-[2px] border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] group-.5 group-hover:border-orange-500/35 group-hover:shadow-[0_14px_32px_rgba(0,0,0,0.1)] dark:group-hover:shadow-[0_14px_32px_rgba(249,115,22,0.14)] group-active:translate-y-0">
                                                 {/* Image Section */}
                                                 <div className="relative h-44 sm:h-52 shrink-0 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
                                                     <img

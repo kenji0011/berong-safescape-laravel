@@ -597,7 +597,7 @@ const ModuleOnePage = ({ initialProgress }: { initialProgress?: any }) => {
                       onDragStart={(e) => handleDragStart(e, item)}
                       onClick={() => handleItemDrop(item)}
                       className={cn(
-                        "relative flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 transition-all cursor-pointer active:scale-[0.97] hover:-translate-y-0.5",
+                        "relative flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 transition-all cursor-pointer active:scale-[0.97]",
                         inPit && item.correct
                           ? "bg-emerald-50/80 dark:bg-emerald-500/10 border-emerald-400 dark:border-emerald-500/60 shadow-sm"
                           : cn("bg-white dark:bg-slate-800/50", item.accentBorder, isWater && "border-dashed")

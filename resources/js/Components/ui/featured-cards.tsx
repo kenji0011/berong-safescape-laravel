@@ -40,7 +40,7 @@ const mockFeaturedCards: FeaturedCardItem[] = [
     color: 'bg-red-600',
     gradient: 'from-red-600 to-rose-700',
     btnShadow: 'shadow-[0_4px_0_#991b1b]',
-    btnShadowHover: 'group-hover:shadow-[0_6px_0_#7f1d1d]',
+    btnShadowHover:'group-',
     accentBorder: 'hover:border-red-400/50',
   },
   {
@@ -56,7 +56,7 @@ const mockFeaturedCards: FeaturedCardItem[] = [
     color: 'bg-orange-600',
     gradient: 'from-orange-500 to-amber-600',
     btnShadow: 'shadow-[0_4px_0_#c2410c]',
-    btnShadowHover: 'group-hover:shadow-[0_6px_0_#9a3412]',
+    btnShadowHover:'group-',
     accentBorder: 'hover:border-orange-400/50',
   },
   {
@@ -72,7 +72,7 @@ const mockFeaturedCards: FeaturedCardItem[] = [
     color: 'bg-emerald-600',
     gradient: 'from-emerald-500 to-teal-600',
     btnShadow: 'shadow-[0_4px_0_#047857]',
-    btnShadowHover: 'group-hover:shadow-[0_6px_0_#065f46]',
+    btnShadowHover:'group-',
     accentBorder: 'hover:border-emerald-400/50',
   },
 ];
@@ -200,7 +200,7 @@ function AnimatedFeaturedCard({
   );
 }
 
-// Mobile Card Component  
+// Mobile Card Component 
 function MobileAnimatedCard({
   card,
   index,
@@ -216,7 +216,7 @@ function MobileAnimatedCard({
   const isInView = useInView(ref, { once: true, margin: "-40px" });
 
   const cardContent = (
-    <div className={`w-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-[1.5rem] p-5 sm:p-6 transition-all duration-300 overflow-hidden relative border-2 border-white/60 dark:border-slate-700/60 shadow-[0_4px_15px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_15px_rgba(0,0,0,0.3)] ${isRestricted ? 'grayscale opacity-50' : 'group-hover:-translate-y-1 group-active:translate-y-[2px] group-active:shadow-none'}`}>
+    <div className={`w-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-[1.5rem] p-5 sm:p-6 transition-all duration-300 overflow-hidden relative border-2 border-white/60 dark:border-slate-700/60 shadow-[0_4px_15px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_15px_rgba(0,0,0,0.3)] ${isRestricted ? 'grayscale opacity-50':' group-active:translate-y-[2px] group-active:shadow-none'}`}>
       <div className="flex items-center gap-4">
         {/* Icon Section */}
         <div className={`bg-gradient-to-br ${card.gradient} h-14 w-14 rounded-xl flex items-center justify-center text-white shadow-lg shrink-0 ${isRestricted ? '' : 'group-hover:scale-105 group-hover:rotate-3'} transition-all duration-300 border border-white/20`}>
@@ -235,7 +235,7 @@ function MobileAnimatedCard({
           Locked
         </div>
       ) : (
-        <div className={`mt-4 w-full bg-gradient-to-r ${card.gradient} text-white font-black text-xs py-3 rounded-xl ${card.btnShadow} transition-all group-hover:-translate-y-0.5 ${card.btnShadowHover} group-active:translate-y-[3px] group-active:shadow-none flex items-center justify-center tracking-wide uppercase`}>
+        <div className={`mt-4 w-full bg-gradient-to-r ${card.gradient} text-white font-black text-xs py-3 rounded-xl ${card.btnShadow} transition-all ${card.btnShadowHover} group-active:translate-y-[3px] group-active:shadow-none flex items-center justify-center tracking-wide uppercase`}>
           {card.btn}
         </div>
       )}

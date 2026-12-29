@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, AlertTriangle, X } from 'lucide-react';
+import { ChevronLeft, AlertTriangle, X } from 'lucide-react';
 import RootLayout from '@/Layouts/RootLayout';
 import { Navigation } from '@/Components/navigation';
 import { Footer } from '@/Components/footer';
@@ -10,12 +10,8 @@ export default function GameDemo() {
   const [showWarning, setShowWarning] = useState(false);
 
   useEffect(() => {
-    // Check hardware concurrency (CPU cores) and device memory (RAM in GB)
-    // Note: deviceMemory is not supported on all browsers (e.g., Safari), so it defaults to 4
     const cores = navigator.hardwareConcurrency || 4;
     const memory = (navigator as any).deviceMemory || 4;
-    
-    // If the device has less than 4 cores or explicitly less than 4GB of RAM
     if (cores < 4 || memory < 4) {
       setShowWarning(true);
     }
@@ -23,56 +19,59 @@ export default function GameDemo() {
 
   return (
     <>
-      <Head title="SafeScape 3D Game Demo" />
-      <div className="min-h-screen flex flex-col relative bg-slate-950">
+      <Head title="3D Hazard Hunt | SafeScape" />
+      <div className="min-h-screen flex flex-col relative bg-slate-950 text-white">
         <Navigation />
 
-        <main className="flex-grow pt-[120px] pb-16 w-full relative z-10">
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            {/* Back to Activities Button */}
-            <div className="mb-6">
-              <Link 
-                href="/kids/challenges" 
-                className="inline-flex items-center gap-2 text-slate-400 font-bold hover:text-orange-400 transition-all text-sm bg-slate-900 px-4 py-2 rounded-full border border-slate-700/60 shadow-sm hover:border-orange-500/50"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to Activities
-              </Link>
-            </div>
-
-            <div className="mb-8 text-center">
-              <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
-                Interactive <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">Fire Safety</span>
-              </h1>
-              <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-                Explore the 3D environment, identify hazards, and learn how to react in a safe, interactive simulation.
-              </p>
-            </div>
-            
-            {showWarning && (
-              <div className="mb-8 max-w-3xl mx-auto bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex items-start gap-4 animate-in fade-in slide-in-from-top-4 duration-500 shadow-lg">
-                <div className="bg-amber-500/20 p-2 rounded-full shrink-0">
-                  <AlertTriangle className="h-6 w-6 text-amber-500" />
-                </div>
-                <div className="flex-grow">
-                  <h3 className="text-amber-500 font-bold text-lg mb-1">Performance Warning</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">
-                    It looks like your device might not meet the minimum specifications to run this 3D simulation smoothly. You may experience low framerates, lag, or unexpected crashes. For the best experience, we recommend using a device with at least 4GB of RAM and closing any background apps.
+        <main className="flex-grow pt-[96px] sm:pt-[116px] pb-12 w-full relative z-10">
+          <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 w-full">
+            {/* Compact In-Flow Header */}
+            <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5">
+                <Link
+                  href="/kids/challenges"
+                  className="inline-flex items-center gap-1.5 text-slate-200 font-bold hover:text-orange-400 transition-all text-xs sm:text-sm bg-slate-900 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl border-2 border-slate-700/80 shadow-[0_3px_0_#020617] active:translate-y-[2px] active:shadow-none shrink-0"
+                >
+                  <ChevronLeft className="h-4 w-4 stroke-[2.75]" />
+                  <span>Activities</span>
+                </Link>
+                <div>
+                  <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight leading-none">
+                    3D <span className="text-orange-400">Hazard Hunt</span>
+                  </h1>
+                  <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">
+                    Rotate the room, spot hidden fire hazards, and clear them before time runs out.
                   </p>
                 </div>
-                <button 
+              </div>
+            </div>
+
+            {showWarning && (
+              <div className="mb-5 bg-amber-500/10 border-2 border-amber-500/30 rounded-2xl p-4 flex items-start gap-3.5 animate-in fade-in slide-in-from-top-2 duration-300">
+                <div className="bg-amber-500/20 p-2 rounded-xl shrink-0">
+                  <AlertTriangle className="h-5 w-5 text-amber-400" />
+                </div>
+                <div className="flex-grow min-w-0">
+                  <h3 className="text-amber-400 font-black text-sm sm:text-base mb-0.5">
+                    Performance Notice
+                  </h3>
+                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    Your device may run this 3D simulation at lower framerates. Closing background tabs or apps can help it run smoother.
+                  </p>
+                </div>
+                <button
+                  type="button"
                   onClick={() => setShowWarning(false)}
-                  className="shrink-0 p-1.5 hover:bg-amber-500/20 rounded-lg transition-colors text-amber-500"
+                  className="shrink-0 p-1.5 hover:bg-amber-500/20 rounded-xl transition-colors text-amber-400 cursor-pointer"
                   aria-label="Dismiss warning"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             )}
-            
+
             {/* The 3D Game Container */}
             <GameContainer />
-
           </section>
         </main>
 
@@ -83,4 +82,3 @@ export default function GameDemo() {
 }
 
 GameDemo.layout = (page: React.ReactNode) => <RootLayout>{page}</RootLayout>;
-

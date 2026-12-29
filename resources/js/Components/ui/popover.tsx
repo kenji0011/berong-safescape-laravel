@@ -5,35 +5,129 @@ import * as PopoverPrimitive from '@radix-ui/react-popover'
 
 import { cn } from '@/lib/utils'
 
+const EXIT_DURATION_MS = 210
+
+interface PopoverAnimContextValue {
+  isOpen: boolean
+  isClosing: boolean
+}
+
+const PopoverAnimContext = React.createContext<PopoverAnimContextValue>({
+  isOpen: false,
+  isClosing: false,
+})
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 function Popover({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />
+  const isControlled = openProp !== undefined
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+  const isOpen = isControlled ? !!openProp : uncontrolledOpen
+  const [isClosing, setIsClosing] = React.useState(false)
+  const closeTimerRef = React.useRef<number | null>(null)
+  const prevOpenRef = React.useRef(isOpen)
+
+  const clearCloseTimer = React.useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+  }, [])
+
+  const startClosing = React.useCallback(() => {
+    clearCloseTimer()
+    if (prefersReducedMotion()) {
+      setIsClosing(false)
+      return
+    }
+    setIsClosing(true)
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null
+      setIsClosing(false)
+    }, EXIT_DURATION_MS)
+  }, [clearCloseTimer])
+
+  React.useEffect(() => {
+    if (prevOpenRef.current && !isOpen) {
+      startClosing()
+    } else if (isOpen) {
+      clearCloseTimer()
+      setIsClosing(false)
+    }
+    prevOpenRef.current = isOpen
+  }, [isOpen, startClosing, clearCloseTimer])
+
+  React.useEffect(() => () => clearCloseTimer(), [clearCloseTimer])
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (nextOpen) {
+        clearCloseTimer()
+        setIsClosing(false)
+        if (!isControlled) setUncontrolledOpen(true)
+        onOpenChange?.(true)
+      } else {
+        if (!isControlled) setUncontrolledOpen(false)
+        startClosing()
+        onOpenChange?.(false)
+      }
+    },
+    [isControlled, onOpenChange, clearCloseTimer, startClosing],
+  )
+
+  return (
+    <PopoverAnimContext.Provider value={{ isOpen, isClosing }}>
+      <PopoverPrimitive.Root
+        data-slot="popover"
+        open={isOpen || isClosing}
+        onOpenChange={handleOpenChange}
+        {...props}
+      />
+    </PopoverAnimContext.Provider>
+  )
 }
 
 function PopoverTrigger({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+  const { isClosing } = React.useContext(PopoverAnimContext)
+  return (
+    <PopoverPrimitive.Trigger
+      data-slot="popover-trigger"
+      data-closing={isClosing ? 'true' : undefined}
+      {...props}
+    />
+  )
 }
 
 function PopoverContent({
   className,
   align = 'center',
-  sideOffset = 4,
+  sideOffset = 6,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const { isClosing } = React.useContext(PopoverAnimContext)
   const isCustomAnimated = className?.includes('animate-ios-popover')
+
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         data-slot="popover-content"
+        data-closing={isClosing ? 'true' : undefined}
         align={align}
         sideOffset={sideOffset}
         className={cn(
           'bg-popover text-popover-foreground z-50 w-72 rounded-xl border p-4 shadow-xl outline-hidden',
-          !isCustomAnimated &&
-            'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 duration-200 ease-out origin-(--radix-popover-content-transform-origin)',
+          !isCustomAnimated && 'animate-ios-popover',
+          isClosing && 'pointer-events-none',
           className,
         )}
         {...props}

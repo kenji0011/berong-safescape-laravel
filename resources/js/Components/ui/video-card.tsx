@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { CheckCircle2, Play } from "lucide-react"
+import { Check, Play } from "lucide-react"
 import { cn, getYouTubeId, formatTimeAgo } from "@/lib/utils"
 
 export interface VideoCardItem {
@@ -67,16 +67,15 @@ export function VideoCard({
             onClick={onSelect}
             aria-pressed={isSelected}
             className={cn(
-                "group relative flex flex-row sm:flex-col w-full h-full text-left bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden cursor-pointer select-none",
+                "group relative flex flex-row sm:flex-col w-full h-full text-left bg-[#fffdf9] dark:bg-slate-900 rounded-2xl border-2 overflow-hidden cursor-pointer select-none",
                 "transition-[transform,box-shadow,border-color] duration-200 ease-out",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950",
-                "active:scale-[0.985]",
+                "active:translate-y-[2px] active:shadow-none",
                 accentClasses.focusRing,
                 isSelected
                     ? accentClasses.selectedBorder
                     : cn(
-                          "border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)]",
-                          "[@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-[0_12px_28px_rgba(15,23,42,0.10)] dark:[@media(hover:hover)]:hover:shadow-[0_12px_28px_rgba(0,0,0,0.45)]",
+                          "border-[#e6e1d6] dark:border-slate-800 shadow-[0_4px_0_#d6cfc2] dark:shadow-[0_4px_0_#020617]",
                           accentClasses.hoverBorder
                       )
             )}
@@ -152,7 +151,9 @@ export function VideoCard({
                         </span>
                     ) : isWatched ? (
                         <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            <span className="h-4 w-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center shrink-0">
+                                <Check className="h-2.5 w-2.5 stroke-[3.5]" />
+                            </span>
                             Watched
                         </span>
                     ) : (

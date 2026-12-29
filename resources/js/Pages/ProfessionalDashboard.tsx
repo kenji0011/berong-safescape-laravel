@@ -12,7 +12,7 @@ import { Badge } from "@/Components/ui/badge"
 import { Button } from "@/Components/ui/button"
 import { Input } from "@/Components/ui/input"
 import { Alert, AlertDescription } from "@/Components/ui/alert"
-import { Trophy, Star, Shield, Zap, Medal, Video, Clock, Search, BookOpen, FileText, AlertCircle, Play, CheckCircle2, GraduationCap, ArrowRight, CircleHelp, Gamepad2, X, ChevronDown } from "lucide-react"
+import { Trophy, Star, Shield, Zap, Medal, Video, Clock, Search, BookOpen, FileText, AlertCircle, Play, CheckCircle2, GraduationCap, ChevronRight, CircleHelp, Gamepad2, X, ChevronDown } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -432,62 +432,72 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                 {/* Welcome Banner */}
                 <ProfessionalWelcomeBanner />
 
-                {/* Quick Links - Horizontal on mobile, grid on desktop */}
-                <div className="space-y-3 sm:space-y-0 sm:grid sm:grid-cols-2 sm:gap-5 mb-8 sm:mb-10">
+                {/* Quick Links — Unified size, visible artwork & tactile 3D press */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-8 sm:mb-10">
                     <Link href="/professional/the-right-call" className="block group h-full outline-none">
-                        <div className="relative overflow-hidden bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[2rem] p-3 sm:p-4 flex items-center gap-3 sm:gap-6 shadow-[0_6px_0_#cbd5e1] dark:shadow-[0_6px_0_#1e293b] sm:shadow-[0_8px_0_#cbd5e1] sm:dark:shadow-[0_8px_0_#1e293b] border-[3px] border-white dark:border-slate-700 h-full hover:translate-y-[2px] active:translate-y-[6px] sm:hover:translate-y-[2px] sm:active:translate-y-[8px] hover:shadow-[0_4px_0_#cbd5e1] dark:hover:shadow-[0_4px_0_#1e293b] sm:hover:shadow-[0_6px_0_#cbd5e1] sm:dark:hover:shadow-[0_6px_0_#1e293b] active:shadow-none transition-all duration-200">
-                            {/* Subtle Background Image */}
-                            <div className="absolute inset-0 z-0 opacity-[0.05] dark:opacity-[0.1] group-hover:opacity-[0.08] dark:group-hover:opacity-[0.15] transition-opacity duration-500">
-                                <img src="/therightcall_kids.webp" className="w-full h-full object-cover dark:brightness-50" alt="" />
+                        <div className="relative overflow-hidden bg-[#fffdf9] dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-800/95 rounded-[1.5rem] sm:rounded-[1.75rem] px-4 py-3.5 sm:px-5 sm:py-4 min-h-[84px] sm:min-h-[108px] flex items-center gap-3.5 sm:gap-5 shadow-[0_7px_0_#d6cfc2] dark:shadow-[0_7px_0_#0f172a] border-[3px] border-[#e6e1d6] dark:border-slate-700 h-full group-active:translate-y-[7px] group-active:shadow-[0_0px_0_#d6cfc2] dark:group-active:shadow-[0_0px_0_#0f172a] transition-[transform,box-shadow,background-color] duration-150 group-active:duration-75">
+                            {/* Visible Background Artwork + Readability Scrim */}
+                            <div className="absolute inset-0 z-0 pointer-events-none">
+                                <img
+                                    src="/therightcall_kids.webp"
+                                    className="w-full h-full object-cover opacity-[0.28] dark:opacity-[0.36] group-hover:opacity-[0.38] dark:group-hover:opacity-[0.46] group-hover:scale-105 transition-all duration-500"
+                                    alt=""
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-[#fffdf9]/92 via-[#fffdf9]/72 to-[#fffdf9]/25 dark:from-slate-900/90 dark:via-slate-900/68 dark:to-slate-900/25" />
                             </div>
                             
                             {/* Icon Box */}
-                            <div className="h-12 w-12 sm:h-20 sm:w-20 rounded-xl sm:rounded-[1.5rem] bg-white dark:bg-slate-900 border-[2px] sm:border-[3px] border-slate-100 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-all">
-                                <Gamepad2 className="h-6 w-6 sm:h-10 sm:w-10 text-red-500" strokeWidth={2.5} />
+                            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl bg-[#fffdf9]/95 dark:bg-slate-900/95 border-2 border-[#e6e1d6] dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-200">
+                                <Gamepad2 className="h-6 w-6 sm:h-8 sm:w-8 text-red-500" strokeWidth={2.5} />
                             </div>
                             
                             {/* Content */}
                             <div className="flex-1 z-10 min-w-0">
-                                <h3 className="text-base sm:text-2xl font-black text-slate-800 dark:text-white leading-tight group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors truncate">
+                                <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors truncate">
                                     The Right Call
                                 </h3>
-                                <p className="text-slate-500 dark:text-slate-400 font-bold text-[10px] sm:text-sm mt-0.5 sm:mt-1.5 line-clamp-1 transition-colors">
+                                <p className="text-slate-600 dark:text-slate-300 font-semibold text-xs sm:text-sm mt-0.5 line-clamp-1 transition-colors">
                                     Answer emergency calls and dispatch the right team!
                                 </p>
                             </div>
                             
                             {/* Arrow */}
-                            <div className="h-8 w-8 sm:h-12 sm:w-12 bg-red-500 dark:bg-red-600 rounded-full border-[2px] sm:border-[3px] border-red-400 dark:border-red-500 flex items-center justify-center text-white group-hover:scale-110 group-hover:shadow-[0_0_30px_rgba(239,68,68,0.8)] group-hover:ring-4 group-hover:ring-red-500/30 transition-all duration-300 z-10 shrink-0">
-                                <ArrowRight className="h-4 w-4 sm:h-6 sm:w-6 drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" strokeWidth={3} />
+                            <div className="h-9 w-9 sm:h-11 sm:w-11 bg-red-500 dark:bg-red-600 rounded-full border-2 border-red-400 dark:border-red-500 flex items-center justify-center text-white shadow-md group-hover:brightness-105 transition-all duration-200 z-10 shrink-0">
+                                <ChevronRight className="h-4.5 w-4.5 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={3} />
                             </div>
                         </div>
                     </Link>
 
                     <Link href="#manuals-section" onClick={handleScrollToManuals} className="block group h-full outline-none relative">
-                        <div className="relative overflow-hidden bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[2rem] p-3 sm:p-4 flex items-center gap-3 sm:gap-6 shadow-[0_6px_0_#cbd5e1] dark:shadow-[0_6px_0_#1e293b] sm:shadow-[0_8px_0_#cbd5e1] sm:dark:shadow-[0_8px_0_#1e293b] border-[3px] border-white dark:border-slate-700 h-full hover:translate-y-[2px] active:translate-y-[6px] sm:hover:translate-y-[2px] sm:active:translate-y-[8px] hover:shadow-[0_4px_0_#cbd5e1] dark:hover:shadow-[0_4px_0_#1e293b] sm:hover:shadow-[0_6px_0_#cbd5e1] sm:dark:hover:shadow-[0_6px_0_#1e293b] active:shadow-none transition-all duration-200">
-                            {/* Subtle Background Image */}
-                            <div className="absolute inset-0 z-0 opacity-[0.05] dark:opacity-[0.1] group-hover:opacity-[0.08] dark:group-hover:opacity-[0.15] transition-opacity duration-500">
-                                <img src="/bfp-manuals-modal.webp" className="w-full h-full object-cover dark:brightness-50" alt="" />
+                        <div className="relative overflow-hidden bg-[#fffdf9] dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-800/95 rounded-[1.5rem] sm:rounded-[1.75rem] px-4 py-3.5 sm:px-5 sm:py-4 min-h-[84px] sm:min-h-[108px] flex items-center gap-3.5 sm:gap-5 shadow-[0_7px_0_#d6cfc2] dark:shadow-[0_7px_0_#0f172a] border-[3px] border-[#e6e1d6] dark:border-slate-700 h-full group-active:translate-y-[7px] group-active:shadow-[0_0px_0_#d6cfc2] dark:group-active:shadow-[0_0px_0_#0f172a] transition-[transform,box-shadow,background-color] duration-150 group-active:duration-75">
+                            {/* Visible Background Artwork + Readability Scrim */}
+                            <div className="absolute inset-0 z-0 pointer-events-none">
+                                <img
+                                    src="/bfp-manuals-modal.webp"
+                                    className="w-full h-full object-cover opacity-[0.28] dark:opacity-[0.36] group-hover:opacity-[0.38] dark:group-hover:opacity-[0.46] group-hover:scale-105 transition-all duration-500"
+                                    alt=""
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-[#fffdf9]/92 via-[#fffdf9]/72 to-[#fffdf9]/25 dark:from-slate-900/90 dark:via-slate-900/68 dark:to-slate-900/25" />
                             </div>
                             
                             {/* Icon Box */}
-                            <div className="h-12 w-12 sm:h-20 sm:w-20 rounded-xl sm:rounded-[1.5rem] bg-white dark:bg-slate-900 border-[2px] sm:border-[3px] border-slate-100 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-all">
-                                <BookOpen className="h-6 w-6 sm:h-10 sm:w-10 text-blue-500" strokeWidth={2.5} />
+                            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl bg-[#fffdf9]/95 dark:bg-slate-900/95 border-2 border-[#e6e1d6] dark:border-slate-700 flex items-center justify-center shrink-0 shadow-sm z-10 group-hover:scale-105 transition-transform duration-200">
+                                <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-blue-500" strokeWidth={2.5} />
                             </div>
                             
                             {/* Content */}
                             <div className="flex-1 z-10 min-w-0">
-                                <h3 className="text-base sm:text-2xl font-black text-slate-800 dark:text-white leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                                <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
                                     Training Manuals
                                 </h3>
-                                <p className="text-slate-500 dark:text-slate-400 font-bold text-[10px] sm:text-sm mt-0.5 sm:mt-1.5 line-clamp-1 transition-colors">
+                                <p className="text-slate-600 dark:text-slate-300 font-semibold text-xs sm:text-sm mt-0.5 line-clamp-1 transition-colors">
                                     Standard operating procedures
                                 </p>
                             </div>
                             
                             {/* Arrow */}
-                            <div className="h-8 w-8 sm:h-12 sm:w-12 bg-blue-500 dark:bg-blue-600 rounded-full border-[2px] sm:border-[3px] border-blue-400 dark:border-blue-500 flex items-center justify-center text-white group-hover:scale-110 group-hover:shadow-[0_0_30px_rgba(59,130,246,0.8)] group-hover:ring-4 group-hover:ring-blue-500/30 transition-all duration-300 z-10 shrink-0">
-                                <ArrowRight className="h-4 w-4 sm:h-6 sm:w-6 drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" strokeWidth={3} />
+                            <div className="h-9 w-9 sm:h-11 sm:w-11 bg-blue-500 dark:bg-blue-600 rounded-full border-2 border-blue-400 dark:border-blue-500 flex items-center justify-center text-white shadow-md group-hover:brightness-105 transition-all duration-200 z-10 shrink-0">
+                                <ChevronRight className="h-4.5 w-4.5 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={3} />
                             </div>
                         </div>
                     </Link>
@@ -501,13 +511,13 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 sm:gap-6 mb-6">
                         <h2 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">Training Videos</h2>
                         
-                        <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 w-full xl:w-auto">
+                        <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full xl:w-auto">
                             {/* Professional Rank Card Trigger */}
                             <div 
                                 onClick={() => setShowRankGuide(true)}
-                                className="flex items-center gap-2.5 sm:gap-3.5 p-2.5 xs:p-3 sm:p-4 rounded-2xl border-[3px] border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#0f172a] hover:border-red-500/40 hover:shadow-[0_6px_0_#cbd5e1] dark:hover:shadow-[0_6px_0_#0f172a] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#cbd5e1] flex-1 sm:flex-initial min-w-0 sm:min-w-[240px] cursor-pointer transition-all group/rank"
+                                className="flex items-center gap-2.5 sm:gap-3.5 px-3.5 py-3 sm:px-5 sm:py-3.5 rounded-[1.5rem] sm:rounded-[1.75rem] border-[3px] border-[#e6e1d6] dark:border-slate-700 bg-[#fffdf9] hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-800/90 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#0f172a] active:translate-y-[6px] active:shadow-[0_0px_0_#d6cfc2] dark:active:shadow-[0_0px_0_#0f172a] flex-1 sm:flex-initial min-w-0 sm:min-w-[240px] cursor-pointer transition-[transform,box-shadow,background-color] duration-150 active:duration-75 group/rank"
                             >
-                                <div className={cn("h-9 w-9 sm:h-11 sm:w-11 rounded-xl border-2 flex items-center justify-center shrink-0 shadow-sm group-hover/rank:scale-105 transition-transform", currentRank.bg, currentRank.border, currentRank.color)}>
+                                <div className={cn("h-10 w-10 sm:h-12 sm:w-12 rounded-2xl border-2 flex items-center justify-center shrink-0 shadow-sm group-hover/rank:scale-105 transition-transform", currentRank.bg, currentRank.border, currentRank.color)}>
                                     <RankIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={2.5} />
                                 </div>
                                 <div className="flex flex-col min-w-0 flex-1">
@@ -515,7 +525,7 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                                         <span className="text-[9px] xs:text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">Rank</span>
                                         <button 
                                             onClick={(e) => { e.stopPropagation(); setShowRankGuide(true); }}
-                                            className="p-0.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors group/btn cursor-pointer"
+                                            className="p-0.5 hover:bg-[#f2efe9] dark:hover:bg-slate-700 rounded-lg transition-colors group/btn cursor-pointer"
                                             title="View Rank Guide"
                                         >
                                             <CircleHelp className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-slate-400 group-hover/btn:text-red-500 group-hover/rank:text-red-500 transition-colors" />
@@ -526,18 +536,18 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                             </div>
 
                             {/* Training Progress Card */}
-                            <div className="flex items-center gap-2.5 sm:gap-3.5 p-2.5 xs:p-3 sm:p-4 rounded-2xl border-[3px] border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#0f172a] flex-1 sm:flex-initial min-w-0 sm:min-w-[280px] cursor-default transition-all">
-                                <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/40 border-2 border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400 shadow-sm">
+                            <div className="flex items-center gap-2.5 sm:gap-3.5 px-3.5 py-3 sm:px-5 sm:py-3.5 rounded-[1.5rem] sm:rounded-[1.75rem] border-[3px] border-[#e6e1d6] dark:border-slate-700 bg-[#fffdf9] dark:bg-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#0f172a] flex-1 sm:flex-initial min-w-0 sm:min-w-[280px] cursor-default transition-colors">
+                                <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/40 border-2 border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400 shadow-sm">
                                     <GraduationCap className="h-4.5 w-4.5 sm:h-5.5 sm:w-5.5" strokeWidth={2.5} />
                                 </div>
                                 <div className="flex-1 min-w-0 space-y-1 sm:space-y-1.5">
                                     <div className="flex justify-between items-center gap-1">
                                         <span className="text-[9px] xs:text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">Progress</span>
-                                        <span className="text-[9px] xs:text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 sm:px-2 rounded-full border border-emerald-200 dark:border-emerald-800/80 shrink-0">
+                                        <span className="text-[9px] xs:text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 sm:px-2 rounded-full border border-emerald-200 dark:border-emerald-800/80 shrink-0 tabular-nums">
                                             {watchedCount}/{videos.length}
                                         </span>
                                     </div>
-                                    <div className="relative h-2 sm:h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/60 dark:border-slate-700/60">
+                                    <div className="relative h-2 sm:h-2.5 w-full bg-[#ece7dc] dark:bg-slate-900 rounded-full overflow-hidden border border-[#e6e1d6] dark:border-slate-700/60">
                                         <motion.div 
                                             className="absolute top-0 left-0 h-full bg-emerald-500 rounded-full shadow-xs" 
                                             initial={{ width: 0 }}
@@ -550,15 +560,15 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                         </div>
                     </div>
 
-                    {/* Search Bar - Positioned BELOW Training Progress card (right before video cards) */}
+                    {/* Search Bar — Same rounded pill-card shape as top cards */}
                     <div className="relative group w-full max-w-md mb-6">
-                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-red-500 transition-colors duration-300" />
+                        <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-red-500 transition-colors duration-200" />
                         <input
                             type="text"
                             placeholder="Search training videos..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-[3px] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_4px_0_#cbd5e1] dark:shadow-[0_4px_0_#0f172a] focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/20 text-sm font-semibold transition-all duration-300"
+                            className="w-full pl-12 pr-5 py-3.5 rounded-[1.5rem] sm:rounded-[1.75rem] border-[3px] border-[#e6e1d6] dark:border-slate-700 hover:border-[#d6cfc2] dark:hover:border-slate-600 bg-[#fffdf9] dark:bg-slate-800 text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#0f172a] focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/15 text-sm font-semibold transition-all duration-200"
                         />
                     </div>
 
@@ -783,7 +793,7 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                             </div>
                         </div>
                         <ManualsDialog>
-                            <button className="w-full md:w-auto shrink-0 bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-6 py-3 rounded-xl text-sm sm:text-base shadow-[0_4px_0_#1d4ed8] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#1d4ed8] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer border-2 border-blue-400/30">
+                            <button className="w-full md:w-auto shrink-0 bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-6 py-3 rounded-xl text-sm sm:text-base shadow-[0_4px_0_#1d4ed8] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer border-2 border-blue-400/30">
                                 <FileText className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={2.5} />
                                 View Manuals
                             </button>
@@ -850,7 +860,7 @@ const ProfessionalDashboard = ({ initialVideos, watchedVideoIds = [] }: Professi
                                         >
                                             <span className="relative z-10 font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2">
                                                 Acknowledge Promotion
-                                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                                                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                                             </span>
                                         </button>
                                         <p className="mt-4 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest opacity-60">

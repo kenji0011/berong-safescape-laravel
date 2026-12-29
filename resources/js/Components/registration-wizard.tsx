@@ -579,7 +579,7 @@ export function RegistrationWizard({ onBackToLogin }: RegistrationWizardProps) {
           <div className="pt-2 text-center">
             <button
               onClick={handleContinue}
-              className="mx-auto inline-flex items-center gap-1.5 bg-yellow-400 text-red-700 font-extrabold px-8 py-2.5 rounded-full text-sm border-[3px] border-white shadow-[0_3px_0_#b45309] hover:-translate-y-0.5 hover:shadow-[0_5px_0_#b45309] active:translate-y-0.5 active:shadow-[0_0px_0_#b45309] transition-all"
+              className="mx-auto inline-flex items-center gap-1.5 bg-yellow-400 text-red-700 font-extrabold px-8 py-2.5 rounded-full text-sm border-[3px] border-white shadow-[0_3px_0_#b45309] active:translate-y-0.5 active:shadow-[0_0px_0_#b45309] transition-all"
             >
               Start Learning Now
               <ChevronRight className="h-4 w-4" />
@@ -1095,7 +1095,7 @@ export function RegistrationWizard({ onBackToLogin }: RegistrationWizardProps) {
               className={`flex items-center gap-1 font-bold px-5 h-11 rounded-full border-[3px] transition-all text-sm ${
                 currentStep === 1 && !onBackToLogin
                   ? "border-gray-200 dark:border-slate-800 text-gray-300 dark:text-slate-700 cursor-not-allowed"
-                  : "border-gray-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 shadow-[0_3px_0_#94a3b8] dark:shadow-[0_3px_0_#1e293b] hover:-translate-y-0.5 hover:shadow-[0_5px_0_#94a3b8] dark:hover:shadow-[0_5px_0_#1e293b] active:translate-y-1 active:shadow-[0_0px_0_#94a3b8]"
+                  : "border-gray-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 shadow-[0_3px_0_#94a3b8] dark:shadow-[0_3px_0_#1e293b] active:translate-y-1 active:shadow-[0_0px_0_#94a3b8]"
               }`}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -1103,7 +1103,7 @@ export function RegistrationWizard({ onBackToLogin }: RegistrationWizardProps) {
             </button>
             <button
               onClick={handleNext}
-              className="flex items-center gap-1 bg-yellow-400 text-red-600 font-extrabold px-6 h-11 rounded-full border-[3px] border-white shadow-[0_3px_0_#b45309] hover:-translate-y-0.5 hover:shadow-[0_5px_0_#b45309] active:translate-y-1 active:shadow-[0_0px_0_#b45309] transition-all text-sm"
+              className="flex items-center gap-1 bg-yellow-400 text-red-600 font-extrabold px-6 h-11 rounded-full border-[3px] border-white shadow-[0_3px_0_#b45309] active:translate-y-1 active:shadow-[0_0px_0_#b45309] transition-all text-sm"
             >
               Next
               <ChevronRight className="h-4 w-4" />
@@ -1119,7 +1119,7 @@ export function RegistrationWizard({ onBackToLogin }: RegistrationWizardProps) {
               className={`flex items-center gap-1 font-bold px-5 py-2.5 rounded-full border-[3px] transition-all text-sm ${
                 currentQuestionIndex === 0
                   ? "border-gray-200 dark:border-slate-800 text-gray-300 dark:text-slate-700 cursor-not-allowed"
-                  : "border-gray-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 shadow-[0_3px_0_#94a3b8] dark:shadow-[0_3px_0_#1e293b] hover:-translate-y-0.5 hover:shadow-[0_5px_0_#94a3b8] dark:hover:shadow-[0_5px_0_#1e293b] active:translate-y-1 active:shadow-[0_0px_0_#94a3b8]"
+                  : "border-gray-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 shadow-[0_3px_0_#94a3b8] dark:shadow-[0_3px_0_#1e293b] active:translate-y-1 active:shadow-[0_0px_0_#94a3b8]"
               }`}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -1133,7 +1133,7 @@ export function RegistrationWizard({ onBackToLogin }: RegistrationWizardProps) {
                 className={`flex items-center gap-1 font-extrabold px-8 py-2.5 rounded-full border-[3px] transition-all text-sm ${
                   loading || Object.keys(data.preTestAnswers).length < questions.length
                     ? "bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed"
-                    : "bg-yellow-400 text-red-600 border-white shadow-[0_4px_0_#b45309] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#b45309] active:translate-y-1 active:shadow-[0_0px_0_#b45309]"
+                    : "bg-yellow-400 text-red-600 border-white shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-[0_0px_0_#b45309]"
                 }`}
               >
                 {loading ? (

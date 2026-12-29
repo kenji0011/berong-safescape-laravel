@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react"
 import { Link } from '@inertiajs/react'
 import { motion } from "motion/react"
-import { Play, Lock, CheckCircle, ArrowRight, Check } from "lucide-react"
+import { Play, Lock, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "./ui/skeleton"
 import { preloadKidsPages } from "@/lib/preload-kids-pages"
@@ -111,7 +111,7 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
   const innerContent = (
     <>
       {/* Visual Header Section */}
-      <div className="relative h-32 sm:h-52 w-full flex items-center justify-center overflow-hidden z-10 shrink-0">
+      <div className="relative aspect-[16/10] w-full flex items-center justify-center overflow-hidden z-10 shrink-0">
         {/* Background Color Layer */}
         <div className={cn(
           "absolute inset-0 transition-all duration-700 z-0",
@@ -126,9 +126,9 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
 
         {/* Top-Left Indicator: Difficulty */}
         {(content.difficulty && content.id !== "activity-portal" && content.type !== "module") ? (
-          <div className="absolute top-3 left-3 z-20">
+          <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20">
             <div className={cn(
-              "font-black text-[7px] sm:text-[10px] tracking-widest uppercase px-2 py-1 sm:px-3 sm:py-1 rounded-full border-2 border-white/30 shadow-lg text-white",
+              "font-black text-[9px] sm:text-[10px] tracking-wider uppercase px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border-2 border-white/40 shadow-md text-white",
               badgeColors[content.difficulty]
             )}>
               {content.difficulty}
@@ -179,11 +179,11 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
            content.videoPreviewUrl && "group-hover:opacity-0 group-hover:scale-95"
         )}>
           {content.illustrationUrl ? (
-            <div className="h-20 w-20 sm:h-36 sm:w-36 flex items-center justify-center drop-shadow-[0_10px_20px_rgba(0,0,0,0.15)] group-hover:-translate-y-2 transition-transform duration-500">
+            <div className="h-20 w-20 sm:h-36 sm:w-36 flex items-center justify-center drop-shadow-[0_10px_20px_rgba(0,0,0,0.15)] transition-transform duration-500">
               <img src={content.illustrationUrl} className="h-full w-full object-contain" alt={content.title} />
             </div>
           ) : content.emoji ? (
-            <div className="text-5xl sm:text-8xl drop-shadow-2xl group-hover:-translate-y-2 transition-transform duration-500">{content.emoji}</div>
+            <div className="text-5xl sm:text-8xl drop-shadow-2xl transition-transform duration-500">{content.emoji}</div>
           ) : content.imageUrl && !imageError ? (
             <div className="relative w-full h-full">
                {imageLoading && (
@@ -206,7 +206,7 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
                {!imageLoading && <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-500"></div>}
             </div>
           ) : (
-            <div className="text-5xl sm:text-8xl drop-shadow-2xl group-hover:-translate-y-2 transition-transform duration-500">{typeIcons[content.type]}</div>
+            <div className="text-5xl sm:text-8xl drop-shadow-2xl transition-transform duration-500">{typeIcons[content.type]}</div>
           )}
         </div>
 
@@ -222,10 +222,10 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
       </div>
 
       {/* Text Content Section */}
-      <div className="p-3 sm:p-6 flex-1 flex flex-col z-10 relative">
+      <div className="p-2.5 sm:p-5 flex-1 flex flex-col z-10 relative">
         <div className={cn(
-          "absolute inset-0 transition-opacity duration-700 z-[-1]",
-          "bg-white dark:bg-slate-800/90",
+          "absolute inset-0 transition-opacity duration-500 z-[-1]",
+          "bg-[#fffdf9] dark:bg-slate-900",
           content.videoPreviewUrl && "group-hover:opacity-0"
         )} />
         <h3 
@@ -233,15 +233,15 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
             viewTransitionName: isMorphing ? `kids-card-title-${content.id}` : 'none'
           }}
           className={cn(
-          "font-black text-[13px] sm:text-xl text-slate-800 dark:text-white leading-tight mb-1 sm:mb-2 transition-colors line-clamp-2 tracking-tight",
-          content.videoPreviewUrl ? "group-hover:!text-white group-hover:drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" : "group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
+          "font-black text-[13px] sm:text-lg md:text-xl text-slate-900 dark:text-white leading-tight mb-1 sm:mb-1.5 transition-colors line-clamp-1 sm:line-clamp-2 tracking-tight",
+          content.videoPreviewUrl ? "group-hover:!text-white group-hover:drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" : "group-hover:text-blue-600 dark:group-hover:text-blue-400"
         )}>
           {content.title}
         </h3>
 
         {content.description && (
           <p className={cn(
-            "text-[10px] sm:text-[13px] text-slate-500 dark:text-slate-400 font-bold leading-relaxed mb-3 sm:mb-6 line-clamp-2 transition-colors",
+            "text-[11px] sm:text-[13px] text-slate-600 dark:text-slate-400 font-semibold leading-snug sm:leading-relaxed mb-2.5 sm:mb-5 line-clamp-2 transition-colors",
             content.videoPreviewUrl && "group-hover:!text-slate-100 group-hover:drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]"
           )}>
             {content.description}
@@ -250,30 +250,30 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
 
         {/* Footer Actions */}
         <div className={cn(
-          "mt-auto flex items-center justify-between pt-3 sm:pt-4 border-t-2 transition-colors",
-          content.videoPreviewUrl ? "border-slate-50 dark:border-slate-700/50 group-hover:!border-white/30" : "border-slate-50 dark:border-slate-700/50"
+          "mt-auto flex items-center justify-between gap-1.5 sm:gap-2 pt-2 sm:pt-3.5 border-t-2 transition-colors",
+          content.videoPreviewUrl ? "border-[#ebe6dc] dark:border-slate-800 group-hover:!border-white/30" : "border-[#ebe6dc] dark:border-slate-800"
         )}>
-          <div className="flex items-center gap-2 text-[8px] sm:text-xs font-black uppercase tracking-wide">
+          <div className="flex items-center gap-1.5 text-[9px] sm:text-xs font-black uppercase tracking-wide min-w-0">
             {(content.type === "module" || content.type === "video" || content.type === "activity") && !content.hideBadge && (
               <div className={cn(
-                "px-2 py-1 rounded-lg border-2 shadow-sm flex items-center gap-1.5 transition-colors group/badge relative",
+                "px-1.5 py-1 sm:px-2 sm:py-1 rounded-lg sm:rounded-xl border-2 flex items-center gap-1 sm:gap-1.5 transition-colors group/badge relative",
                 content.isCompleted 
                   ? "bg-emerald-500 border-emerald-400 text-white" 
-                  : "bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800"
+                  : "bg-[#f7f5f0] dark:bg-slate-800 border-[#e6e1d6] dark:border-slate-700"
               )}>
-                 <div className="flex items-center justify-center">
+                 <div className="flex items-center justify-center shrink-0">
                     <img 
                       src={content.badgeImageUrl || "/badges/badge_hall.webp?v=3"} 
                       alt="Badge" 
                       className={cn(
                         "h-4 w-4 sm:h-5 sm:w-5 object-contain transition-all",
-                        !content.isCompleted && "filter grayscale opacity-50"
+                        !content.isCompleted && "filter grayscale opacity-55"
                       )} 
                     />
                  </div>
                  <span className={cn(
-                   "text-[8px] sm:text-[10px] font-black uppercase tracking-wider",
-                   content.isCompleted ? "text-white" : "text-slate-500 dark:text-slate-400"
+                   "hidden sm:inline text-[10px] font-black uppercase tracking-wider truncate",
+                   content.isCompleted ? "text-white" : "text-slate-600 dark:text-slate-400"
                  )}>
                     {content.badgeLabel || (content.isCompleted ? "Earned" : "Badge")}
                  </span>
@@ -297,15 +297,15 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
 
           {!content.isLocked ? (
             <div className={cn(
-              "flex items-center gap-1 sm:gap-2 px-2.5 py-1.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-2xl font-black text-[9px] sm:text-sm transition-all shadow-md active:translate-y-0.5 active:shadow-none",
+              "shrink-0 flex items-center gap-1 sm:gap-2 px-2.5 py-1.5 sm:px-5 sm:py-2 rounded-lg sm:rounded-xl font-black text-[10px] sm:text-sm transition-all active:translate-y-[2px] active:shadow-none",
               (content.type === "module" || content.type === "activity")
-                ? "bg-yellow-400 text-amber-900 shadow-[0_2px_0_0_#ca8a04] sm:shadow-[0_4px_0_0_#ca8a04] hover:bg-yellow-300" 
-                : "bg-indigo-600 text-white shadow-[0_2px_0_0_#4338ca] sm:shadow-[0_4px_0_0_#4338ca] hover:bg-indigo-500"
+                ? "bg-amber-400 text-amber-950 shadow-[0_2px_0_#ca8a04] sm:shadow-[0_3px_0_#ca8a04] group-hover:bg-amber-300" 
+                : "bg-indigo-600 text-white shadow-[0_2px_0_#4338ca] sm:shadow-[0_3px_0_#4338ca] group-hover:bg-indigo-500"
             )}>
               <span>{content.type === "game" ? "PLAY" : content.type === "video" ? "WATCH" : "START"}</span>
             </div>
           ) : (
-            <div className="text-[8px] sm:text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900/50 px-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800">
+            <div className="shrink-0 text-[9px] sm:text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest bg-[#f7f5f0] dark:bg-slate-800 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl border border-[#e6e1d6] dark:border-slate-700">
               Locked
             </div>
           )}
@@ -360,7 +360,7 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
 
   if (content.isLocked || content.href === "#") {
     return (
-      <motion.div
+      <div
         id={`content-card-${content.id}`}
         style={{
           viewTransitionName: isMorphing ? `kids-card-morph-${content.id}` : 'none'
@@ -368,24 +368,21 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
         onMouseEnter={handleCardMouseEnter}
         onMouseLeave={handleCardMouseLeave}
         onClick={(e) => { e.preventDefault(); if (onClick) onClick(e); }}
-        whileHover={{ scale: 1.01 }}
         className={cn(
-          "group relative flex flex-col h-full w-full rounded-2xl sm:rounded-[2.5rem] overflow-hidden bg-white dark:bg-slate-800 transition-all duration-500",
-          "opacity-60 cursor-not-allowed filter grayscale-[0.3] group-hover:opacity-100 group-hover:grayscale-0",
-          "shadow-[0_8px_30px_rgba(0,0,0,0.06)] border-2 border-slate-200 dark:border-slate-700/50",
-          content.shouldPulse 
-            ? "ring-[6px] ring-yellow-400 animate-pulse shadow-[0_0_40px_rgba(250,204,21,0.6)]" 
-            : (content.type === "module" && "ring-4 ring-yellow-400 shadow-[0_10px_30px_rgba(250,204,21,0.2)]")
+          "group relative flex flex-col h-full w-full rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-[#fffdf9] dark:bg-slate-900 transition-all duration-300",
+          "opacity-65 cursor-not-allowed filter grayscale-[0.3] hover:opacity-95 hover:grayscale-0",
+          "border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#020617]",
+          content.shouldPulse && "animate-pulse"
         )}
       >
         {innerContent}
-      </motion.div>
+      </div>
     )
   }
 
   if (content.isExternal) {
     return (
-      <motion.a
+      <a
         id={`content-card-${content.id}`}
         style={{
           viewTransitionName: isMorphing ? `kids-card-morph-${content.id}` : 'none'
@@ -395,22 +392,14 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
         onMouseLeave={handleCardMouseLeave}
         onTouchStart={() => preloadKidsPages()}
         onClick={(e) => { if (onClick) onClick(e) }}
-        whileHover={{ 
-          y: -10,
-          scale: 1.02,
-          transition: { type: "spring", stiffness: 400, damping: 25 }
-        }}
-        whileTap={{ scale: 0.98 }}
         className={cn(
-           "group relative flex flex-col h-full w-full rounded-2xl sm:rounded-[2.5rem] overflow-hidden bg-white dark:bg-slate-800",
-           "cursor-pointer shadow-[0_8px_30px_rgba(0,0,0,0.06)] border-2 border-slate-200 dark:border-slate-700/50",
-           content.shouldPulse 
-             ? "ring-[6px] ring-yellow-400 animate-pulse shadow-[0_0_45px_rgba(250,204,21,0.7)]" 
-             : (content.type === "module" && "ring-4 ring-yellow-400 shadow-[0_10px_30px_rgba(250,204,21,0.2)]")
+           "group relative flex flex-col h-full w-full rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-[#fffdf9] dark:bg-slate-900 transition-all duration-200",
+           "cursor-pointer border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#020617] hover:border-[#cfc7b8] dark:hover:border-slate-700 active:translate-y-[3px] active:shadow-none",
+           content.shouldPulse && "animate-pulse"
         )}
       >
         {innerContent}
-      </motion.a>
+      </a>
     )
   }
 
@@ -425,18 +414,10 @@ export const ContentCard = React.memo(({ content, onClick, isMorphing = false }:
       onMouseLeave={handleCardMouseLeave}
       onTouchStart={() => preloadKidsPages()}
       onClick={(e) => { if (onClick) onClick(e) }}
-      whileHover={{ 
-        y: -10,
-        scale: 1.02,
-        transition: { type: "spring", stiffness: 400, damping: 25 }
-      }}
-      whileTap={{ scale: 0.98 }}
       className={cn(
-         "group relative flex flex-col h-full w-full rounded-2xl sm:rounded-[2.5rem] overflow-hidden bg-white dark:bg-slate-800",
-         "cursor-pointer shadow-[0_8px_30px_rgba(0,0,0,0.06)] border-2 border-slate-200 dark:border-slate-700/50",
-         content.shouldPulse 
-           ? "ring-[6px] ring-yellow-400 animate-pulse shadow-[0_0_45px_rgba(250,204,21,0.7)]" 
-           : (content.type === "module" && "ring-4 ring-yellow-400 shadow-[0_10px_30px_rgba(250,204,21,0.2)]")
+         "group relative flex flex-col h-full w-full rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-[#fffdf9] dark:bg-slate-900 transition-all duration-200",
+         "cursor-pointer border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#020617] hover:border-[#cfc7b8] dark:hover:border-slate-700 active:translate-y-[3px] active:shadow-none",
+         content.shouldPulse && "animate-pulse"
       )}
     >
       {innerContent}

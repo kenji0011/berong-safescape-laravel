@@ -1,175 +1,347 @@
-import React, { useRef, useState } from "react"
-import { Head, Link, usePage } from '@inertiajs/react'
+import React, { useRef, useState, useEffect, useMemo } from "react"
+import { Head, Link } from "@inertiajs/react"
 import DashboardLayout from "@/Layouts/DashboardLayout"
-import { ArrowLeft, Download, Award, Loader2 } from "lucide-react"
+import {
+  ChevronLeft,
+  Download,
+  Award,
+  Loader2,
+  Image as ImageIcon,
+  Printer,
+  Check,
+  AlertCircle,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
-import { playSound } from '@/lib/audio'
+import { playSound } from "@/lib/audio"
 import { useAuth } from "@/lib/auth-context"
 
 const CertificatePage = () => {
   const { user } = useAuth() as { user: { name: string } | null }
-  const userName = user?.name || 'Future Hero'
+  const userName = user?.name || "Future Hero"
   const certificateRef = useRef<HTMLDivElement>(null)
-  const [downloading, setDownloading] = useState(false)
+  const [exportingType, setExportingType] = useState<"pdf" | "png" | null>(null)
+  const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
-  // Play victory celebration sound on load
-  React.useEffect(() => {
-    playSound('/sounds/wingame.mp3', 'notification')
+  useEffect(() => {
+    playSound("/sounds/wingame.mp3", "notification")
   }, [])
 
-  // Format date as "Given this Xth day of Month, Year"
-  const d = new Date()
-  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-  const day = d.getDate()
-  const getOrdinal = (n: number) => {
+  const formattedDate = useMemo(() => {
+    const d = new Date()
+    const monthNames = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ]
+    const day = d.getDate()
+    const getOrdinal = (n: number) => {
       const s = ["th", "st", "nd", "rd"]
       const v = n % 100
       return n + (s[(v - 20) % 10] || s[v] || s[0])
+    }
+    return `Given this ${getOrdinal(day)} day of ${monthNames[d.getMonth()]}, ${d.getFullYear()}`
+  }, [])
+
+  const captureCertificatePng = async () => {
+    if (!certificateRef.current) throw new Error("Certificate not ready")
+    const rect = certificateRef.current.getBoundingClientRect()
+    // Ensure crisp high-res export even on narrow mobile screens
+    const targetRatio = Math.min(4, Math.max(2, Math.ceil(1600 / Math.max(rect.width, 320))))
+    const { toPng } = await import("html-to-image")
+    return toPng(certificateRef.current, {
+      quality: 1.0,
+      pixelRatio: targetRatio,
+      backgroundColor: "#ffffff",
+      style: {
+        transform: "none",
+        margin: "0",
+        borderRadius: "0",
+      },
+    })
   }
-  const formattedDate = `Given this ${getOrdinal(day)} day of ${monthNames[d.getMonth()]}, ${d.getFullYear()}`
 
-  const handleDownload = async () => {
-    if (!certificateRef.current) return
-    playSound('/sounds/click.mp3', 'general')
+  const safeFileBase = `SafeScape_Certificate_${userName.trim().replace(/\s+/g, "_")}`
+
+  const handleDownloadPdf = async () => {
+    if (!certificateRef.current || exportingType) return
+    playSound("/sounds/click.mp3", "general")
+    setDownloadError(null)
+    setDownloadSuccess(null)
     try {
-      setDownloading(true)
-      const [{ toPng }, { default: JsPDF }] = await Promise.all([
-          import("html-to-image"),
-          import("jspdf"),
-      ]);
+      setExportingType("pdf")
+      const [dataUrl, { default: JsPDF }] = await Promise.all([
+        captureCertificatePng(),
+        import("jspdf"),
+      ])
 
-      const dataUrl = await toPng(certificateRef.current, { 
-        quality: 1.0, 
-        pixelRatio: 2,
-        backgroundColor: '#ffffff',
-        filter: () => true,
-        style: {
-            transform: 'none',
-            margin: '0',
-        }
-      })
       const pdf = new JsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4'
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4",
       })
       const pdfWidth = pdf.internal.pageSize.getWidth()
       const pdfHeight = pdf.internal.pageSize.getHeight()
-      pdf.addImage(dataUrl, 'PNG', 0, 0, pdfWidth, pdfHeight)
-      pdf.save(`SafeScape_Certificate_${userName.replace(/\s+/g, '_')}.pdf`)
+      pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight)
+      pdf.save(`${safeFileBase}.pdf`)
+      setDownloadSuccess("PDF certificate downloaded!")
     } catch (err) {
-      console.error('Failed to generate PDF', err)
-      alert("Failed to download certificate. Please try again.")
+      console.error("Failed to generate PDF", err)
+      setDownloadError("Could not generate the PDF. Please try again.")
     } finally {
-      setDownloading(false)
+      setExportingType(null)
+    }
+  }
+
+  const handleDownloadPng = async () => {
+    if (!certificateRef.current || exportingType) return
+    playSound("/sounds/click.mp3", "general")
+    setDownloadError(null)
+    setDownloadSuccess(null)
+    try {
+      setExportingType("png")
+      const dataUrl = await captureCertificatePng()
+      const link = document.createElement("a")
+      link.download = `${safeFileBase}.png`
+      link.href = dataUrl
+      link.click()
+      setDownloadSuccess("Certificate image saved!")
+    } catch (err) {
+      console.error("Failed to save image", err)
+      setDownloadError("Could not save the image. Please try again.")
+    } finally {
+      setExportingType(null)
+    }
+  }
+
+  const handlePrint = async () => {
+    if (!certificateRef.current || exportingType) return
+    playSound("/sounds/click.mp3", "general")
+    setDownloadError(null)
+    try {
+      setExportingType("png")
+      const dataUrl = await captureCertificatePng()
+      const printWindow = window.open("", "_blank")
+      if (!printWindow) {
+        setDownloadError("Pop-up blocked. Please download the PDF to print.")
+        return
+      }
+      printWindow.document.write(`
+        <!doctype html>
+        <html>
+          <head>
+            <title>SafeScape Certificate - ${userName}</title>
+            <style>
+              @page { size: landscape; margin: 0; }
+              body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #fff; }
+              img { width: 100vw; height: auto; max-height: 100vh; object-fit: contain; display: block; }
+            </style>
+          </head>
+          <body>
+            <img src="${dataUrl}" onload="window.print(); window.close();" />
+          </body>
+        </html>
+      `)
+      printWindow.document.close()
+    } catch (err) {
+      console.error("Failed to print certificate", err)
+      setDownloadError("Could not open print preview. Please download the PDF instead.")
+    } finally {
+      setExportingType(null)
     }
   }
 
   return (
-    <div className="-mt-[104px] sm:-mt-[120px] pt-[104px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] relative flex flex-col font-sans bg-background selection:bg-amber-300 selection:text-amber-900 transition-colors duration-500">
+    <>
       <Head title="Your Certificate | SafeScape" />
-      
-      {/* Subtle Warm Ambient Wash */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,191,36,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(251,146,60,0.10),transparent_55%)] pointer-events-none z-0" />
-
-      <div className="relative z-10 w-full flex-1 flex flex-col py-2 sm:py-4">
-        {/* Top Back Navigation aligned directly below the left edge of the floating navbar */}
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 z-20 mb-2 sm:mb-4">
-          <Link 
-            href="/kids/safescape" 
-            className="inline-flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold hover:text-orange-600 dark:hover:text-orange-400 transition-all text-sm bg-white/95 dark:bg-slate-800/95 backdrop-blur-md px-4 py-2 rounded-full border border-amber-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md hover:-translate-x-0.5 active:translate-x-0 group"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            Back to Modules
-          </Link>
-        </div>
-
-        <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 flex-1 flex flex-col items-center justify-start sm:justify-center pb-6">
-          
-          <div className="text-center mb-6 sm:mb-6 animate-in slide-in-from-bottom-4 duration-700">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-amber-600 dark:text-amber-400 tracking-tight drop-shadow-sm flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-2 sm:mb-3">
-              <div className="p-2 sm:p-3 bg-amber-100 dark:bg-amber-900/40 rounded-full sm:rounded-2xl shadow-inner inline-flex">
-                <Award className="h-10 w-10 sm:h-10 sm:w-10 text-amber-500" />
-              </div>
-              <span>Congratulations, Hero!</span>
-            </h1>
-            <p className="text-amber-900/70 dark:text-amber-200/80 font-bold text-sm sm:text-lg max-w-2xl mx-auto transition-colors px-4">
-              You've successfully completed your Fire Safety Training. We are proud to present you with this official certificate!
-            </p>
-          </div>
-
-          <div className="w-full bg-white dark:bg-slate-900 border-[3px] sm:border-[4px] border-amber-100 dark:border-slate-800 rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-6 lg:p-8 shadow-2xl flex flex-col items-center transition-all duration-500 animate-in zoom-in-95 duration-700 delay-150">
-            
-            <div className="w-full max-w-3xl mx-auto bg-amber-50 dark:bg-slate-950 rounded-[1.5rem] sm:rounded-[1.5rem] p-2 sm:p-4 shadow-inner border-2 border-amber-100 dark:border-slate-800 mb-6 sm:mb-6">
-              <div 
-                ref={certificateRef} 
-                className="relative w-full select-none shadow-[0_10px_40px_rgba(0,0,0,0.15)] border-[3px] border-white dark:border-slate-800 bg-white rounded-lg sm:rounded-xl overflow-hidden group hover:scale-[1.01] transition-transform duration-500" 
-                style={{ aspectRatio: '1123/794', containerType: 'inline-size' }}
+      <div className="-mt-[104px] sm:-mt-[120px] pt-[96px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] relative flex flex-col font-sans bg-[#f7f5f0] dark:bg-slate-950 bg-[radial-gradient(#e0d9cc_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+        <div className="relative z-10 w-full flex-1 max-w-5xl mx-auto px-3.5 sm:px-6 pt-2 pb-20 sm:py-6 flex flex-col gap-4 sm:gap-5">
+          {/* Compact Warm Paper 3D Header */}
+          <div className="bg-[#fffdf9] dark:bg-slate-900 rounded-[1.35rem] sm:rounded-[1.75rem] p-3.5 sm:p-5 border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_5px_0_#d6cfc2] dark:shadow-[0_5px_0_#020617] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <Link
+                href="/kids/safescape"
+                aria-label="Back to Modules"
+                className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl sm:rounded-2xl bg-[#f7f5f0] dark:bg-slate-800 border-2 border-[#e6e1d6] dark:border-slate-700 shadow-[0_3px_0_#d6cfc2] dark:shadow-[0_3px_0_#020617] hover:bg-[#efeae0] dark:hover:bg-slate-700 active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center shrink-0 text-slate-700 dark:text-slate-200"
               >
-                <img 
-                  src="/safescape_certificate.webp" 
-                  alt="Certificate Template" 
-                  className="absolute inset-0 w-full h-full object-cover" 
-                  crossOrigin="anonymous" 
-                />
-                <div 
-                  className="absolute inset-x-0 text-center flex justify-center items-center" 
-                  style={{ top: '50%', transform: 'translateY(-50%)' }}
-                >
-                  <h2 
-                    className="font-bold text-[#1a1a2e] uppercase tracking-widest break-words px-4 sm:px-8 drop-shadow-sm" 
-                    style={{ 
-                      fontFamily: "'Georgia', 'Times New Roman', serif",
-                      fontSize: 'clamp(0.75rem, 5cqw, 3.5rem)'
-                    }}
-                  >
-                    {userName}
-                  </h2>
+                <ChevronLeft className="h-5 w-5 stroke-[2.75]" />
+              </Link>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="h-7 w-7 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 inline-flex items-center justify-center shrink-0">
+                    <Award className="h-4 w-4 stroke-[2.5]" />
+                  </span>
+                  <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none truncate">
+                    Congratulations, <span className="text-amber-600 dark:text-amber-400">Hero!</span>
+                  </h1>
                 </div>
-                <div 
-                  className="absolute inset-x-0 text-center flex justify-center items-center" 
-                  style={{ top: '78%', transform: 'translateY(-50%)' }}
-                >
-                  <p 
-                    className="text-[#333] font-medium" 
-                    style={{ 
-                      fontFamily: "'Alice', 'Georgia', serif",
-                      fontSize: 'clamp(0.4rem, 1.8cqw, 1.2rem)'
-                    }}
-                  >
-                    {formattedDate}
-                  </p>
-                </div>
+                <p className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm mt-1 leading-snug">
+                  Official Fire Safety Training Certificate awarded to{" "}
+                  <span className="font-black text-slate-900 dark:text-white">{userName}</span>.
+                </p>
               </div>
             </div>
 
-            {/* Action */}
-            <div className="flex justify-center w-full max-w-md mx-auto">
-              <button 
-                onClick={handleDownload}
-                disabled={downloading}
-                className={cn(
-                  "w-full sm:w-auto px-6 sm:px-10 py-4 sm:py-5 rounded-2xl sm:rounded-full font-black text-base sm:text-xl transition-all duration-300 flex items-center justify-center gap-3 border-b-[6px] active:border-b-0 active:translate-y-[6px]",
-                  downloading 
-                    ? "bg-amber-300 text-amber-800 border-amber-400 cursor-wait opacity-90" 
-                    : "bg-amber-500 hover:bg-amber-400 text-white border-amber-700 shadow-[0_10px_20px_rgba(245,158,11,0.25)] hover:shadow-[0_10px_30px_rgba(245,158,11,0.4)]"
-                )}
+            {/* Desktop Quick Actions right in header */}
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handlePrint}
+                disabled={exportingType !== null}
+                title="Print Certificate"
+                className="h-11 px-3.5 rounded-2xl bg-[#f7f5f0] dark:bg-slate-800 hover:bg-[#efeae0] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider border-2 border-[#e6e1d6] dark:border-slate-700 shadow-[0_3px_0_#d6cfc2] dark:shadow-[0_3px_0_#020617] active:translate-y-[2px] active:shadow-none transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                {downloading ? (
-                  <><Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin" /> Generating PDF...</>
+                <Printer className="h-4 w-4" />
+                <span>Print</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                disabled={exportingType !== null}
+                className="h-11 px-4 rounded-2xl bg-[#f7f5f0] dark:bg-slate-800 hover:bg-[#efeae0] dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-xs uppercase tracking-wider border-2 border-[#e6e1d6] dark:border-slate-700 shadow-[0_3px_0_#d6cfc2] dark:shadow-[0_3px_0_#020617] active:translate-y-[2px] active:shadow-none transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {exportingType === "png" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <><Download className="h-6 w-6 sm:h-8 sm:w-8" /> Download Certificate</>
+                  <ImageIcon className="h-4 w-4" />
                 )}
+                <span>Save PNG</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={exportingType !== null}
+                className="h-11 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white font-black text-xs uppercase tracking-wider shadow-[0_4px_0_#b45309] active:translate-y-[2px] active:shadow-none transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {exportingType === "pdf" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                <span>{exportingType === "pdf" ? "Generating..." : "Download PDF"}</span>
               </button>
             </div>
+          </div>
 
+          {/* Inline Feedback Banners */}
+          {downloadSuccess && (
+            <div className="bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
+              <span className="h-5 w-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                <Check className="h-3 w-3 stroke-[3.5]" />
+              </span>
+              <span>{downloadSuccess}</span>
+            </div>
+          )}
+
+          {downloadError && (
+            <div className="bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
+              <AlertCircle className="h-4 w-4 text-rose-500 shrink-0" />
+              <span>{downloadError}</span>
+            </div>
+          )}
+
+          {/* Clean Single-Frame Certificate Showcase */}
+          <div className="bg-[#fffdf9] dark:bg-slate-900 border-[3px] border-[#e6e1d6] dark:border-slate-800 rounded-[1.5rem] sm:rounded-[2rem] p-3 sm:p-5 lg:p-6 shadow-[0_8px_0_#d6cfc2] dark:shadow-[0_8px_0_#020617] flex flex-col items-center">
+            <div
+              ref={certificateRef}
+              className="relative w-full max-w-[780px] select-none bg-white rounded-xl sm:rounded-2xl overflow-hidden border-2 border-[#e6e1d6] dark:border-slate-700 shadow-lg"
+              style={{ aspectRatio: "1123/794", containerType: "inline-size" }}
+            >
+              <img
+                src="/safescape_certificate.webp"
+                alt="Official SafeScape Certificate of Completion"
+                className="absolute inset-0 w-full h-full object-cover"
+                crossOrigin="anonymous"
+              />
+              <div
+                className="absolute inset-x-0 text-center flex justify-center items-center"
+                style={{ top: "50%", transform: "translateY(-50%)" }}
+              >
+                <h2
+                  className="font-bold text-[#1a1a2e] uppercase tracking-widest break-words px-6 sm:px-10"
+                  style={{
+                    fontFamily: "'Georgia', 'Times New Roman', serif",
+                    fontSize: "clamp(0.7rem, 4.6cqw, 3.2rem)",
+                  }}
+                >
+                  {userName}
+                </h2>
+              </div>
+              <div
+                className="absolute inset-x-0 text-center flex justify-center items-center"
+                style={{ top: "78%", transform: "translateY(-50%)" }}
+              >
+                <p
+                  className="text-[#333] font-medium"
+                  style={{
+                    fontFamily: "'Alice', 'Georgia', serif",
+                    fontSize: "clamp(0.4rem, 1.8cqw, 1.15rem)",
+                  }}
+                >
+                  {formattedDate}
+                </p>
+              </div>
+            </div>
+
+            {/* Mobile Primary & Secondary Actions */}
+            <div className="sm:hidden w-full mt-4 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={exportingType !== null}
+                className={cn(
+                  "w-full py-3.5 px-5 rounded-2xl font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:translate-y-[2px] active:shadow-none cursor-pointer",
+                  exportingType === "pdf"
+                    ? "bg-amber-300 text-amber-900 cursor-wait"
+                    : "bg-amber-500 hover:bg-amber-400 text-white shadow-[0_4px_0_#b45309]"
+                )}
+              >
+                {exportingType === "pdf" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Generating PDF...</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    <span>Download PDF</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                disabled={exportingType !== null}
+                className="w-full py-3 px-5 rounded-2xl bg-[#f7f5f0] dark:bg-slate-800 hover:bg-[#efeae0] dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-xs uppercase tracking-wider border-2 border-[#e6e1d6] dark:border-slate-700 shadow-[0_3px_0_#d6cfc2] dark:shadow-[0_3px_0_#020617] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {exportingType === "png" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ImageIcon className="h-4 w-4" />
+                )}
+                <span>Save as Image (PNG)</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 
-CertificatePage.layout = (page: React.ReactNode) => <DashboardLayout>{page}</DashboardLayout>
+CertificatePage.layout = (page: React.ReactNode) => (
+  <DashboardLayout>{page}</DashboardLayout>
+)
 
 export default CertificatePage

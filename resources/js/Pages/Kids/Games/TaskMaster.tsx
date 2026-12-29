@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { Head, Link } from '@inertiajs/react'
-import { ArrowLeft, Maximize, RotateCcw } from "lucide-react"
+import { ChevronLeft, Maximize } from "lucide-react"
+import { OrientationPrompt } from "@/Components/ui/orientation-prompt"
 import axios from "axios"
 import { useAuth } from "@/lib/auth-context"
 import { playSound } from '@/lib/audio'
@@ -59,7 +60,7 @@ export default function TaskMaster() {
         className="fixed inset-0 bg-black z-[9999] flex items-center justify-center overflow-hidden touch-none select-none"
       >
         
-        <div className="absolute top-4 left-4 z-[10000] flex items-center gap-3">
+        <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-[10000] flex items-center gap-2 sm:gap-3">
           <Link 
             href="/kids" 
             onClick={() => {
@@ -67,10 +68,10 @@ export default function TaskMaster() {
                 document.exitFullscreen().catch(() => {});
               }
             }}
-            className="bg-black/50 hover:bg-black/80 text-white p-3 rounded-full transition-all border border-white/20 shadow-xl flex items-center gap-2 group"
+            className="bg-slate-900/75 hover:bg-slate-900/95 backdrop-blur-md text-white px-3 py-2.5 sm:px-4 sm:py-2.5 rounded-2xl transition-all border border-white/20 shadow-lg flex items-center gap-1.5 active:scale-95"
           >
-            <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-bold hidden sm:inline">Exit Game</span>
+            <ChevronLeft className="h-5 w-5" />
+            <span className="font-bold text-sm hidden sm:inline">Exit Game</span>
           </Link>
 
           <button 
@@ -83,10 +84,10 @@ export default function TaskMaster() {
                 document.exitFullscreen();
               }
             }}
-            className="bg-black/50 hover:bg-black/80 text-white p-3 rounded-full transition-all border border-white/20 shadow-xl flex items-center gap-2 group"
+            className="bg-slate-900/75 hover:bg-slate-900/95 backdrop-blur-md text-white px-3 py-2.5 sm:px-4 sm:py-2.5 rounded-2xl transition-all border border-white/20 shadow-lg flex items-center gap-1.5 active:scale-95 cursor-pointer"
           >
-            <Maximize className="h-5 w-5 group-hover:scale-110 transition-transform" />
-            <span className="font-bold hidden sm:inline">Fullscreen</span>
+            <Maximize className="h-5 w-5" />
+            <span className="font-bold text-sm hidden sm:inline">Fullscreen</span>
           </button>
         </div>
 
@@ -98,44 +99,37 @@ export default function TaskMaster() {
           scrolling="no"
         />
 
-        {/* Please Rotate Device Warning for Mobile */}
+        {/* Unified Landscape Orientation Prompt */}
         {isPortrait && !dismissWarning && (
-          <div className="absolute inset-0 z-[10001] bg-slate-900/95 flex flex-col items-center justify-center text-white p-6 text-center">
-            <RotateCcw className="h-16 w-16 mb-6 text-blue-400 animate-pulse" />
-            <h2 className="text-3xl font-black uppercase mb-4 tracking-wider">Rotate Your Device</h2>
-            <p className="text-lg font-medium text-slate-300 max-w-sm mb-8">
-              Task Master is best played in landscape mode. Please turn your phone sideways to play!
-            </p>
-            <button
-              onClick={() => setDismissWarning(true)}
-              className="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl font-bold transition-colors"
-            >
-              Play Anyway
-            </button>
-          </div>
+          <OrientationPrompt
+            target="landscape"
+            backHref="/kids"
+            backLabel="Exit Game"
+            onDismiss={() => setDismissWarning(true)}
+          />
         )}
 
         {/* Win Notification Overlay */}
         {showWinNotification && (
-          <div className="absolute inset-0 z-[10002] bg-black/80 flex flex-col items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 sm:p-12 max-w-md w-full text-center shadow-[0_0_100px_rgba(59,130,246,0.3)] transform scale-100 animate-in zoom-in duration-300">
-              <div className="w-32 h-32 mx-auto flex items-center justify-center mb-6 relative group transform hover:scale-110 transition-transform duration-500">
+          <div className="absolute inset-0 z-[10002] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+            <div className="bg-[#fffdf9] dark:bg-slate-900 border-[3px] border-[#e6e1d6] dark:border-slate-700 rounded-[2rem] p-7 sm:p-10 max-w-md w-full text-center shadow-2xl animate-in zoom-in-95 duration-300">
+              <div className="w-28 h-28 mx-auto flex items-center justify-center mb-5">
                 <img src="/badges/task_master_badge.webp?v=2" alt="Task Master Badge" className="w-full h-full object-contain drop-shadow-xl" />
               </div>
-              <h2 className="text-3xl font-black text-slate-800 dark:text-white uppercase mb-2">Badge Earned!</h2>
-              <p className="text-slate-500 dark:text-slate-400 font-bold mb-8">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white uppercase mb-2">Badge Earned!</h2>
+              <p className="text-slate-600 dark:text-slate-400 font-semibold text-sm sm:text-base mb-7">
                 Congratulations! You completed the Task Master game and earned the Inspector Badge!
               </p>
               <div className="flex flex-col gap-3">
                 <a 
                   href="/kids/badges?highlight=task%20master" 
-                  className="w-full inline-flex items-center justify-center py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black uppercase tracking-widest transition-colors shadow-lg"
+                  className="w-full inline-flex items-center justify-center py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-black uppercase tracking-widest transition-all shadow-[0_5px_0_#1d4ed8] active:translate-y-[3px] active:shadow-none text-sm"
                 >
                   View in Badge Hall
                 </a>
                 <button 
                   onClick={() => setShowWinNotification(false)}
-                  className="w-full inline-flex items-center justify-center py-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-black uppercase tracking-widest transition-colors"
+                  className="w-full inline-flex items-center justify-center py-3.5 bg-[#f7f5f0] hover:bg-[#ebe6dc] dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-2xl font-black uppercase tracking-widest border-2 border-[#e6e1d6] dark:border-slate-700 transition-all text-sm cursor-pointer"
                 >
                   Continue Playing
                 </button>

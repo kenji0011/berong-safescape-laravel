@@ -1,6 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card"
-import { Search, Users as UsersIcon, Trash2, ChevronLeft, ChevronRight, Filter, ChevronDown, X, Check } from "lucide-react"
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react"
+import { Search, Users as UsersIcon, ChevronLeft, ChevronRight, Filter, ChevronDown, X, Check } from "lucide-react"
 import { Popover, PopoverTrigger, PopoverContent } from "@/Components/ui/popover"
 import { UserListSkeleton } from "@/Components/dashboard-skeletons"
 import type { UsersTabProps } from "@/types/admin"
@@ -11,22 +10,30 @@ const PERMISSION_OPTIONS = [
   {
     id: "accessKids",
     label: "Kid Access",
-    badgeClass: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-400 border-yellow-300 dark:border-yellow-700/50",
+    dotClass: "bg-amber-400",
+    activeRowClass: "bg-amber-50/90 dark:bg-amber-500/12 text-amber-900 dark:text-amber-300",
+    activeCheckClass: "bg-amber-500 border-amber-500 text-white",
   },
   {
     id: "accessAdult",
     label: "Adult Access",
-    badgeClass: "bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-400 border-teal-300 dark:border-teal-700/50",
+    dotClass: "bg-teal-500",
+    activeRowClass: "bg-teal-50/90 dark:bg-teal-500/12 text-teal-900 dark:text-teal-300",
+    activeCheckClass: "bg-teal-500 border-teal-500 text-white",
   },
   {
     id: "accessProfessional",
     label: "Professional Access",
-    badgeClass: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-400 border-red-300 dark:border-red-700/50",
+    dotClass: "bg-rose-500",
+    activeRowClass: "bg-rose-50/90 dark:bg-rose-500/12 text-rose-900 dark:text-rose-300",
+    activeCheckClass: "bg-rose-500 border-rose-500 text-white",
   },
   {
     id: "isAdmin",
     label: "Admin",
-    badgeClass: "bg-slate-900 text-white dark:bg-slate-800 border-slate-700",
+    dotClass: "bg-slate-600 dark:bg-slate-300",
+    activeRowClass: "bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white",
+    activeCheckClass: "bg-slate-800 dark:bg-slate-200 border-slate-800 dark:border-slate-200 text-white dark:text-slate-900",
   },
 ] as const
 
@@ -40,7 +47,10 @@ export const AdminUsersTab: React.FC<UsersTabProps> = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([])
+  const [filterOpen, setFilterOpen] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
+
+  const selectedPermissionSet = useMemo(() => new Set(selectedPermissions), [selectedPermissions])
 
   const scrollToTop = () => {
     cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -54,28 +64,37 @@ export const AdminUsersTab: React.FC<UsersTabProps> = ({
       accessProfessional: 0,
       isAdmin: 0,
     }
-    filteredUsers.forEach((u) => {
-      if (u.permissions?.accessKids) counts.accessKids++
-      if (u.permissions?.accessAdult) counts.accessAdult++
-      if (u.permissions?.accessProfessional) counts.accessProfessional++
-      if (u.permissions?.isAdmin) counts.isAdmin++
-    })
+    for (let i = 0; i < filteredUsers.length; i++) {
+      const p = filteredUsers[i].permissions
+      if (!p) continue
+      if (p.accessKids) counts.accessKids++
+      if (p.accessAdult) counts.accessAdult++
+      if (p.accessProfessional) counts.accessProfessional++
+      if (p.isAdmin) counts.isAdmin++
+    }
     return counts
   }, [filteredUsers])
 
-  const togglePermission = (id: string) => {
+  const togglePermission = useCallback((id: string) => {
     setSelectedPermissions((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     )
-  }
+  }, [])
 
-  // Traditional filter: matches any selected permission
+  const clearPermissions = useCallback(() => {
+    setSelectedPermissions([])
+  }, [])
+
+  // Matches any selected permission
   const permissionFilteredUsers = useMemo(() => {
     if (selectedPermissions.length === 0) return filteredUsers
 
     return filteredUsers.filter((u) => {
       if (!u.permissions) return false
-      return selectedPermissions.some((perm) => !!(u.permissions as any)[perm])
+      for (let i = 0; i < selectedPermissions.length; i++) {
+        if ((u.permissions as any)[selectedPermissions[i]]) return true
+      }
+      return false
     })
   }, [filteredUsers, selectedPermissions])
 
@@ -114,118 +133,151 @@ export const AdminUsersTab: React.FC<UsersTabProps> = ({
           </div>
 
           <div className="grid grid-cols-1 xs:grid-cols-2 lg:flex lg:items-center gap-2 sm:gap-3 w-full lg:w-auto mt-1 lg:mt-0">
-            {/* Traditional Permission Filter Dropdown */}
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className={`inline-flex items-center justify-between gap-2 h-10 sm:h-11 px-3.5 text-xs sm:text-sm font-extrabold rounded-xl border-2 transition-all backdrop-blur-sm cursor-pointer w-full lg:w-56 shadow-2xs group ${
-                    selectedPermissions.length > 0
-                      ? "bg-red-50 dark:bg-red-950/30 border-red-500 text-red-600 dark:text-red-400 ring-2 ring-red-500/20"
-                      : "bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600"
-                  }`}
-                >
-                  <div className="flex items-center gap-2 truncate">
-                    <Filter className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-colors ${selectedPermissions.length > 0 ? "text-[#d60000]" : "text-slate-400 dark:text-slate-500"}`} />
-                    <span className="truncate">
-                      {selectedPermissions.length === 0
-                        ? "All Permissions"
-                        : selectedPermissions.length === 1
-                        ? PERMISSION_OPTIONS.find((p) => p.id === selectedPermissions[0])?.label
-                        : `${selectedPermissions.length} Selected`}
+            {/* Optimized Permission Filter Dropdown */}
+            <Popover open={filterOpen} onOpenChange={setFilterOpen}>
+              <div className="relative w-full lg:w-56">
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Filter users by permissions"
+                    className={`inline-flex items-center justify-between gap-2 h-10 sm:h-11 px-3.5 text-xs sm:text-sm font-bold rounded-xl border-2 transition-all cursor-pointer w-full shadow-2xs outline-none ${
+                      selectedPermissions.length > 0
+                        ? "bg-rose-50/90 dark:bg-rose-950/35 border-rose-400/90 dark:border-rose-700/80 text-rose-700 dark:text-rose-300 pr-9"
+                        : "bg-[#fffdf9] dark:bg-slate-900/90 border-[#e6e1d6] dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <Filter
+                        className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-colors ${
+                          selectedPermissions.length > 0
+                            ? "text-[#d60000] dark:text-rose-400"
+                            : "text-slate-400 dark:text-slate-500"
+                        }`}
+                      />
+                      <span className="truncate">
+                        {selectedPermissions.length === 0
+                          ? "All Permissions"
+                          : selectedPermissions.length === 1
+                            ? PERMISSION_OPTIONS.find((p) => p.id === selectedPermissions[0])?.label
+                            : `${selectedPermissions.length} Permissions`}
+                      </span>
                     </span>
-                  </div>
-                  {selectedPermissions.length > 0 ? (
-                    <span className="flex items-center justify-center h-4.5 px-1.5 text-[10px] font-black rounded-full bg-[#d60000] text-white shrink-0 shadow-xs">
-                      {selectedPermissions.length}
-                    </span>
-                  ) : (
-                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500 group-data-[state=open]:rotate-180 transition-transform duration-200" />
-                  )}
-                </button>
-              </PopoverTrigger>
+                    {selectedPermissions.length === 0 && (
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 ease-out ${
+                          filterOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    )}
+                  </button>
+                </PopoverTrigger>
+
+                {/* Quick 1-click clear when filters are active */}
+                {selectedPermissions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearPermissions}
+                    aria-label="Clear permission filters"
+                    title="Clear permission filters"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  </button>
+                )}
+              </div>
 
               <PopoverContent
                 align="end"
-                className="w-72 p-3 rounded-2xl border-2 border-slate-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl space-y-2.5 z-50 animate-ios-popover"
+                sideOffset={8}
+                className="w-64 p-2 rounded-2xl border-2 border-[#e6e1d6] dark:border-slate-700/80 bg-[#fffdf9]/96 dark:bg-slate-900/96 backdrop-blur-xl shadow-[0_16px_44px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_48px_rgba(0,0,0,0.55)] z-50 animate-ios-popover"
               >
-                {/* Popover Header */}
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-[#d60000]" />
-                    <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                      Filter Permissions
-                    </span>
-                  </div>
+                {/* Minimal Header */}
+                <div className="flex items-center justify-between px-2.5 pt-1 pb-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    Permissions
+                  </span>
                   {selectedPermissions.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => setSelectedPermissions([])}
-                      className="text-xs font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
+                      onClick={clearPermissions}
+                      className="text-xs font-bold text-[#d60000] dark:text-rose-400 hover:underline cursor-pointer"
                     >
-                      Clear
+                      Reset
                     </button>
                   )}
                 </div>
 
-                {/* "All Permissions" Option */}
-                <div
-                  onClick={() => setSelectedPermissions([])}
-                  className={`flex items-center justify-between p-2 rounded-xl border-2 transition-all cursor-pointer select-none ${
+                {/* "All Permissions" Row */}
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={selectedPermissions.length === 0}
+                  onClick={clearPermissions}
+                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors cursor-pointer select-none text-left ${
                     selectedPermissions.length === 0
-                      ? "bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-600 shadow-2xs font-black text-slate-900 dark:text-white"
-                      : "bg-transparent border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-600 dark:text-slate-400 font-bold"
+                      ? "bg-[#f2efe9] dark:bg-slate-800 text-slate-900 dark:text-white"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-[#f7f5f0] dark:hover:bg-slate-800/50"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
-                      selectedPermissions.length === 0
-                        ? "bg-[#d60000] border-[#d60000] text-white"
-                        : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
-                    }`}>
-                      {selectedPermissions.length === 0 && <Check className="h-3 w-3 stroke-[3]" />}
-                    </div>
-                    <span className="text-xs font-extrabold">All Permissions</span>
-                  </div>
-                  <span className="text-xs font-black text-slate-400 dark:text-slate-500">
-                    {filteredUsers.length}
+                  <span className="text-xs sm:text-[13px] font-bold">All Permissions</span>
+                  <span className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-bold tabular-nums text-slate-400 dark:text-slate-500">
+                      {filteredUsers.length}
+                    </span>
+                    <span
+                      className={`h-5 w-5 rounded-full flex items-center justify-center transition-all duration-200 ${
+                        selectedPermissions.length === 0
+                          ? "bg-[#ff4b3e] text-white scale-100"
+                          : "border-2 border-slate-300 dark:border-slate-600 scale-95"
+                      }`}
+                    >
+                      {selectedPermissions.length === 0 && <Check className="h-3 w-3" strokeWidth={3} />}
+                    </span>
                   </span>
-                </div>
+                </button>
 
-                {/* Permission Options */}
-                <div className="space-y-1">
+                <div className="h-px bg-[#ece7dc] dark:bg-slate-800 my-1.5" />
+
+                {/* Clean Permission Rows */}
+                <div className="space-y-0.5">
                   {PERMISSION_OPTIONS.map((option) => {
-                    const isChecked = selectedPermissions.includes(option.id)
+                    const isChecked = selectedPermissionSet.has(option.id)
                     const count = permissionCounts[option.id] || 0
 
                     return (
-                      <div
+                      <button
                         key={option.id}
+                        type="button"
+                        role="menuitemcheckbox"
+                        aria-checked={isChecked}
                         onClick={() => togglePermission(option.id)}
-                        className={`flex items-center justify-between p-2 rounded-xl border-2 transition-all cursor-pointer select-none ${
+                        className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors cursor-pointer select-none text-left ${
                           isChecked
-                            ? "bg-red-50/70 dark:bg-red-950/30 border-red-300 dark:border-red-800/60 shadow-2xs"
-                            : "bg-transparent border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/40"
-                        }`}
+                            ? option.activeRowClass
+                            : "text-slate-700 dark:text-slate-200 hover:bg-[#f7f5f0] dark:hover:bg-slate-800/50"
+                        } ${count === 0 && !isChecked ? "opacity-55" : ""}`}
                       >
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-all shrink-0 ${
-                              isChecked
-                                ? "bg-[#d60000] border-[#d60000] text-white"
-                                : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
-                            }`}
-                          >
-                            {isChecked && <Check className="h-3 w-3 stroke-[3]" />}
-                          </div>
-                          <span className={`text-xs font-extrabold px-2 py-0.5 rounded-md border ${option.badgeClass}`}>
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${option.dotClass}`} />
+                          <span className="text-xs sm:text-[13px] font-bold truncate">
                             {option.label}
                           </span>
-                        </div>
-                        <span className="text-xs font-black text-slate-400 dark:text-slate-500">
-                          {count}
                         </span>
-                      </div>
+                        <span className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs font-bold tabular-nums text-slate-400 dark:text-slate-500">
+                            {count}
+                          </span>
+                          <span
+                            className={`h-5 w-5 rounded-full flex items-center justify-center transition-all duration-200 ${
+                              isChecked
+                                ? `${option.activeCheckClass} scale-100`
+                                : "border-2 border-slate-300 dark:border-slate-600 scale-95"
+                            }`}
+                          >
+                            {isChecked && <Check className="h-3 w-3" strokeWidth={3} />}
+                          </span>
+                        </span>
+                      </button>
                     )
                   })}
                 </div>
@@ -277,7 +329,7 @@ export const AdminUsersTab: React.FC<UsersTabProps> = ({
             </div>
           ) : (
             paginatedUsers.map((u) => (
-              <div key={u.id} className="group p-4 sm:p-5 border-2 border-slate-200 dark:border-slate-700 rounded-xl bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm shadow-sm hover:shadow-[0_4px_0_#e2e8f0] dark:hover:shadow-[0_4px_0_#0f172a] hover:-translate-y-0.5 transition-all">
+              <div key={u.id} className="group p-4 sm:p-5 border-2 border-slate-200 dark:border-slate-700 rounded-xl bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm shadow-sm transition-all">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     {/* User Details */}
                     <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
@@ -376,7 +428,7 @@ export const AdminUsersTab: React.FC<UsersTabProps> = ({
                 type="button"
                 onClick={() => { setCurrentPage(p => Math.max(1, p - 1)); setTimeout(scrollToTop, 50); }}
                 disabled={safePage <= 1}
-                className="inline-flex items-center gap-1.5 font-extrabold px-4 pb-2 pt-2.5 rounded-xl text-sm transition-all bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-[0_4px_0_#e2e8f0] dark:shadow-[0_4px_0_#0f172a] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#e2e8f0] dark:hover:shadow-[0_6px_0_#0f172a] active:translate-y-1 active:shadow-[0_0px_0_#e2e8f0] disabled:opacity-40 disabled:pointer-events-none disabled:translate-y-0 disabled:shadow-[0_4px_0_#e2e8f0]"
+                className="inline-flex items-center gap-1.5 font-extrabold px-4 pb-2 pt-2.5 rounded-xl text-sm transition-all bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-[0_4px_0_#e2e8f0] dark:shadow-[0_4px_0_#0f172a] active:translate-y-1 active:shadow-[0_0px_0_#e2e8f0] disabled:opacity-40 disabled:pointer-events-none disabled:translate-y-0 disabled:shadow-[0_4px_0_#e2e8f0]"
               >
                 <ChevronLeft className="h-4 w-4" strokeWidth={3} />
                 Previous
@@ -388,7 +440,7 @@ export const AdminUsersTab: React.FC<UsersTabProps> = ({
                 type="button"
                 onClick={() => { setCurrentPage(p => Math.min(totalPages, p + 1)); setTimeout(scrollToTop, 50); }}
                 disabled={safePage >= totalPages}
-                className="inline-flex items-center gap-1.5 font-extrabold px-4 pb-2 pt-2.5 rounded-xl text-sm transition-all bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-[0_4px_0_#e2e8f0] dark:shadow-[0_4px_0_#0f172a] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#e2e8f0] dark:hover:shadow-[0_6px_0_#0f172a] active:translate-y-1 active:shadow-[0_0px_0_#e2e8f0] disabled:opacity-40 disabled:pointer-events-none disabled:translate-y-0 disabled:shadow-[0_4px_0_#e2e8f0]"
+                className="inline-flex items-center gap-1.5 font-extrabold px-4 pb-2 pt-2.5 rounded-xl text-sm transition-all bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-[0_4px_0_#e2e8f0] dark:shadow-[0_4px_0_#0f172a] active:translate-y-1 active:shadow-[0_0px_0_#e2e8f0] disabled:opacity-40 disabled:pointer-events-none disabled:translate-y-0 disabled:shadow-[0_4px_0_#e2e8f0]"
               >
                 Next
                 <ChevronRight className="h-4 w-4" strokeWidth={3} />

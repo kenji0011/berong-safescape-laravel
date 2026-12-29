@@ -301,7 +301,7 @@ export function FocusModeManager() {
                 className={cn(
                   "w-full py-3.5 sm:py-4 px-6 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2",
                   selectedMode
-                    ? "bg-[#ff4b3e] hover:bg-[#e03a2f] text-white shadow-lg shadow-red-500/25 cursor-pointer hover:shadow-xl hover:-translate-y-0.5"
+                    ? "bg-[#ff4b3e] hover:bg-[#e03a2f] text-white shadow-lg shadow-red-500/25 cursor-pointer hover:shadow-xl"
                     : "bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 cursor-not-allowed"
                 )}
               >

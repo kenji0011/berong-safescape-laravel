@@ -88,7 +88,7 @@ function SortableCarouselItem({
                 className={`shrink-0 flex items-center justify-center font-extrabold h-9 w-9 sm:h-10 sm:w-10 rounded-xl text-sm transition-all ${
                     isDragging 
                         ? 'bg-red-200 text-red-500' 
-                        : 'bg-[#d60000] text-white shadow-[0_3px_0_#991b1b] hover:-translate-y-0.5 hover:shadow-[0_5px_0_#991b1b] active:translate-y-1 active:shadow-none'
+                        : 'bg-[#d60000] text-white shadow-[0_3px_0_#991b1b] active:translate-y-1 active:shadow-none'
                 }`}
                 aria-label="Delete image"
                 disabled={isDragging}

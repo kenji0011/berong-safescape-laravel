@@ -4,8 +4,7 @@ import { Navigation } from "@/Components/navigation";
 import { Footer } from "@/Components/footer";
 import { FeedbackWidget } from "@/Components/FeedbackWidget";
 import RootLayout from "./RootLayout";
-import { motion } from "motion/react";
-import { Smartphone, RotateCw } from "lucide-react";
+import { OrientationPrompt } from "@/Components/ui/orientation-prompt";
 import { preloadAudioFiles } from "@/lib/audio";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -72,47 +71,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
             </div>
 
-            {/* Mobile-only Landscape Rotation Warning Overlay */}
+            {/* Mobile-only Portrait Orientation Prompt */}
             {isMobileLandscape && (
-                <div className="fixed inset-0 z-[99999] bg-slate-950/98 backdrop-blur-md flex flex-col items-center justify-center text-white p-6 text-center">
-                    <div className="relative w-24 h-24 mb-6 flex items-center justify-center">
-                        <motion.div
-                            animate={{ 
-                                rotate: [0, -90, -90, 0],
-                            }}
-                            transition={{ 
-                                duration: 2.5, 
-                                repeat: Infinity, 
-                                ease: "easeInOut",
-                                repeatDelay: 0.5
-                            }}
-                            className="text-orange-500"
-                        >
-                            <Smartphone className="w-16 h-16 stroke-[1.5]" />
-                        </motion.div>
-                        <motion.div
-                            animate={{ 
-                                opacity: [0.3, 1, 1, 0.3],
-                                scale: [0.9, 1.1, 1.1, 0.9]
-                            }}
-                            transition={{ 
-                                duration: 2.5, 
-                                repeat: Infinity, 
-                                ease: "easeInOut",
-                                repeatDelay: 0.5
-                            }}
-                            className="absolute -top-1 -right-1 text-yellow-400"
-                        >
-                            <RotateCw className="w-6 h-6 animate-spin" style={{ animationDuration: '3s' }} />
-                        </motion.div>
-                    </div>
-                    <h2 className="text-2xl font-black uppercase mb-3 tracking-wider text-orange-500">
-                        Rotate Your Device
-                    </h2>
-                    <p className="text-slate-300 font-bold max-w-xs leading-relaxed text-sm">
-                        Please turn your phone to portrait mode (vertical) to browse the website!
-                    </p>
-                </div>
+                <OrientationPrompt
+                    target="portrait"
+                    zIndexClass="z-[99999]"
+                />
             )}
         </RootLayout>
     );

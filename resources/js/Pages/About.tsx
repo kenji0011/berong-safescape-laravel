@@ -629,12 +629,12 @@ export default function AboutPage() {
                                 transition={{ duration: 0.45, delay: 0.15 }}
                             >
                                 <Link href="/">
-                                    <Button size="lg" className="bg-yellow-400 hover:bg-yellow-300 text-red-700 font-black px-8 sm:px-10 py-6 text-base sm:text-lg rounded-full border-[3px] border-white shadow-[0_5px_0_#b45309] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none transition-all uppercase tracking-wider">
+                                    <Button size="lg"className="bg-yellow-400 hover:bg-yellow-300 text-red-700 font-black px-8 sm:px-10 py-6 text-base sm:text-lg rounded-full border-[3px] border-white shadow-[0_5px_0_#b45309] active:translate-y-1 active:shadow-none transition-all uppercase tracking-wider">
                                         Explore Platform
                                     </Button>
                                 </Link>
                                 <Link href="/login">
-                                    <Button size="lg" className="bg-orange-600 hover:bg-orange-500 text-white font-black px-8 sm:px-10 py-6 text-base sm:text-lg rounded-full border-[3px] border-white shadow-[0_5px_0_#9a3412] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none transition-all uppercase tracking-wider">
+                                    <Button size="lg"className="bg-orange-600 hover:bg-orange-500 text-white font-black px-8 sm:px-10 py-6 text-base sm:text-lg rounded-full border-[3px] border-white shadow-[0_5px_0_#9a3412] active:translate-y-1 active:shadow-none transition-all uppercase tracking-wider">
                                         Create Account
                                     </Button>
                                 </Link>

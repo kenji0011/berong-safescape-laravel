@@ -198,38 +198,7 @@ html:has(body[data-scroll-locked]) {
   overscroll-behavior: none !important;
 }
 
-/* Chatbot Responsive Styles - ONLY for mobile/tablet screens */
-/* Desktop/Laptop (1024px+) is NOT affected - uses original component styles */
-
-/* Tablet screens (640px - 1023px) */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .chatbot-window-container {
-    bottom: 80px !important;
-    right: 16px !important;
-  }
-
-  .chatbot-window {
-    width: min(450px, calc(100vw - 32px)) !important;
-    height: min(80dvh, calc(100dvh - 112px)) !important;
-    min-height: min(420px, calc(100dvh - 112px)) !important;
-    max-height: calc(100dvh - 112px) !important;
-  }
-}
-
-/* Mobile screens (less than 640px) */
-@media (max-width: 639px) {
-  .chatbot-window-container {
-    bottom: 64px !important;
-    right: 8px !important;
-  }
-
-  .chatbot-window {
-    width: calc(100vw - 16px) !important;
-    height: min(75dvh, calc(100dvh - 96px)) !important;
-    min-height: min(360px, calc(100dvh - 96px)) !important;
-    max-height: calc(100dvh - 96px) !important;
-  }
-}
+/* Chatbot responsive sizing is handled directly via Tailwind responsive utilities in chatbot.tsx */
 
 /* ============================================
    REDUCE MOTION - Global Animation Kill Switch
@@ -275,26 +244,58 @@ html.reduce-motion [class*="drop-shadow"] {
 }
 
 /* ============================================
-   TEXT SIZE - Global Accessibility Scaling
+   TEXT SIZE - Optimized Typography-Only Scaling
    ============================================
-   Scales ONLY font-size across the site while
-   keeping layout, spacing, and design intact.
-   
-   Strategy:
-   1. Root font-size scales all rem-based 
-      Tailwind utilities (text-sm, text-base, etc.)
-   2. The .text-scalable wrapper inherits this and
-      provides a percentage-based cascade for children
+   Scales ONLY font-size tokens inside .text-scalable
+   via Tailwind v4 --text-* CSS variables so navbars,
+   modals, cards, icons, and paddings NEVER break or
+   overflow when users adjust text size.
    ============================================ */
-
-/* ── Large Text (approx +12%) ── */
-html.text-size-large {
-  font-size: 18px; /* default 16px → 18px */
+:root {
+  --text-scale: 1;
 }
 
-/* ── Extra Large Text (approx +25%) ── */
+html.text-size-small {
+  --text-scale: 0.9;
+}
+
+html.text-size-normal {
+  --text-scale: 1;
+}
+
+html.text-size-large {
+  --text-scale: 1.125;
+}
+
 html.text-size-xlarge {
-  font-size: 20px; /* default 16px → 20px */
+  --text-scale: 1.25;
+}
+
+html:is(.text-size-small, .text-size-large, .text-size-xlarge) .text-scalable {
+  --text-xs: calc(0.75rem * var(--text-scale));
+  --text-sm: calc(0.875rem * var(--text-scale));
+  --text-base: calc(1rem * var(--text-scale));
+  --text-lg: calc(1.125rem * var(--text-scale));
+  --text-xl: calc(1.25rem * var(--text-scale));
+  --text-2xl: calc(1.5rem * var(--text-scale));
+  /* Dampened scaling on display headings so titles never clip horizontally on small screens */
+  --text-3xl: calc(1.875rem * (1 + (var(--text-scale) - 1) * 0.72));
+  --text-4xl: calc(2.25rem * (1 + (var(--text-scale) - 1) * 0.6));
+  --text-5xl: calc(3rem * (1 + (var(--text-scale) - 1) * 0.48));
+  --text-6xl: calc(3.75rem * (1 + (var(--text-scale) - 1) * 0.4));
+}
+
+/* Also scale lesson body pixel utilities inside Kids Modules */
+html:is(.text-size-small, .text-size-large, .text-size-xlarge) .text-scalable .text-\[15px\] {
+  font-size: calc(15px * var(--text-scale));
+}
+
+html:is(.text-size-small, .text-size-large, .text-size-xlarge) .text-scalable .sm\:text-\[17px\] {
+  font-size: calc(17px * var(--text-scale));
+}
+
+html:is(.text-size-small, .text-size-large, .text-size-xlarge) .text-scalable .sm\:text-\[15px\] {
+  font-size: calc(15px * var(--text-scale));
 }
 
 /* ============================================
@@ -681,72 +682,138 @@ video::cue {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
-/* iOS Popover Spring Animation (Matches Apple UIKit / SwiftUI Native Physics) */
+/* iOS 27 Liquid Glass Popover Morph & Spring Physics (Settings, Notifications, Menus) */
 @keyframes ios-popover-in {
   0% {
     opacity: 0;
-    transform: scale(0.85) translateY(-6px);
+    transform: translate3d(0, -18px, 0) scale(0.42, 0.36);
+    filter: blur(6px);
+  }
+  42% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  58% {
+    transform: translate3d(0, 2px, 0) scale(1.022, 1.03);
+  }
+  78% {
+    transform: translate3d(0, -0.5px, 0) scale(0.995, 0.994);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    filter: blur(0px);
   }
 }
 
 @keyframes ios-popover-out {
   0% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    filter: blur(0px);
+  }
+  40% {
+    opacity: 0.72;
   }
   100% {
     opacity: 0;
-    transform: scale(0.9) translateY(-4px);
+    transform: translate3d(0, -14px, 0) scale(0.54, 0.48);
+    filter: blur(4px);
+  }
+}
+
+@keyframes ios-popover-item-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .animate-ios-popover,
 .animate-ios-popover-bell,
 .animate-ios-popover-center {
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
 }
 
 .animate-ios-popover {
-  transform-origin: calc(100% - 24px) 0px !important;
+  transform-origin: calc(100% - 22px) -8px !important;
 }
 
 .animate-ios-popover-center {
-  transform-origin: 50% 0px !important;
+  transform-origin: 50% -6px !important;
 }
 
 .animate-ios-popover-bell {
-  transform-origin: calc(100% - 78px) 0px !important;
+  transform-origin: calc(100% - 76px) -8px !important;
 }
 
 @media (min-width: 640px) {
   .animate-ios-popover-bell {
-    transform-origin: calc(100% - 24px) 0px !important;
+    transform-origin: calc(100% - 22px) -8px !important;
   }
 }
 
-.animate-ios-popover[data-state="open"],
-.animate-ios-popover-bell[data-state="open"],
-.animate-ios-popover-center[data-state="open"] {
-  animation: ios-popover-in 320ms cubic-bezier(0.34, 1.28, 0.64, 1) both !important;
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]),
+.animate-ios-popover-bell[data-state="open"]:not([data-closing="true"]),
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) {
+  animation: ios-popover-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Subtle Liquid Glass inner content glide inside open Settings, Notifications, Select & Filter popovers */
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitem"],
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitemcheckbox"],
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) [role="option"],
+.animate-ios-popover-bell[data-state="open"]:not([data-closing="true"]) > div > div {
+  animation: ios-popover-item-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitem"]:nth-of-type(1),
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitemcheckbox"]:nth-of-type(1),
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) [role="option"]:nth-of-type(1) {
+  animation-delay: 35ms;
+}
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitem"]:nth-of-type(2),
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitemcheckbox"]:nth-of-type(2),
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) [role="option"]:nth-of-type(2) {
+  animation-delay: 65ms;
+}
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitem"]:nth-of-type(3),
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitemcheckbox"]:nth-of-type(3),
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) [role="option"]:nth-of-type(3) {
+  animation-delay: 95ms;
+}
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitem"]:nth-of-type(4),
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitemcheckbox"]:nth-of-type(4),
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) [role="option"]:nth-of-type(4) {
+  animation-delay: 120ms;
+}
+.animate-ios-popover[data-state="open"]:not([data-closing="true"]) [role="menuitemcheckbox"]:nth-of-type(5),
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) [role="option"]:nth-of-type(5),
+.animate-ios-popover-center[data-state="open"]:not([data-closing="true"]) [role="option"]:nth-of-type(6) {
+  animation-delay: 145ms;
 }
 
 .animate-ios-popover[data-state="closed"],
+.animate-ios-popover[data-closing="true"],
 .animate-ios-popover-bell[data-state="closed"],
-.animate-ios-popover-center[data-state="closed"] {
-  animation: ios-popover-out 180ms cubic-bezier(0.32, 0, 0.67, 0) both !important;
+.animate-ios-popover-bell[data-closing="true"],
+.animate-ios-popover-center[data-state="closed"],
+.animate-ios-popover-center[data-closing="true"] {
+  animation: ios-popover-out 210ms cubic-bezier(0.4, 0, 0.2, 1) both !important;
+  pointer-events: none !important;
 }
 
-/* iOS Mobile Navigation Sheet / Menu Spring */
+/* iOS 27 Mobile Navigation Sheet / Menu Spring */
 .mobile-nav-spring {
-  transform-origin: calc(100% - 24px) 0px;
-  will-change: transform, opacity;
+  transform-origin: calc(100% - 22px) -6px;
+  will-change: transform, opacity, filter;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
@@ -755,21 +822,25 @@ video::cue {
 .mobile-nav-spring[data-open="true"] {
   opacity: 1;
   visibility: visible;
-  transform: scale(1) translateY(0);
-  transition: 
-    transform 320ms cubic-bezier(0.34, 1.28, 0.64, 1),
-    opacity 180ms ease-out,
-    visibility 320ms;
+  filter: blur(0px);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 400ms cubic-bezier(0.22, 1.18, 0.36, 1),
+    opacity 200ms ease-out,
+    filter 220ms ease-out,
+    visibility 400ms;
 }
 
 .mobile-nav-spring[data-open="false"] {
   opacity: 0;
   visibility: hidden;
-  transform: scale(0.88) translateY(-8px);
-  transition: 
-    transform 180ms cubic-bezier(0.32, 0, 0.67, 0),
-    opacity 180ms ease-in,
-    visibility 180ms;
+  filter: blur(4px);
+  transform: translate3d(0, -14px, 0) scale(0.62);
+  transition:
+    transform 210ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 170ms ease-in,
+    filter 170ms ease-in,
+    visibility 210ms;
 }
 
 @keyframes shimmer {
@@ -785,15 +856,24 @@ video::cue {
   .mobile-nav-spring {
     will-change: auto;
     transition: none !important;
+    filter: none !important;
   }
   .animate-ios-popover[data-state="open"],
   .animate-ios-popover-bell[data-state="open"],
   .animate-ios-popover-center[data-state="open"],
+  .animate-ios-popover[data-state="open"] [role="menuitem"],
+  .animate-ios-popover[data-state="open"] [role="menuitemcheckbox"],
+  .animate-ios-popover-center[data-state="open"] [role="option"],
+  .animate-ios-popover-bell[data-state="open"] > div > div,
   .animate-ios-popover[data-state="closed"],
+  .animate-ios-popover[data-closing="true"],
   .animate-ios-popover-bell[data-state="closed"],
-  .animate-ios-popover-center[data-state="closed"] {
+  .animate-ios-popover-bell[data-closing="true"],
+  .animate-ios-popover-center[data-state="closed"],
+  .animate-ios-popover-center[data-closing="true"] {
     animation: none !important;
     transform: none !important;
+    filter: none !important;
   }
   [data-slot="skeleton"],
   [data-slot="skeleton"]::after {

@@ -11,7 +11,7 @@ import { teamMembers, type TeamMember } from "@/lib/about-data";
 function StaticTeamCard({ member }: { member: TeamMember }) {
     return (
         <div className="h-full w-full">
-            <div className="group relative bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[1.75rem] overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 border-2 border-slate-200 dark:border-slate-700 h-full flex flex-col transition-all duration-300">
+            <div className="group relative bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[1.75rem] overflow-hidden shadow-lg hover:shadow-2xl border-2 border-slate-200 dark:border-slate-700 h-full flex flex-col transition-all duration-300">
                 {/* Gradient Header */}
                 <div className={`h-28 sm:h-32 bg-gradient-to-r ${member.color} relative overflow-hidden`}>
                     <div className="absolute inset-0 bg-black/20" />
@@ -239,7 +239,7 @@ function CurvedWheelTeamCard({
                     ease: "easeOut",
                     delay: reduceMotion ? index * 0.05 : 0,
                 }}
-                className="group relative bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[1.75rem] overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 border-2 border-slate-200 dark:border-slate-700 h-full flex flex-col transition-all duration-300"
+                className="group relative bg-white dark:bg-slate-800 rounded-[1.5rem] sm:rounded-[1.75rem] overflow-hidden shadow-lg hover:shadow-2xl border-2 border-slate-200 dark:border-slate-700 h-full flex flex-col transition-all duration-300"
             >
                 <div className={`h-28 sm:h-32 bg-gradient-to-r ${member.color} relative overflow-hidden`}>
                     <div className="absolute inset-0 bg-black/20" />
@@ -384,7 +384,7 @@ export function MeetTheDevelopersSection() {
                                     type="button"
                                     onClick={() => setDevsReplay((prev) => prev + 1)}
                                     title="Click to re-scramble developer binary!"
-                                    className="bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none hover:-translate-y-0.5 hover:shadow-[0_5px_0_#fca5a5] dark:hover:shadow-[0_5px_0_#7f1d1d] hover:bg-red-50 dark:hover:bg-slate-800 active:translate-y-1 active:shadow-none transition-all duration-150 cursor-pointer"
+                                    className="bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none hover:bg-red-50 dark:hover:bg-slate-800 active:translate-y-1 active:shadow-none transition-all duration-150 cursor-pointer"
                                 >
                                     The Research Team
                                 </button>
@@ -428,7 +428,7 @@ export function MeetTheDevelopersSection() {
                                 type="button"
                                 onClick={() => setDevsReplay((prev) => prev + 1)}
                                 title="Click to re-scramble developer binary!"
-                                className="bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none hover:-translate-y-0.5 hover:shadow-[0_5px_0_#fca5a5] dark:hover:shadow-[0_5px_0_#7f1d1d] hover:bg-red-50 dark:hover:bg-slate-800 active:translate-y-1 active:shadow-none transition-all duration-150 cursor-pointer"
+                                className="bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] px-5 py-1.5 sm:py-2 rounded-full inline-flex items-center border-2 border-red-200 dark:border-red-900/50 shadow-[0_3px_0_#fca5a5] dark:shadow-[0_3px_0_#7f1d1d] sm:shadow-[0_4px_0_#fca5a5] sm:dark:shadow-[0_4px_0_#7f1d1d] select-none hover:bg-red-50 dark:hover:bg-slate-800 active:translate-y-1 active:shadow-none transition-all duration-150 cursor-pointer"
                             >
                                 The Research Team
                             </button>

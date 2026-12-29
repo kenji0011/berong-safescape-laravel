@@ -386,7 +386,7 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                   });
                 }
               }}
-              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(5,150,105)] hover:shadow-[0_6px_0_rgb(5,150,105)] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(5,150,105)] active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
             >
               <Gamepad2 className="h-4 w-4 sm:h-5 sm:w-5" />
               <span className="text-xs sm:text-base font-black uppercase tracking-widest">Play</span>
@@ -396,7 +396,7 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
             <Link
               href="/kids/safescape"
               onClick={() => playSound('/sounds/tap.mp3', 'general')}
-              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(29,78,216)] hover:shadow-[0_6px_0_rgb(29,78,216)] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(29,78,216)] active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
             >
               <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
               <span className="text-xs sm:text-base font-black uppercase tracking-widest">Learn</span>
@@ -408,7 +408,7 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
               onMouseEnter={() => preloadKidsPages()}
               onTouchStart={() => preloadKidsPages()}
               onClick={(e) => handleOpenHallClick(e, "/kids/badges")}
-              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-yellow-400 hover:bg-yellow-300 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(202,138,4)] hover:shadow-[0_6px_0_rgb(202,138,4)] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none border-t border-white/30 text-red-700 transform transition-all cursor-pointer outline-none"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-yellow-400 hover:bg-yellow-300 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(202,138,4)] active:translate-y-1 active:shadow-none border-t border-white/30 text-red-700 transform transition-all cursor-pointer outline-none"
             >
               <Trophy className="h-4 w-4 sm:h-5 sm:w-5" />
               <span className="text-xs sm:text-base font-black uppercase tracking-widest">Win</span>

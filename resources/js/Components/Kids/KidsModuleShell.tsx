@@ -1,6 +1,6 @@
 import React, { useEffect } from "react"
 import { Head, Link } from "@inertiajs/react"
-import { ArrowLeft, ArrowRight, Check, Info, Lock, Trophy } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, Info, Lock, Trophy } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ModuleNavigation } from "@/Components/module-navigation"
 import { KidsModuleSkeleton } from "@/Components/dashboard-skeletons"
@@ -72,16 +72,17 @@ export function KidsModuleLayout({
 
       {/* ── Minimal Sticky Sub-Header ── */}
       <div className="z-[50] sticky top-[92px] sm:top-[108px] ss-sub-header transition-all duration-300 w-full flex justify-center px-3 -mt-2 mb-4 sm:mb-6 pointer-events-none">
-        <div className="bg-[#fffdf9]/92 dark:bg-slate-900/90 backdrop-blur-md border border-[#e6e1d6] dark:border-slate-800 py-1.5 sm:py-2 px-2.5 sm:px-3.5 shadow-md shadow-stone-900/5 dark:shadow-black/30 rounded-full w-max max-w-[95vw] flex flex-row items-center justify-between gap-2.5 sm:gap-4 transition-colors pointer-events-auto">
+        <div className="bg-[#fffdf9]/92 dark:bg-slate-900/90 backdrop-blur-md border border-[#e6e1d6] dark:border-slate-800 py-2.5 sm:py-2 px-3 sm:px-3.5 shadow-md shadow-stone-900/5 dark:shadow-black/30 rounded-full w-max max-w-[95vw] flex flex-row items-center justify-between gap-2.5 sm:gap-4 transition-colors pointer-events-auto">
           <Link
             href="/kids/safescape"
-            className="ss-back-button inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-[#f2efe9] dark:hover:bg-slate-800/80 font-bold transition-colors text-xs sm:text-sm whitespace-nowrap shrink-0"
+            aria-label="Back to Course Hub"
+            className="ss-back-button inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:h-auto sm:w-auto sm:px-3 sm:py-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-[#f2efe9] dark:hover:bg-slate-800/80 font-bold transition-colors text-xs sm:text-sm whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Course Hub</span>
           </Link>
 
-          <div className="h-4 w-px bg-[#e6e1d6] dark:bg-slate-800 shrink-0 hidden sm:block" />
+          <div className="h-5 sm:h-4 w-px bg-[#e6e1d6] dark:bg-slate-800 shrink-0" />
 
           <ModuleNavigation currentModule={moduleNum} completedModules={completedModules} />
 
@@ -89,7 +90,7 @@ export function KidsModuleLayout({
 
           <div className="hidden sm:flex items-center shrink-0">
             {clampedProgress === 100 ? (
-              <DoneBadge />
+              <DoneBadge label="Complete" />
             ) : (
               <span className="px-2.5 py-1 rounded-full bg-[#f2efe9] dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold tabular-nums">
                 {clampedProgress}%
@@ -147,7 +148,7 @@ export function KidsModuleLayout({
                     className="w-full bg-amber-500 hover:bg-amber-400 text-white font-black px-6 py-3.5 rounded-2xl border-b-[4px] border-amber-700 active:border-b-0 active:translate-y-1 transition-all uppercase tracking-wider text-sm flex items-center justify-center gap-2"
                   >
                     {nextModuleText}
-                    <ArrowRight className="h-4 w-4" />
+                    <ChevronRight className="h-4 w-4" />
                   </Link>
                   <button
                     type="button"
@@ -211,7 +212,7 @@ export function ModuleHero({ moduleNum: _moduleNum, title, description }: Module
   )
 }
 
-export function DoneBadge({ className }: { className?: string }) {
+export function DoneBadge({ className, label = "Done" }: { className?: string; label?: string }) {
   return (
     <span
       className={cn(
@@ -220,7 +221,7 @@ export function DoneBadge({ className }: { className?: string }) {
       )}
     >
       <Check className="h-3.5 w-3.5 stroke-[3]" />
-      Done
+      {label}
     </span>
   )
 }
@@ -368,7 +369,7 @@ export function SectionCompleteButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full text-sm font-extrabold transition-all bg-[#ff4b3e] hover:bg-[#e83c30] text-white shadow-[0_4px_0_#b91c1c] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer",
+        "inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full text-sm font-extrabold transition-all bg-[#ff4b3e] hover:bg-[#e83c30] text-white shadow-[0_4px_0_#b91c1c] active:translate-y-0.5 active:shadow-none cursor-pointer",
         className
       )}
     >

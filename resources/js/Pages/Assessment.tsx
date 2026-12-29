@@ -7,7 +7,7 @@ import { Button } from "@/Components/ui/button"
 import { Card, CardContent } from "@/Components/ui/card"
 import { Label } from "@/Components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/Components/ui/radio-group"
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, Shield, ShieldCheck, Star, Trophy, Flame, Award, Timer } from "lucide-react"
+import { ChevronLeft, Check, ChevronRight, Loader2, Shield, ShieldCheck, Star, Trophy, Flame, Award, Timer } from "lucide-react"
 import { motion, AnimatePresence } from 'motion/react'
 import { getScoreRating } from "@/lib/constants"
 import { useAuth } from "@/lib/auth-context"
@@ -339,7 +339,7 @@ export default function Assessment({ type }: AssessmentProps) {
                                                             onClick={() => !feedbackSubmitting && setFeedbackRating(star)}
                                                             onMouseEnter={() => !feedbackSubmitting && setFeedbackHover(star)}
                                                             onMouseLeave={() => !feedbackSubmitting && setFeedbackHover(0)}
-                                                            className="p-0.5 transition-transform hover:scale-125 hover:-translate-y-0.5 active:scale-90 outline-none"
+                                                            className="p-0.5 transition-transform hover:scale-125 active:scale-90 outline-none"
                                                         >
                                                             <Star 
                                                                 className={`h-5 w-5 sm:h-6 sm:w-6 transition-colors ${
@@ -464,7 +464,7 @@ export default function Assessment({ type }: AssessmentProps) {
                         onClick={handleContinue}
                         className="h-9 w-9 sm:h-12 sm:w-12 bg-white dark:bg-slate-800 rounded-full border-2 border-slate-200 dark:border-slate-700 border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-sm flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shrink-0"
                     >
-                        <ArrowLeft className="h-4 w-4 sm:h-6 sm:w-6 text-slate-700 dark:text-slate-300" strokeWidth={3} />
+                        <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6 text-slate-700 dark:text-slate-300" strokeWidth={3} />
                     </button>
                 )}
                 <div>
@@ -553,7 +553,7 @@ export default function Assessment({ type }: AssessmentProps) {
                                                 flex items-center p-3 md:p-4 rounded-xl md:rounded-2xl border-[2px] md:border-[3px] transition-all cursor-pointer group outline-none focus:outline-none
                                                 ${isSelected 
                                                     ? 'bg-yellow-50 dark:bg-yellow-950/20 border-yellow-500 dark:border-yellow-600 shadow-[0_3px_0_#eab308] dark:shadow-[0_4px_0_#ca8a04] -translate-y-[2px] md:-translate-y-1' 
-                                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-[0_3px_0_#e2e8f0] dark:shadow-[0_4px_0_#0f172a] md:hover:border-orange-300 dark:md:hover:border-orange-700 md:hover:bg-orange-50 dark:md:hover:bg-slate-700/50 md:hover:-translate-y-1 md:hover:shadow-[0_4px_0_#fed7aa] dark:md:hover:shadow-[0_4px_0_#431407] active:shadow-none active:translate-y-[2px]'
+                                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-[0_3px_0_#e2e8f0] dark:shadow-[0_4px_0_#0f172a] md:hover:border-orange-300 dark:md:hover:border-orange-700 md:hover:bg-orange-50 dark:md:hover:bg-slate-700/50 active:shadow-none active:translate-y-[2px]'
                                                 }
                                             `}
                                             onClick={() => handleAnswerQuestion(questions[currentQuestionIndex].id, index)}

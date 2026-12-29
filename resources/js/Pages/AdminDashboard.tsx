@@ -740,7 +740,7 @@ function AdminDashboard({
           </div>
           <button
             onClick={() => router.visit("/admin/analytics")}
-            className="flex items-center gap-1.5 sm:gap-2 bg-[#ff6b00] hover:bg-[#ea580c] text-white font-extrabold px-4 sm:px-6 pb-2 pt-2.5 rounded-xl text-xs sm:text-base shadow-[0_4px_0_#c2410c] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#c2410c] active:translate-y-1 active:shadow-none transition-all shrink-0 cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 bg-[#ff6b00] hover:bg-[#ea580c] text-white font-extrabold px-4 sm:px-6 pb-2 pt-2.5 rounded-xl text-xs sm:text-base shadow-[0_4px_0_#c2410c] active:translate-y-1 active:shadow-none transition-all shrink-0 cursor-pointer"
           >
             <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.5} />
             <span className="hidden sm:inline">Community Analytics</span>
@@ -841,7 +841,7 @@ function AdminDashboard({
                 <button 
                   onClick={handleConfirmRoleChange} 
                   disabled={roleChangeLoading || !roleChangePassword}
-                  className="rounded-xl font-black h-11 px-6 transition-all shadow-[0_4px_0_#991b1b] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#991b1b] active:translate-y-1 active:shadow-none bg-[#d60000] text-white hover:bg-red-500 border-none disabled:opacity-50"
+                  className="rounded-xl font-black h-11 px-6 transition-all shadow-[0_4px_0_#991b1b] active:translate-y-1 active:shadow-none bg-[#d60000] text-white hover:bg-red-500 border-none disabled:opacity-50"
                 >
                   {roleChangeLoading ? 'Verifying...' : 'Confirm Change'}
                 </button>

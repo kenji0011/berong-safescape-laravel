@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { Link } from '@inertiajs/react'
-import { ArrowLeft, Trophy, Lock, Calendar, Shield, CheckCircle, Zap, ArrowRight, BadgeCheck, X, Check } from "lucide-react"
+import { ChevronLeft, Trophy, Lock, Calendar, Shield, CheckCircle, Zap, ChevronRight, BadgeCheck, X, Check } from "lucide-react"
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/auth-context"
@@ -86,7 +86,7 @@ const BadgeHallPage = ({ completedModules = [], earnedBadges = [] }: BadgeHallPr
             href="/kids"
             className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-2xl text-white font-black text-xs sm:text-sm hover:bg-white/20 border-2 border-white/20 transition-all mb-8 group"
           >
-            <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 group-hover:-translate-x-1 transition-transform" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 group-hover:-translate-x-1 transition-transform" />
             Back to Home
           </Link>
 
@@ -130,7 +130,7 @@ const BadgeHallPage = ({ completedModules = [], earnedBadges = [] }: BadgeHallPr
                   className={cn(
                     "group relative p-3 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border-2 sm:border-[3px] transition-all duration-500 flex flex-col min-h-[180px] sm:min-h-[300px] h-auto overflow-hidden cursor-pointer",
                     state.isEarned 
-                      ? "bg-white dark:bg-slate-800 border-slate-200 dark:border-white/10 shadow-xl hover:-translate-y-1.5 sm:hover:-translate-y-2" 
+                      ? "bg-white dark:bg-slate-800 border-slate-200 dark:border-white/10 shadow-xl .5"
                       : "bg-white dark:bg-slate-950/40 border-slate-200 dark:border-slate-800/40"
                   )}
                 >
@@ -209,7 +209,7 @@ const BadgeHallPage = ({ completedModules = [], earnedBadges = [] }: BadgeHallPr
                         className="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-black py-2.5 sm:py-3 rounded-xl flex items-center justify-center gap-2 text-[10px] sm:text-xs uppercase tracking-widest transition-all shadow-[0_4px_0_#c2410c] active:shadow-none active:translate-y-[4px] border-t border-white/20"
                       >
                         Go!
-                        <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4" />
                       </Link>
                     ) : (
                       <button 
@@ -243,7 +243,7 @@ const BadgeHallPage = ({ completedModules = [], earnedBadges = [] }: BadgeHallPr
                 className="mt-6 sm:mt-10 inline-flex items-center gap-2 sm:gap-3 px-8 py-3 sm:px-12 sm:py-5 bg-white text-blue-700 font-black rounded-xl sm:rounded-2xl shadow-xl hover:bg-yellow-400 hover:text-red-700 transition-all uppercase tracking-widest text-xs sm:text-lg"
               >
                 Continue Training
-                <ArrowLeft className="h-4 w-4 sm:h-6 sm:w-6 rotate-180" />
+                <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6 rotate-180" />
               </Link>
             </div>
           </div>

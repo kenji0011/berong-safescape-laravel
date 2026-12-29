@@ -5,6 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows, Text, useGLTF, Billboard, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { playSound } from '@/lib/audio';
+import { OrientationPrompt } from '@/Components/ui/orientation-prompt';
 
 // ─── Reusable GLB Furniture (non-interactive) ────────────────
 
@@ -1875,8 +1876,8 @@ export default function GameContainer() {
       ref={containerRef}
       className={`w-full bg-slate-900 overflow-hidden transition-all duration-300 ${
         isMaximized
-          ? 'fixed inset-0 z-[9999] w-screen h-screen w-[100dvw] h-[100dvh] rounded-none border-none top-0 left-0 right-0 bottom-0 m-0 p-0'
-          : 'relative h-[720px] rounded-2xl border border-slate-700/50 shadow-2xl'
+          ? 'fixed inset-0 z-[9999] w-[100dvw] h-[100dvh] rounded-none border-none top-0 left-0 right-0 bottom-0 m-0 p-0'
+          : 'relative h-[min(72vh,680px)] min-h-[420px] rounded-[1.5rem] sm:rounded-[2rem] border-[3px] border-slate-700/70 shadow-2xl'
       }`}
     >
       {shouldHidePageElements && (
@@ -1884,6 +1885,7 @@ export default function GameContainer() {
           nav, footer, .ss-chatbot-toggle, .ss-chatbot-window, .chatbot-window-container {
             display: none !important;
           }
+          main > section > div.mb-5,
           main > section > div.mb-6,
           main > section > div.mb-8 {
             display: none !important;
@@ -1896,50 +1898,48 @@ export default function GameContainer() {
       )}
 
       {/* ── UI Overlay ── */}
-      <div className="absolute top-0 left-0 w-full p-3 sm:p-6 z-10 flex justify-between items-start pointer-events-none">
-        <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl p-2.5 sm:p-4 border border-slate-700/50 pointer-events-auto flex flex-col items-start gap-0.5 sm:gap-1 max-w-[55%] sm:max-w-none">
-          <h2 className="text-xs sm:text-base md:text-lg font-bold text-white tracking-tight leading-tight sm:leading-none">
+      <div className="absolute top-0 left-0 w-full p-2.5 sm:p-5 z-10 flex justify-between items-start gap-2 pointer-events-none">
+        <div className="bg-slate-900/80 backdrop-blur-md rounded-2xl p-2.5 sm:p-3.5 border border-slate-700/60 pointer-events-auto flex flex-col items-start gap-1 max-w-[52%] sm:max-w-none shadow-lg">
+          <h2 className="text-xs sm:text-base font-black text-white tracking-tight leading-tight">
             SafeScape <span className="text-orange-400">Hazard Hunt</span>
           </h2>
-          <p className="text-slate-400 text-[10px] sm:text-xs md:text-sm mt-0.5 hidden sm:block">
-            Find fire hazards hidden in the bedroom.
+          <p className="text-slate-400 text-[11px] sm:text-xs hidden sm:block">
+            Spot and clear all fire hazards hidden in the bedroom.
           </p>
           <button
             type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowHelp(true); }}
-            className="mt-1 px-2 py-0.5 sm:px-3 sm:py-1 bg-orange-500 hover:bg-orange-600 text-white text-[9px] sm:text-xs font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer pointer-events-auto shadow-sm"
+            className="mt-0.5 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-orange-500 hover:bg-orange-400 text-white text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-xl shadow-[0_2px_0_#c2410c] active:translate-y-[1px] active:shadow-none transition-all flex items-center gap-1.5 cursor-pointer pointer-events-auto"
           >
-            <span>📖</span> Instructions
+            How to Play
           </button>
         </div>
-        <div className="flex gap-1.5 sm:gap-2 pointer-events-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
           {/* Timer Pill */}
-          <div className="bg-slate-900/70 backdrop-blur-md px-3 py-1.5 sm:px-5 sm:py-3 rounded-2xl border border-slate-700/50 flex items-center gap-1 sm:gap-2">
-            <p className="text-white font-medium text-[10px] sm:text-base flex items-center gap-1 sm:gap-1.5">
-              <span className="text-slate-400 text-[9px] sm:text-xs font-semibold uppercase">Time:</span>
-              <span className={`font-black text-xs sm:text-xl transition-all ${timeLeft <= 20 ? 'text-rose-500 animate-pulse' : 'text-orange-400'}`}>
-                {formatTime(timeLeft)}
-              </span>
-            </p>
+          <div className="bg-slate-900/80 backdrop-blur-md px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl border border-slate-700/60 flex items-center gap-1.5 shadow-lg">
+            <span className="text-slate-400 text-[10px] sm:text-xs font-bold uppercase hidden sm:inline">Time</span>
+            <span className={`font-black text-xs sm:text-lg tabular-nums transition-all ${timeLeft <= 20 ? 'text-rose-400 animate-pulse' : 'text-orange-400'}`}>
+              {formatTime(timeLeft)}
+            </span>
           </div>
-          <div className="bg-slate-900/70 backdrop-blur-md px-3 py-1.5 sm:px-5 sm:py-3 rounded-2xl border border-slate-700/50 flex items-center">
-            <p className="text-white font-medium text-[10px] sm:text-base">
-              Found: <span className="text-orange-400 font-bold text-xs sm:text-xl ml-1">{score}/{totalHazards}</span>
-            </p>
+          <div className="bg-slate-900/80 backdrop-blur-md px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl border border-slate-700/60 flex items-center gap-1 shadow-lg">
+            <span className="text-slate-400 text-[10px] sm:text-xs font-bold uppercase hidden sm:inline">Found</span>
+            <span className="text-orange-400 font-black text-xs sm:text-lg tabular-nums">{score}/{totalHazards}</span>
           </div>
           <button
             type="button"
             onClick={toggleMaximize}
-            className="bg-slate-900/70 hover:bg-slate-800/90 backdrop-blur-md p-2 sm:p-3 rounded-2xl border border-slate-700/50 text-white hover:text-orange-400 transition-all shadow-lg flex items-center justify-center cursor-pointer"
+            className="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md p-2 sm:p-2.5 rounded-2xl border border-slate-700/60 text-white hover:text-orange-400 transition-all shadow-lg flex items-center justify-center cursor-pointer active:scale-95"
             title={isMaximized ? "Exit Fullscreen" : "Maximize Game"}
+            aria-label={isMaximized ? "Exit Fullscreen" : "Maximize Game"}
           >
             {isMaximized ? (
-              <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
               </svg>
             ) : (
-              <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
               </svg>
             )}
           </button>
@@ -2010,33 +2010,36 @@ export default function GameContainer() {
       )}
 
       {/* ── Hazard checklist (bottom) ── */}
-      <div className="absolute bottom-4 left-0 w-full px-4 z-10 pointer-events-none flex justify-center">
+      <div className="absolute bottom-3 sm:bottom-4 left-0 w-full px-3 sm:px-4 z-10 pointer-events-none flex justify-center">
         {!isChecklistExpanded ? (
           <button
             type="button"
             onClick={() => setIsChecklistExpanded(true)}
-            className="pointer-events-auto bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md px-4 py-2 sm:px-5 sm:py-2.5 rounded-full border border-slate-700/80 hover:border-orange-500/50 text-white font-extrabold text-[10px] sm:text-xs md:text-sm flex items-center gap-2 cursor-pointer shadow-lg hover:shadow-orange-500/10 active:scale-95 transition-all text-center leading-none uppercase tracking-wider select-none animate-bounce"
-            style={{ animationDuration: '2s' }}
+            className="pointer-events-auto bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl border-2 border-slate-700/80 hover:border-orange-500/60 text-white font-black text-[11px] sm:text-xs md:text-sm flex items-center gap-2 cursor-pointer shadow-[0_3px_0_#020617] active:translate-y-[2px] active:shadow-none transition-all uppercase tracking-wider select-none"
             title="Expand hazards checklist"
           >
-            <span>📋</span> Targets Checklist ({score}/{totalHazards}) <span className="text-orange-400 text-[8px] sm:text-xs">▲</span>
+            <span>Targets ({score}/{totalHazards})</span>
+            <svg className="w-3.5 h-3.5 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
+            </svg>
           </button>
         ) : (
-          <div className="pointer-events-auto bg-slate-950/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-3 sm:p-4 md:p-5 shadow-2xl flex flex-col items-center gap-2.5 sm:gap-3.5 transition-all animate-in slide-in-from-bottom-5 duration-300 max-w-[95vw] sm:max-w-2xl w-full select-none">
+          <div className="pointer-events-auto bg-slate-950/95 backdrop-blur-xl border-2 border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-2xl flex flex-col items-center gap-2.5 transition-all animate-in slide-in-from-bottom-3 duration-200 max-w-[95vw] sm:max-w-2xl w-full select-none">
             {/* Header */}
-            <div className="w-full flex items-center justify-between border-b border-slate-850 pb-2 mb-1">
-              <h4 className="text-white font-black text-[10px] sm:text-xs md:text-sm uppercase tracking-wider flex items-center gap-1.5">
-                <span>📋</span> Target Fire Hazards
+            <div className="w-full flex items-center justify-between border-b border-slate-800 pb-2">
+              <h4 className="text-white font-black text-[11px] sm:text-xs md:text-sm uppercase tracking-wider">
+                Target Fire Hazards
               </h4>
               <div className="flex items-center gap-2">
-                <span className="text-[9px] sm:text-xs font-semibold text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">
-                  Found: <span className="text-orange-400 font-bold">{score}/{totalHazards}</span>
+                <span className="text-[10px] sm:text-xs font-bold text-slate-400 bg-slate-800 px-2.5 py-0.5 rounded-lg tabular-nums">
+                  Found: <span className="text-orange-400 font-black">{score}/{totalHazards}</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsChecklistExpanded(false)}
-                  className="text-slate-400 hover:text-white transition-colors text-xs font-bold px-1.5 py-0.5 rounded hover:bg-slate-800 cursor-pointer leading-none"
+                  className="text-slate-400 hover:text-white transition-colors text-xs font-bold p-1 rounded-lg hover:bg-slate-800 cursor-pointer leading-none"
                   title="Minimize checklist"
+                  aria-label="Minimize checklist"
                 >
                   ✕
                 </button>
@@ -2044,18 +2047,23 @@ export default function GameContainer() {
             </div>
             
             {/* List items */}
-            <div className="flex gap-1.5 sm:gap-2.5 justify-center flex-wrap">
+            <div className="flex gap-1.5 sm:gap-2 justify-center flex-wrap">
               {['Overloaded Socket', 'Unattended Heater', 'Blocked Exit', 'Burning Candle', 'Unattended Iron'].map((hazard) => {
                 const isFound = foundHazards.includes(hazard);
                 return (
                   <div
                     key={hazard}
-                    className={`px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-full text-[9px] sm:text-xs md:text-sm font-extrabold transition-all duration-300 border shadow-md flex items-center gap-1.5 ${
+                    className={`px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-extrabold transition-all duration-200 border flex items-center gap-1.5 ${
                       isFound
-                        ? 'bg-emerald-600/90 text-white border-emerald-500 shadow-emerald-950/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-700 shadow-slate-950/60'
+                        ? 'bg-emerald-600/90 text-white border-emerald-400/70'
+                        : 'bg-slate-900 text-slate-300 border-slate-700'
                     }`}
                   >
+                    {isFound && (
+                      <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3.5} d="M5 13l4 4L19 7" />
+                      </svg>
+                    )}
                     <span>{hazard}</span>
                   </div>
                 );
@@ -2203,40 +2211,14 @@ export default function GameContainer() {
       {/* Always render inline — CSS fixed positioning handles fullscreen, portal would destroy the WebGL Canvas */}
       {gameContent}
 
-      {/* ── Orientation Lock Overlay (Mobile Portrait) ── */}
+      {/* ── Unified Landscape Orientation Prompt (Mobile Portrait) ── */}
       {needsRotation && renderPortal(
-        <div className="fixed inset-0 z-[10000] bg-slate-950 flex flex-col items-center justify-center p-6 text-center pointer-events-auto select-none overflow-hidden overscroll-behavior-none">
-          {/* Back to Dashboard Button */}
-          <div className="absolute top-4 left-4 z-[10001]">
-            <Link
-              href="/kids/challenges"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md text-white font-semibold rounded-xl border border-slate-700/50 hover:text-orange-400 hover:border-orange-500/50 transition-all shadow-lg text-sm cursor-pointer"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              <span>Back to Activities</span>
-            </Link>
-          </div>
-
-          <div className="w-20 h-20 mb-6 bg-orange-500/10 border border-orange-500/20 text-orange-400 rounded-2xl flex items-center justify-center animate-bounce">
-            <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-2">Rotate Your Device</h2>
-          <p className="text-slate-400 max-w-sm text-sm sm:text-base mb-6">
-            SafeScape Hazard Hunt is designed to be played in landscape mode. Please turn your device sideways to start playing.
-          </p>
-          <div className="flex items-center gap-4">
-            <div className="relative w-16 h-10 border-2 border-slate-700 rounded-md flex items-center justify-center">
-              <div className="w-1.5 h-3 bg-slate-700 rounded-sm absolute left-1"></div>
-              <svg className="w-6 h-6 text-orange-500 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ animationDuration: '3s' }}>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89" />
-              </svg>
-            </div>
-          </div>
-        </div>
+        <OrientationPrompt
+          target="landscape"
+          backHref="/kids/challenges"
+          backLabel="Back to Activities"
+          zIndexClass="z-[10000]"
+        />
       )}
 
       {/* ── Mobile Landscape Maximize Requirement ── */}

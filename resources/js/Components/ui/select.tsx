@@ -6,12 +6,99 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
+const EXIT_DURATION_MS = 210
+
+interface SelectAnimContextValue {
+  isOpen: boolean
+  isClosing: boolean
+}
+
+const SelectAnimContext = React.createContext<SelectAnimContextValue>({
+  isOpen: false,
+  isClosing: false,
+})
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 function Select({
   modal,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root> & { modal?: boolean }) {
+  const isControlled = openProp !== undefined
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+  const isOpen = isControlled ? !!openProp : uncontrolledOpen
+  const [isClosing, setIsClosing] = React.useState(false)
+  const closeTimerRef = React.useRef<number | null>(null)
+  const prevOpenRef = React.useRef(isOpen)
+
+  const clearCloseTimer = React.useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+  }, [])
+
+  const startClosing = React.useCallback(() => {
+    clearCloseTimer()
+    if (prefersReducedMotion()) {
+      setIsClosing(false)
+      return
+    }
+    setIsClosing(true)
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null
+      setIsClosing(false)
+    }, EXIT_DURATION_MS)
+  }, [clearCloseTimer])
+
+  // Mirror controlled open prop transitions from true -> false
+  React.useEffect(() => {
+    if (prevOpenRef.current && !isOpen) {
+      startClosing()
+    } else if (isOpen) {
+      clearCloseTimer()
+      setIsClosing(false)
+    }
+    prevOpenRef.current = isOpen
+  }, [isOpen, startClosing, clearCloseTimer])
+
+  React.useEffect(() => () => clearCloseTimer(), [clearCloseTimer])
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (nextOpen) {
+        clearCloseTimer()
+        setIsClosing(false)
+        if (!isControlled) setUncontrolledOpen(true)
+        onOpenChange?.(true)
+      } else {
+        if (!isControlled) setUncontrolledOpen(false)
+        startClosing()
+        onOpenChange?.(false)
+      }
+    },
+    [isControlled, onOpenChange, clearCloseTimer, startClosing],
+  )
+
   const RootComponent = SelectPrimitive.Root as any
-  return <RootComponent data-slot="select" modal={modal} {...props} />
+
+  return (
+    <SelectAnimContext.Provider value={{ isOpen, isClosing }}>
+      <RootComponent
+        data-slot="select"
+        modal={modal}
+        open={isOpen || isClosing}
+        onOpenChange={handleOpenChange}
+        {...props}
+      />
+    </SelectAnimContext.Provider>
+  )
 }
 
 function SelectGroup({
@@ -34,10 +121,14 @@ function SelectTrigger({
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: 'sm' | 'default'
 }) {
+  const { isOpen, isClosing } = React.useContext(SelectAnimContext)
+  const visuallyOpen = isOpen && !isClosing
+
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
+      data-closing={isClosing ? 'true' : undefined}
       className={cn(
         "border-input data-[placeholder]:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 dark:hover:bg-input/50 flex w-fit items-center justify-between gap-2 rounded-md border bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer",
         className,
@@ -46,7 +137,12 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="size-4 opacity-50" />
+        <ChevronDownIcon
+          className={cn(
+            'size-4 opacity-55 transition-transform duration-200 ease-out',
+            visuallyOpen && 'rotate-180',
+          )}
+        />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -56,19 +152,22 @@ function SelectContent({
   className,
   children,
   position = 'popper',
+  sideOffset = 6,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  const { isClosing } = React.useContext(SelectAnimContext)
   const isCustomAnimated = className?.includes('animate-ios-popover')
+
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         data-slot="select-content"
+        data-closing={isClosing ? 'true' : undefined}
+        sideOffset={sideOffset}
         className={cn(
           'bg-popover text-popover-foreground relative z-50 max-h-[300px] min-w-[8rem] max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-xl border shadow-xl',
-          !isCustomAnimated &&
-            'origin-(--radix-select-content-transform-origin) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 duration-200 ease-out',
-          position === 'popper' && !isCustomAnimated &&
-            'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
+          !isCustomAnimated && 'animate-ios-popover-center',
+          isClosing && 'pointer-events-none',
           className,
         )}
         position={position}

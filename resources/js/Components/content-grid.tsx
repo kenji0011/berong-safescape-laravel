@@ -16,7 +16,7 @@ interface ContentGridProps {
 
 export function ContentGrid({ 
   contents, 
-  emptyMessage = "No content available yet. Check back soon! 🎉", 
+  emptyMessage = "No content available yet. Check back soon!", 
   onCardClick,
   activeMorphCardId = null,
   variant = 'map',
@@ -25,9 +25,8 @@ export function ContentGrid({
 }: ContentGridProps) {
   if (!isLoading && contents.length === 0) {
     return (
-      <div className="text-center py-20">
-        <div className="text-8xl mb-6">😊</div>
-        <p className="text-2xl font-bold text-gray-600">{emptyMessage}</p>
+      <div className="text-center py-16">
+        <p className="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400">{emptyMessage}</p>
       </div>
     )
   }
@@ -169,8 +168,10 @@ export function ContentGrid({
       )}
 
       <div className={cn(
-        "grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8 relative z-10",
-        isMap ? "gap-y-6 sm:gap-y-12 md:gap-y-24" : "gap-y-4"
+        "relative z-10 grid",
+        isMap
+          ? "grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8 gap-y-6 sm:gap-y-12 md:gap-y-24"
+          : "grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"
       )}>
         {isLoading ? (
           Array.from({ length: skeletonCount }).map((_, i) => (

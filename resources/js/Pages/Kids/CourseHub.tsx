@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react"
 import { Link, Deferred, router } from '@inertiajs/react'
-import { ArrowLeft, BookOpen, Trophy, Shield, CheckCircle, Lock, ChevronRight, ClipboardCheck } from "lucide-react"
+import { ChevronLeft, BookOpen, Trophy, Shield, Award, Lock, ChevronRight, ClipboardCheck } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { toast } from "sonner"
 import { playSound } from '@/lib/audio'
@@ -114,11 +114,11 @@ const MODULE_THEMES: Record<number, { borderClass: string; shadowClass: string; 
 
 // Static fallback if API hasn't seeded yet
 const STATIC_MODULES: ModuleData[] = [
-  { id: 1, title: "Fire is a Tool, Not a Toy",  description: "Learn what fire needs to burn with the Fire Triangle. Understand why matches and lighters are tools for grown-ups only.", dayNumber: 1, isCompleted: false, isLocked: false, progress: 0 },
-  { id: 2, title: "The School Drill",            description: "Master the fire drill! Learn to recognize alarms, find the Red Box, and lead your classmates to safety.",              dayNumber: 2, isCompleted: false, isLocked: true,  progress: 0 },
-  { id: 3, title: "The Escape Plan",             description: "Create your family escape plan with two ways out. Learn to check doors and find your meeting spot.",                  dayNumber: 3, isCompleted: false, isLocked: true,  progress: 0 },
-  { id: 4, title: "Get Low and Go!",             description: "Discover why smoke is dangerous and learn the life-saving crawling technique to escape safely.",                      dayNumber: 4, isCompleted: false, isLocked: true,  progress: 0 },
-  { id: 5, title: "The Ultimate Defense",        description: "Master Stop, Drop & Roll! Take the final exam and earn your official Fire Safety Hero Certificate!",                  dayNumber: 5, isCompleted: false, isLocked: true,  progress: 0 },
+  { id: 1, title: "Fire is a Tool, Not a Toy", description: "Learn what fire needs to burn with the Fire Triangle. Understand why matches and lighters are tools for grown-ups only.", dayNumber: 1, isCompleted: false, isLocked: false, progress: 0 },
+  { id: 2, title: "The School Drill", description: "Master the fire drill! Learn to recognize alarms, find the Red Box, and lead your classmates to safety.", dayNumber: 2, isCompleted: false, isLocked: true, progress: 0 },
+  { id: 3, title: "The Escape Plan", description: "Create your family escape plan with two ways out. Learn to check doors and find your meeting spot.", dayNumber: 3, isCompleted: false, isLocked: true, progress: 0 },
+  { id: 4, title: "Get Low and Go!", description: "Discover why smoke is dangerous and learn the life-saving crawling technique to escape safely.", dayNumber: 4, isCompleted: false, isLocked: true, progress: 0 },
+  { id: 5, title: "The Ultimate Defense", description: "Master Stop, Drop & Roll! Take the final exam and earn your official Fire Safety Hero Certificate!", dayNumber: 5, isCompleted: false, isLocked: true, progress: 0 },
 ]
 
 // ─────────────────────────────────────────────
@@ -270,60 +270,61 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
     <div className="-mt-[104px] sm:-mt-[120px] pt-[104px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] bg-[#f7f5f0] dark:bg-slate-950 bg-[radial-gradient(#e5e0d6_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] font-sans flex flex-col">
       {/* ── Post-Test Available Banner (Hanging Wooden Sign) ── */}
       {completedCount === 5 && (user?.postTestScore === null || user?.postTestScore === undefined) && (
-        <div className="relative z-10 max-w-[95vw] lg:max-w-6xl mx-auto mt-6 sm:mt-14 mb-8 sm:mb-12 animate-swing-drop">
-          
-          {/* Ropes */}
-          <div className="absolute -top-16 sm:-top-28 left-8 sm:left-16 w-4 sm:w-8 flex flex-col items-center z-[-1]">
-            <div className="w-3 sm:w-5 h-20 sm:h-32 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 sm:border-x-[3px] border-[#8b5a2b] dark:border-[#4a2e15] shadow-[0_4px_8px_rgba(0,0,0,0.3)] flex flex-col justify-evenly overflow-hidden relative">
-               {[...Array(12)].map((_, i) => (
-                 <div key={`rope-l-av-${i}`} className="w-[150%] h-1 sm:h-1.5 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] transform -translate-x-1"></div>
-               ))}
-            </div>
-          </div>
-          
-          <div className="absolute -top-16 sm:-top-28 right-8 sm:right-16 w-4 sm:w-8 flex flex-col items-center z-[-1]">
-            <div className="w-3 sm:w-5 h-20 sm:h-32 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 sm:border-x-[3px] border-[#8b5a2b] dark:border-[#4a2e15] shadow-[0_4px_8px_rgba(0,0,0,0.3)] flex flex-col justify-evenly overflow-hidden relative">
-               {[...Array(12)].map((_, i) => (
-                 <div key={`rope-r-av-${i}`} className="w-[150%] h-1 sm:h-1.5 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] transform -translate-x-1"></div>
-               ))}
-            </div>
-          </div>
-
-          {/* Wooden Sign Body */}
-          <div className="bg-[#8b5a2b] px-5 sm:px-8 py-5 sm:py-7 relative overflow-hidden rounded-xl sm:rounded-2xl border-[3px] sm:border-[4px] border-[#4a2e15] shadow-[0_8px_0_#4a2e15] w-full z-10 transform origin-top hover:rotate-1 transition-transform duration-300"
-            style={{ 
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 Q 25 5, 50 10 T 100 10' stroke='rgba(74, 46, 21, 0.4)' fill='none' stroke-width='2'/%3E%3Cpath d='M0 20 Q 25 15, 50 20 T 100 20' stroke='rgba(74, 46, 21, 0.3)' fill='none' stroke-width='1'/%3E%3C/svg%3E")`,
-              backgroundSize: '100px 20px'
-            }}
-          >
-            {/* Nails */}
-            <div className="absolute top-2 left-2 sm:top-3 sm:left-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-            <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-            <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-
-            <div className="w-full relative z-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
-              <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 flex-1 w-full text-center sm:text-left">
-                <div className="h-12 w-12 sm:h-16 sm:w-16 bg-[#4a2e15]/40 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 border-2 border-[#4a2e15]/50 shadow-inner">
-                  <Trophy className="h-6 w-6 sm:h-8 sm:w-8 text-amber-300" />
-                </div>
-                <div className="flex-1 text-center sm:text-left">
-                  <h3 className="text-base sm:text-2xl font-black text-amber-50 tracking-tight uppercase leading-tight drop-shadow-md">
-                    All Modules Complete!
-                  </h3>
-                  <p className="text-amber-100 text-xs sm:text-sm font-bold mt-1 drop-shadow-sm leading-relaxed max-w-xl mx-auto sm:mx-0">
-                    You've finished all 5 fire safety modules. Take the final Post-Test to earn your certificate!
-                  </p>
-                </div>
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 mt-2.5 sm:mt-10 mb-4 sm:mb-8 animate-swing-drop">
+          <div className="relative">
+            {/* Ropes */}
+            <div className="absolute -top-14 sm:-top-24 left-9 sm:left-14 flex flex-col items-center z-[-1]">
+              <div className="w-2.5 sm:w-4 h-16 sm:h-28 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 border-[#8b5a2b] dark:border-[#4a2e15] shadow-sm flex flex-col justify-evenly overflow-hidden">
+                {[...Array(10)].map((_, i) => (
+                  <div key={`rope-l-av-${i}`} className="w-[150%] h-1 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] -translate-x-1" />
+                ))}
               </div>
-              <Link
-                href="/assessment/post-test"
-                className="w-full sm:w-auto bg-amber-100 hover:bg-white text-[#4a2e15] font-black px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl border-2 border-[#4a2e15] border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-base shrink-0 uppercase tracking-widest"
-              >
-                <ClipboardCheck className="h-4 w-4 sm:h-5 sm:w-5 text-amber-600" />
-                Take Post-Test
-                <ChevronRight className="h-4 w-4" />
-              </Link>
+            </div>
+            <div className="absolute -top-14 sm:-top-24 right-9 sm:right-14 flex flex-col items-center z-[-1]">
+              <div className="w-2.5 sm:w-4 h-16 sm:h-28 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 border-[#8b5a2b] dark:border-[#4a2e15] shadow-sm flex flex-col justify-evenly overflow-hidden">
+                {[...Array(10)].map((_, i) => (
+                  <div key={`rope-r-av-${i}`} className="w-[150%] h-1 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] -translate-x-1" />
+                ))}
+              </div>
+            </div>
+
+            {/* Wooden Sign Body */}
+            <div
+              className="bg-[#8b5a2b] px-4 sm:px-7 py-3.5 sm:py-5 relative overflow-hidden rounded-2xl border-[3px] border-[#4a2e15] shadow-[0_6px_0_#4a2e15] w-full z-10"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 Q 25 5, 50 10 T 100 10' stroke='rgba(74, 46, 21, 0.38)' fill='none' stroke-width='2'/%3E%3Cpath d='M0 20 Q 25 15, 50 20 T 100 20' stroke='rgba(74, 46, 21, 0.28)' fill='none' stroke-width='1'/%3E%3C/svg%3E")`,
+                backgroundSize: '100px 20px',
+              }}
+            >
+              {/* Corner Nails */}
+              <div className="absolute top-2 left-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+              <div className="absolute top-2 right-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+              <div className="absolute bottom-2 left-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+              <div className="absolute bottom-2 right-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+
+              <div className="w-full relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0 text-left">
+                  <div className="h-10 w-10 sm:h-14 sm:w-14 bg-[#4a2e15]/45 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 border-2 border-[#4a2e15]/60">
+                    <Trophy className="h-5 w-5 sm:h-7 sm:w-7 text-amber-300" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-xl font-black text-amber-50 tracking-tight uppercase leading-tight">
+                      All Modules Complete!
+                    </h3>
+                    <p className="text-amber-100/95 text-[11px] sm:text-sm font-semibold mt-0.5 leading-snug">
+                      Take the final Post-Test to unlock your official certificate.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/assessment/post-test"
+                  className="w-full sm:w-auto bg-[#fffdf9] hover:bg-amber-50 text-[#4a2e15] font-black px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-xl border-2 border-[#4a2e15] shadow-[0_3px_0_#4a2e15] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0 uppercase tracking-wider"
+                >
+                  <ClipboardCheck className="h-4 w-4 text-amber-600" />
+                  <span>Take Post-Test</span>
+                  <ChevronRight className="h-4 w-4 stroke-[2.75]" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -331,60 +332,61 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
 
       {/* ── Post-Test Completed Banner (Hanging Wooden Sign) ── */}
       {completedCount === 5 && user?.postTestScore !== null && user?.postTestScore !== undefined && (
-        <div className="relative z-10 max-w-[95vw] lg:max-w-6xl mx-auto mt-6 sm:mt-14 mb-8 sm:mb-12 animate-swing-drop">
-          
-          {/* Ropes */}
-          <div className="absolute -top-16 sm:-top-28 left-8 sm:left-16 w-4 sm:w-8 flex flex-col items-center z-[-1]">
-            <div className="w-3 sm:w-5 h-20 sm:h-32 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 sm:border-x-[3px] border-[#8b5a2b] dark:border-[#4a2e15] shadow-[0_4px_8px_rgba(0,0,0,0.3)] flex flex-col justify-evenly overflow-hidden relative">
-               {[...Array(12)].map((_, i) => (
-                 <div key={`rope-l-co-${i}`} className="w-[150%] h-1 sm:h-1.5 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] transform -translate-x-1"></div>
-               ))}
-            </div>
-          </div>
-          
-          <div className="absolute -top-16 sm:-top-28 right-8 sm:right-16 w-4 sm:w-8 flex flex-col items-center z-[-1]">
-            <div className="w-3 sm:w-5 h-20 sm:h-32 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 sm:border-x-[3px] border-[#8b5a2b] dark:border-[#4a2e15] shadow-[0_4px_8px_rgba(0,0,0,0.3)] flex flex-col justify-evenly overflow-hidden relative">
-               {[...Array(12)].map((_, i) => (
-                 <div key={`rope-r-co-${i}`} className="w-[150%] h-1 sm:h-1.5 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] transform -translate-x-1"></div>
-               ))}
-            </div>
-          </div>
-
-          {/* Wooden Sign Body */}
-          <div className="bg-[#8b5a2b] px-5 sm:px-8 py-5 sm:py-7 relative overflow-hidden rounded-xl sm:rounded-2xl border-[3px] sm:border-[4px] border-[#4a2e15] shadow-[0_8px_0_#4a2e15] w-full z-10 transform origin-top hover:rotate-1 transition-transform duration-300"
-            style={{ 
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 Q 25 5, 50 10 T 100 10' stroke='rgba(74, 46, 21, 0.4)' fill='none' stroke-width='2'/%3E%3Cpath d='M0 20 Q 25 15, 50 20 T 100 20' stroke='rgba(74, 46, 21, 0.3)' fill='none' stroke-width='1'/%3E%3C/svg%3E")`,
-              backgroundSize: '100px 20px'
-            }}
-          >
-            {/* Nails */}
-            <div className="absolute top-2 left-2 sm:top-3 sm:left-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-            <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-            <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]"></div>
-
-            <div className="w-full relative z-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
-              <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 flex-1 w-full text-center sm:text-left">
-                <div className="h-12 w-12 sm:h-16 sm:w-16 bg-[#4a2e15]/40 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 border-2 border-[#4a2e15]/50 shadow-inner">
-                  <CheckCircle className="h-6 w-6 sm:h-10 sm:w-10 text-amber-300" />
-                </div>
-                <div className="flex-1 text-center sm:text-left">
-                  <h3 className="text-base sm:text-2xl font-black text-amber-50 tracking-tight uppercase leading-tight drop-shadow-md">
-                    Course Completed!
-                  </h3>
-                  <p className="text-amber-100 text-xs sm:text-sm font-bold mt-1 drop-shadow-sm leading-relaxed max-w-xl mx-auto sm:mx-0">
-                    You've successfully finished your fire safety training!
-                  </p>
-                </div>
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 mt-2.5 sm:mt-10 mb-4 sm:mb-8 animate-swing-drop">
+          <div className="relative">
+            {/* Ropes */}
+            <div className="absolute -top-14 sm:-top-24 left-9 sm:left-14 flex flex-col items-center z-[-1]">
+              <div className="w-2.5 sm:w-4 h-16 sm:h-28 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 border-[#8b5a2b] dark:border-[#4a2e15] shadow-sm flex flex-col justify-evenly overflow-hidden">
+                {[...Array(10)].map((_, i) => (
+                  <div key={`rope-l-co-${i}`} className="w-[150%] h-1 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] -translate-x-1" />
+                ))}
               </div>
-              <Link
-                href="/kids/certificate"
-                className="w-full sm:w-auto bg-amber-100 hover:bg-white text-[#4a2e15] font-black px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl border-2 border-[#4a2e15] border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-base shrink-0 uppercase tracking-widest"
-              >
-                <Trophy className="h-4 w-4 sm:h-5 sm:w-5 text-amber-600" />
-                View Certificate
-                <ChevronRight className="h-4 w-4" />
-              </Link>
+            </div>
+            <div className="absolute -top-14 sm:-top-24 right-9 sm:right-14 flex flex-col items-center z-[-1]">
+              <div className="w-2.5 sm:w-4 h-16 sm:h-28 bg-[#d2b48c] dark:bg-[#a67c52] rounded-full border-x-2 border-[#8b5a2b] dark:border-[#4a2e15] shadow-sm flex flex-col justify-evenly overflow-hidden">
+                {[...Array(10)].map((_, i) => (
+                  <div key={`rope-r-co-${i}`} className="w-[150%] h-1 bg-[#8b5a2b]/50 dark:bg-[#4a2e15]/50 -rotate-[25deg] -translate-x-1" />
+                ))}
+              </div>
+            </div>
+
+            {/* Wooden Sign Body */}
+            <div
+              className="bg-[#8b5a2b] px-4 sm:px-7 py-3.5 sm:py-5 relative overflow-hidden rounded-2xl border-[3px] border-[#4a2e15] shadow-[0_6px_0_#4a2e15] w-full z-10"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 Q 25 5, 50 10 T 100 10' stroke='rgba(74, 46, 21, 0.38)' fill='none' stroke-width='2'/%3E%3Cpath d='M0 20 Q 25 15, 50 20 T 100 20' stroke='rgba(74, 46, 21, 0.28)' fill='none' stroke-width='1'/%3E%3C/svg%3E")`,
+                backgroundSize: '100px 20px',
+              }}
+            >
+              {/* Corner Nails */}
+              <div className="absolute top-2 left-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+              <div className="absolute top-2 right-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+              <div className="absolute bottom-2 left-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+              <div className="absolute bottom-2 right-2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-300 border border-slate-500 shadow-[inset_0_-1px_2px_rgba(0,0,0,0.5)]" />
+
+              <div className="w-full relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0 text-left">
+                  <div className="h-10 w-10 sm:h-14 sm:w-14 bg-[#4a2e15]/45 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 border-2 border-[#4a2e15]/60">
+                    <Award className="h-5 w-5 sm:h-7 sm:w-7 text-amber-300" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-xl font-black text-amber-50 tracking-tight uppercase leading-tight">
+                      Course Completed!
+                    </h3>
+                    <p className="text-amber-100/95 text-[11px] sm:text-sm font-semibold mt-0.5 leading-snug">
+                      You&apos;ve successfully finished your fire safety training!
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/kids/certificate"
+                  className="w-full sm:w-auto bg-[#fffdf9] hover:bg-amber-50 text-[#4a2e15] font-black px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-xl border-2 border-[#4a2e15] shadow-[0_3px_0_#4a2e15] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0 uppercase tracking-wider"
+                >
+                  <Trophy className="h-4 w-4 text-amber-600" />
+                  <span>View Certificate</span>
+                  <ChevronRight className="h-4 w-4 stroke-[2.75]" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -433,7 +435,7 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
                 href="/kids"
                 className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#fffdf9] dark:bg-slate-800 rounded-xl sm:rounded-2xl text-slate-700 dark:text-slate-200 font-bold hover:text-blue-600 dark:hover:text-blue-400 border-2 border-[#e6e1d6] dark:border-slate-700 shadow-xs transition-all text-xs sm:text-sm whitespace-nowrap shrink-0"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" />
                 <span>Back to Dashboard</span>
               </Link>
               
@@ -486,7 +488,7 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
                       "relative overflow-hidden rounded-[2rem] flex flex-col transition-all duration-300 bg-[#fffdf9] dark:bg-slate-900 group h-full will-change-transform border-[3px]",
                       module.isLocked
                         ? "border-[#e6e1d6] dark:border-slate-800 opacity-80 bg-[#f2efe9]/70 dark:bg-slate-950/50 shadow-none"
-                        : `${theme.borderClass} ${theme.shadowClass} hover:-translate-y-2 hover:shadow-xl`
+                        : `${theme.borderClass} ${theme.shadowClass} hover:shadow-xl`
                     )}
                   >
                     {/* Background Shadow Number */}
@@ -643,7 +645,7 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
                 className={cn(
                   "relative rounded-[2rem] flex flex-col transition-all duration-500 overflow-hidden bg-white dark:bg-slate-900 h-full border-[3px] group will-change-transform",
                   completedCount === 5
-                    ? "border-yellow-400 shadow-xl shadow-yellow-100/40 dark:shadow-yellow-950/20 hover:-translate-y-2 hover:shadow-2xl"
+                    ? "border-yellow-400 shadow-xl shadow-yellow-100/40 dark:shadow-yellow-950/20 hover:shadow-2xl"
                     : "border-slate-200 dark:border-slate-800 opacity-80"
                 )}
               >

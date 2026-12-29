@@ -275,7 +275,7 @@ export function ManualsDialog({ children }: { children: React.ReactNode }) {
                                   animate={{ opacity: 1, y: 0 }}
                                   transition={{ delay: 0.015 * idx, duration: 0.18 }}
                                 >
-                                  <Card className="bg-white dark:bg-slate-800 rounded-2xl border-2 border-b-[4px] border-slate-200 dark:border-slate-700 hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-slate-600 shadow-xs dark:shadow-[0_4px_0_#0f172a] transition-all overflow-hidden p-3.5 sm:p-4 py-3.5 sm:py-4 gap-0">
+                                  <Card className="bg-white dark:bg-slate-800 rounded-2xl border-2 border-b-[4px] border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-xs dark:shadow-[0_4px_0_#0f172a] transition-all overflow-hidden p-3.5 sm:p-4 py-3.5 sm:py-4 gap-0">
                                     <CardContent className="p-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                       <div className="flex-1 min-w-0 space-y-1">
                                         <div className="flex items-center gap-2 flex-wrap">
@@ -294,14 +294,14 @@ export function ManualsDialog({ children }: { children: React.ReactNode }) {
                                       <div className="flex flex-row items-center justify-end sm:justify-start gap-2 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-700/60 shrink-0">
                                         <button
                                           onClick={() => handleView(manual)}
-                                          className="flex-1 sm:flex-initial inline-flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white font-extrabold h-8.5 px-3.5 sm:px-4 rounded-xl text-xs shadow-[0_2px_0_#1d4ed8] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
+                                          className="flex-1 sm:flex-initial inline-flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white font-extrabold h-8.5 px-3.5 sm:px-4 rounded-xl text-xs shadow-[0_2px_0_#1d4ed8] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
                                         >
                                           <Eye className="h-3.5 w-3.5 mr-1.5" strokeWidth={2.5} />
                                           View
                                         </button>
                                         <button
                                           onClick={() => handleDownload(manual)}
-                                          className="flex-1 sm:flex-initial inline-flex items-center justify-center bg-slate-100 dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-extrabold h-8.5 px-3.5 sm:px-4 rounded-xl text-xs shadow-[0_2px_0_#cbd5e1] dark:shadow-[0_2px_0_#0f172a] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
+                                          className="flex-1 sm:flex-initial inline-flex items-center justify-center bg-slate-100 dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-extrabold h-8.5 px-3.5 sm:px-4 rounded-xl text-xs shadow-[0_2px_0_#cbd5e1] dark:shadow-[0_2px_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
                                         >
                                           <Download className="h-3.5 w-3.5 mr-1.5" strokeWidth={2.5} />
                                           Save

@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useMemo, useRef, useCallback } from "react"
 import {
   AlertTriangle,
-  ArrowDown,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -630,7 +629,7 @@ const ModuleThreePage = ({ moduleNum, initialProgress }: { moduleNum?: number; i
                   "absolute top-[28%] right-[8%] sm:right-[10%] inline-flex items-center gap-1.5 px-3 py-2 rounded-full font-extrabold text-xs text-white transition-all cursor-pointer shadow-[0_3px_0_#991b1b] active:translate-y-0.5 active:shadow-none",
                   selectedExit === "door"
                     ? "bg-red-500 ring-2 ring-white scale-105"
-                    : "bg-red-500/95 hover:bg-red-500 hover:-translate-y-0.5"
+                    : "bg-red-500/95 hover:bg-red-500"
                 )}
               >
                 <DoorClosed className="h-3.5 w-3.5 shrink-0" />
@@ -645,7 +644,7 @@ const ModuleThreePage = ({ moduleNum, initialProgress }: { moduleNum?: number; i
                   "absolute bottom-[24%] left-[8%] sm:left-[10%] inline-flex items-center gap-1.5 px-3 py-2 rounded-full font-extrabold text-xs text-white transition-all cursor-pointer shadow-[0_3px_0_#0369a1] active:translate-y-0.5 active:shadow-none",
                   selectedExit === "window"
                     ? "bg-sky-500 ring-2 ring-white scale-105"
-                    : "bg-sky-500/95 hover:bg-sky-500 hover:-translate-y-0.5"
+                    : "bg-sky-500/95 hover:bg-sky-500"
                 )}
               >
                 <Square className="h-3.5 w-3.5 shrink-0" />
@@ -909,7 +908,7 @@ const ModuleThreePage = ({ moduleNum, initialProgress }: { moduleNum?: number; i
                       className="inline-flex items-center gap-2 bg-[#ff4b3e] hover:bg-[#e83c30] text-white font-extrabold px-5 py-2.5 rounded-full text-xs uppercase tracking-wider shadow-[0_3px_0_#b91c1c] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
                     >
                       Go to Quiz
-                      <ArrowDown className="h-3.5 w-3.5" />
+                      <ChevronDown className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>

@@ -1,18 +1,36 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback, Suspense } from "react"
-import { Card } from "@/Components/ui/card"
 import { Input } from "@/Components/ui/input"
-import { X, Send, Minimize2, Maximize2, Volume2, VolumeX, Mic, Square, User, Loader2 } from "lucide-react"
+import { X, Send, Minimize2, Maximize2, Volume2, VolumeX, Mic, Square, User, Loader2, ChevronDown, RotateCcw } from "lucide-react"
 import Image from '@/Components/Image';
 import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion, animate } from "motion/react"
 import { useAuth } from "@/lib/auth-context"
 import { usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { createAudio, getVolume } from '@/lib/audio'
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
 
 // Lazy-load react-markdown (~110 KB) only when the chat window actually renders bot messages
 const ReactMarkdown = React.lazy(() => import("react-markdown"))
+
+const AVATAR_MAP: Record<string, string> = {
+  cow: '/berong_pr.webp',
+  ff1: '/hero_jack.webp?v=2',
+  ff2: '/hero_sarah.webp?v=2',
+  kid1: '/hero_boy.webp',
+  kid2: '/hero_girl.webp',
+  adult1: '/hero_male.webp',
+  adult2: '/hero_female.webp',
+}
+
+function formatMessageTime(date: Date): string {
+  try {
+    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  } catch {
+    return ''
+  }
+}
 
 interface Message {
   id: string
@@ -86,39 +104,90 @@ export function Chatbot() {
   const currentAudioRef = useRef<HTMLAudioElement | null>(null)
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null)
   const [isTTSLoading, setIsTTSLoading] = useState(false)
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  )
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // Lock background page scroll only when open as a full-screen mobile sheet
+  useBodyScrollLock(isOpen && isMobileViewport)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = () => setIsMobileViewport(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const getAudioContext = useCallback((): AudioContext | null => {
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
+      if (!AudioContextClass) return null
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+        audioCtxRef.current = new AudioContextClass()
+      }
+      if (audioCtxRef.current.state === 'suspended') {
+        audioCtxRef.current.resume().catch(() => {})
+      }
+      return audioCtxRef.current
+    } catch {
+      return null
+    }
+  }, [])
+
+  const stopSpeechAndInput = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.speechSynthesis.cancel()
+    }
+    if (currentAudioRef.current) {
+      currentAudioRef.current.pause()
+      currentAudioRef.current.currentTime = 0
+    }
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop()
+      } catch {}
+      recognitionRef.current = null
+    }
+    setIsListening(false)
+    setSpeakingMessageId(null)
+    setIsTTSLoading(false)
+  }, [])
 
   // Stop speaking, voice input, and pending requests when navigation happens or component unmounts
   useEffect(() => {
     return () => {
-      if (typeof window !== 'undefined') {
-        window.speechSynthesis.cancel()
-      }
-      if (currentAudioRef.current) {
-        currentAudioRef.current.pause()
-        currentAudioRef.current.currentTime = 0
-      }
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort()
-        abortControllerRef.current = null
-      }
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop()
-        } catch {}
-        recognitionRef.current = null
-      }
-      setSpeakingMessageId(null)
+      stopSpeechAndInput()
     }
-  }, [url])
+  }, [url, stopSpeechAndInput])
+
+  // Close with Escape key when chat is open
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false)
+        stopSpeechAndInput()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [isOpen, stopSpeechAndInput])
 
   const playPop = () => {
     try {
       const volume = getVolume('general')
       if (volume <= 0) return
 
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-      if (!AudioContextClass) return
-      const ctx = new AudioContextClass()
+      const ctx = getAudioContext()
+      if (!ctx) return
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       osc.type = "sine"
@@ -140,9 +209,8 @@ export function Chatbot() {
       const volume = getVolume('general')
       if (volume <= 0) return
 
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-      if (!AudioContextClass) return
-      const ctx = new AudioContextClass()
+      const ctx = getAudioContext()
+      if (!ctx) return
       const now = ctx.currentTime
       const osc1 = ctx.createOscillator()
       const gain1 = ctx.createGain()
@@ -175,9 +243,8 @@ export function Chatbot() {
       const volume = getVolume('general')
       if (volume <= 0) return
 
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-      if (!AudioContextClass) return
-      const ctx = new AudioContextClass()
+      const ctx = getAudioContext()
+      if (!ctx) return
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       osc.type = "sine"
@@ -826,8 +893,8 @@ export function Chatbot() {
         ])
       }
 
-      // Show quick questions when opening chatbot
-      setShowQuickQuestions(true);
+      // Show quick questions only on a fresh conversation so active chats have maximum reading room
+      setShowQuickQuestions(messages.length <= 1);
 
       // Load quick questions if not already loaded
       if (Object.keys(quickQuestions).length === 0) {
@@ -836,18 +903,36 @@ export function Chatbot() {
     }
   }, [isOpen, messages.length, quickQuestions, isAuthenticated])
 
+  const handleClearChat = () => {
+    stopSpeechAndInput()
+    const welcomeMessage = isAuthenticated
+      ? "Hello! I'm Berong, the BFP Sta. Cruz assistant. I'm powered by AI to help you with fire safety questions. Ask me anything!"
+      : "Hello! I'm Berong, the BFP Sta. Cruz assistant. How can I help you with fire safety today?\n\nTip: Sign in to unlock AI-powered responses for more personalized help."
+    setMessages([
+      {
+        id: String(Date.now()),
+        text: welcomeMessage,
+        sender: "bot",
+        timestamp: new Date(),
+      },
+    ])
+    setShowQuickQuestions(true)
+  }
+
   const handleSend = async () => {
     if (!inputValue.trim()) return
 
+    const queryText = inputValue.trim()
     const userMessage: Message = {
       id: Date.now().toString(),
-      text: inputValue,
+      text: queryText,
       sender: "user",
       timestamp: new Date(),
     }
 
     setMessages((prev) => [...prev, userMessage])
     setInputValue("")
+    setShowQuickQuestions(false)
 
     // Create an abort controller for stopping generation
     abortControllerRef.current = new AbortController()
@@ -858,7 +943,7 @@ export function Chatbot() {
 
     let botResponse = ""
     try {
-      botResponse = await generateBotResponse(inputValue, currentContext, abortControllerRef.current.signal)
+      botResponse = await generateBotResponse(queryText, currentContext, abortControllerRef.current.signal)
     } finally {
       setIsTyping(false)
       abortControllerRef.current = null
@@ -884,6 +969,7 @@ export function Chatbot() {
   }
 
   const handleQuickQuestion = async (questionText: string, responseText: string) => {
+    setShowQuickQuestions(false)
     // Add the question as a user message
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -1016,7 +1102,7 @@ export function Chatbot() {
   return (
     <>
       {/* Chatbot Toggle - Berong Character or Mini Button */}
-      <div className="fixed inset-0 z-[60] pointer-events-none">
+      <div className={`fixed inset-0 pointer-events-none ${isOpen ? 'z-[110]' : 'z-[60]'}`}>
         <AnimatePresence>
           {!isOpen ? (
             <motion.div
@@ -1128,293 +1214,419 @@ export function Chatbot() {
               )}
             </motion.div>
           ) : (
-            <motion.div
-              key="chatbot-window"
-              initial={{ opacity: 0, y: 24, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.14 } }}
-              transition={{ type: "spring", stiffness: 520, damping: 34 }}
-              className={`chatbot-window-container ss-chatbot-window fixed z-50 ${isOnLeft ? 'left-5 sm:left-6' : 'right-5 sm:right-6'} ${hasBanner ? 'bottom-[120px]' : 'bottom-20'}`}
-              style={{
-                transformOrigin: isOnLeft ? 'bottom left' : 'bottom right',
-                willChange: 'transform, opacity',
-                pointerEvents: 'auto',
-                backfaceVisibility: 'hidden',
-              }}
-            >
-              <Card className="chatbot-window w-[480px] max-w-[90vw] h-[min(70dvh,calc(100dvh-112px))] min-h-[min(420px,calc(100dvh-112px))] max-h-[min(620px,calc(100dvh-112px))] flex flex-col shadow-2xl p-0 gap-0 overflow-hidden border-[3px] border-[#ff6b00] rounded-2xl dark:bg-slate-900 dark:border-[#ff8c00]">
-                {/* Header — Orange */}
-                <div className="flex items-center justify-between px-4 py-3 bg-orange-600 text-white rounded-t-xl shrink-0">
-                  <div className="flex items-center gap-3">
-                    <Image
-                      src="/berong_pr.webp"
-                      alt="BFP Assistant"
-                      width={32}
-                      height={32}
-                      className="h-8 w-8 object-contain rounded-full bg-white p-0.5"
-                    />
-                    <h3 className="font-black text-lg tracking-wide">BFP Assistant</h3>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {/* Toggle Read Aloud */}
-                    <button
-                      onClick={() => {
-                        setReadAloud(prev => !prev)
-                        if (readAloud) {
-                          window.speechSynthesis.cancel()
-                          if (currentAudioRef.current) {
-                            currentAudioRef.current.pause()
-                            currentAudioRef.current.currentTime = 0
-                          }
-                          setSpeakingMessageId(null)
-                          setIsTTSLoading(false)
-                        }
-                      }}
-                      className={`h-9 w-9 flex items-center justify-center rounded-lg transition-colors ${readAloud ? 'bg-white/30 text-white' : 'text-white/80 hover:bg-white/20'}`}
-                      title={readAloud ? 'Turn off voice' : 'Turn on voice'}
-                    >
-                      {readAloud ? <Volume2 className="h-5 w-5" strokeWidth={2.5} /> : <VolumeX className="h-5 w-5" strokeWidth={2.5} />}
-                    </button>
+            <React.Fragment key="chatbot-window-group">
+              {/* Mobile Backdrop Dim (tap outside to close) */}
+              <motion.div
+                key="chatbot-mobile-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => {
+                  setIsOpen(false)
+                  stopSpeechAndInput()
+                  playClose()
+                }}
+                className="sm:hidden fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] pointer-events-auto z-40"
+              />
 
-                    {/* Toggle mini/full mascot mode */}
-                    <button
-                      onClick={toggleMiniMode}
-                      className="h-9 w-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-colors"
-                      title={useMiniButton ? 'Switch to full mascot' : 'Switch to mini button'}
-                    >
-                      {useMiniButton ? <Maximize2 className="h-5 w-5" strokeWidth={2.5} /> : <Minimize2 className="h-5 w-5" strokeWidth={2.5} />}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setIsOpen(false)
-                        playClose()
-                      }}
-                      className="h-9 w-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-colors"
-                    >
-                      <X className="h-6 w-6" strokeWidth={3} />
-                    </button>
+              <motion.div
+                key="chatbot-window"
+                initial={
+                  isMobileViewport
+                    ? { opacity: 0, y: 40 }
+                    : { opacity: 0, y: 18, scale: 0.94 }
+                }
+                animate={
+                  isMobileViewport
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 1, y: 0, scale: 1 }
+                }
+                exit={
+                  isMobileViewport
+                    ? { opacity: 0, y: 36, transition: { duration: 0.16, ease: "easeIn" } }
+                    : { opacity: 0, y: 12, scale: 0.94, transition: { duration: 0.14, ease: "easeIn" } }
+                }
+                transition={{ type: "spring", stiffness: 480, damping: 34 }}
+                className={`chatbot-window-container ss-chatbot-window fixed z-50 inset-x-0 bottom-0 sm:inset-x-auto ${
+                  isOnLeft ? 'sm:left-6' : 'sm:right-6'
+                } ${hasBanner ? 'sm:bottom-[104px]' : 'sm:bottom-6'}`}
+                style={{
+                  transformOrigin: isMobileViewport
+                    ? 'bottom center'
+                    : isOnLeft
+                      ? 'bottom left'
+                      : 'bottom right',
+                  willChange: 'transform, opacity',
+                  pointerEvents: 'auto',
+                  backfaceVisibility: 'hidden',
+                }}
+              >
+                <div className="chatbot-window w-full sm:w-[410px] md:w-[436px] h-[min(86dvh,calc(100dvh-24px))] sm:h-[min(76dvh,640px)] flex flex-col bg-[#fffdf9] dark:bg-slate-900 border-0 sm:border-[3px] sm:border-[#e6e1d6] dark:sm:border-slate-700/90 rounded-t-[1.75rem] sm:rounded-[1.75rem] shadow-[0_-12px_40px_rgba(15,23,42,0.28)] sm:shadow-[0_20px_55px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.65)] overflow-hidden transition-colors">
+                  {/* Mobile Drag Handle Visual */}
+                  <div className="sm:hidden flex justify-center pt-2 pb-0.5 bg-gradient-to-r from-[#ff5a1f] to-[#ea580c]">
+                    <div className="w-10 h-1 rounded-full bg-white/40" />
                   </div>
-                </div>
 
-                {/* Quick Questions Section */}
-                {loadingQuestions ? (
-                  <div className="p-3 text-center dark:bg-slate-950/50">
-                    <div className="animate-pulse text-xs text-muted-foreground dark:text-slate-500">Loading suggestions...</div>
-                  </div>
-                ) : Object.keys(quickQuestions).length > 0 && showQuickQuestions ? (
-                  <div className="py-2 px-3 bg-gray-50 dark:bg-slate-950 border-b dark:border-slate-800 shrink-0">
-                    {/* Header */}
-                    <div className="mb-2">
-                      <h4 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
-                        Suggested Topics
-                      </h4>
-                    </div>
-
-                    {/* Scrollable Area */}
-                    <div className="max-h-[110px] overflow-y-auto pr-1 space-y-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 dark:[&::-webkit-scrollbar-thumb]:bg-slate-800 [&::-webkit-scrollbar-thumb]:rounded-full">
-                      {Object.entries(quickQuestions).map(([category, questions]) => (
-                        <div key={category} className="first:mt-0">
-                          <h5 className="text-[10px] font-bold text-gray-400 dark:text-slate-500 mb-2 pl-1 uppercase">
-                            {category}
-                          </h5>
-                          <div className="flex flex-wrap gap-2">
-                            {questions.slice(0, 4).map((question) => (
-                              <button
-                                key={question.id}
-                                onClick={() => handleQuickQuestion(question.questionText, question.responseText)}
-                                className="text-xs text-left px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm text-gray-700 dark:text-slate-300 transition-all duration-200 hover:border-orange-300 dark:hover:border-orange-500/50 hover:bg-orange-50 dark:hover:bg-orange-500/10 hover:text-orange-700 dark:hover:text-orange-400 hover:shadow-md active:scale-95"
-                              >
-                                {question.questionText}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* Messages — theme aware background */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white dark:bg-slate-900 scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 dark:[&::-webkit-scrollbar-thumb]:bg-slate-800 [&::-webkit-scrollbar-thumb]:rounded-full">
-                  {messages.map((message) => (
-                    <div key={message.id} className={`flex gap-2 max-w-[90%] ${message.sender === "user" ? "ml-auto justify-end" : "justify-start"}`}>
-                      {message.sender === "bot" && (
-                        <div className="shrink-0 mt-auto">
-                          <Image
-                            src="/berong_pr.webp"
-                            alt="Berong"
-                            width={40}
-                            height={40}
-                            className="h-10 w-10 object-contain rounded-full bg-white p-0.5 border border-slate-200 shadow-sm"
-                          />
-                        </div>
-                      )}
-                      <div
-                        className={`rounded-2xl p-3 shadow-sm relative group w-fit ${message.sender === "user"
-                            ? "bg-[#1a6b3c] dark:bg-[#1a6b3c] text-white"
-                            : "bg-[#1e3a4a] dark:bg-slate-800 text-white border border-[#2a5060] dark:border-slate-700"
-                          }`}
-                      >
-                        {message.sender === "bot" ? (
-                          <>
-                            <div className="text-sm prose prose-sm prose-invert max-w-none
-                            [&>p]:my-1 [&>ul]:my-1 [&>ol]:my-1 [&>li]:my-0.5
-                            [&>ul]:pl-4 [&>ol]:pl-4 [&>ul]:list-disc [&>ol]:list-decimal
-                            [&>h1]:text-base [&>h1]:font-bold [&>h1]:mt-2 [&>h1]:mb-1
-                            [&>h2]:text-sm [&>h2]:font-bold [&>h2]:mt-2 [&>h2]:mb-1
-                            [&>h3]:text-sm [&>h3]:font-semibold [&>h3]:mt-1.5 [&>h3]:mb-0.5
-                            [&>strong]:font-semibold [&>em]:italic
-                            [&>code]:bg-white/10 dark:[&>code]:bg-slate-950/50 [&>code]:px-1 [&>code]:rounded [&>code]:text-xs
-                            [&>blockquote]:border-l-2 [&>blockquote]:border-orange-400 [&>blockquote]:pl-2 [&>blockquote]:italic
-                          ">
-                              <Suspense fallback={<span className="whitespace-pre-wrap">{message.text}</span>}>
-                                <ReactMarkdown>{message.text}</ReactMarkdown>
-                              </Suspense>
-                            </div>
-                            <button
-                              onClick={() => speakText(message.text, message.id, true)}
-                              disabled={isTTSLoading && speakingMessageId !== message.id}
-                              className={`absolute -bottom-2 -right-2 h-8 w-8 flex items-center justify-center rounded-full border-2 shadow-md transition-all z-10 ${
-                                speakingMessageId === message.id
-                                  ? isTTSLoading
-                                    ? "bg-amber-500 border-amber-200 text-white animate-pulse"
-                                    : "bg-orange-500 border-orange-200 text-white hover:scale-110 active:scale-90"
-                                  : "bg-slate-500 dark:bg-slate-700 border-white dark:border-slate-900 text-white hover:scale-110 active:scale-90"
-                              } ${isTTSLoading && speakingMessageId !== message.id ? 'opacity-50 cursor-not-allowed' : ''}`}
-                              title={
-                                speakingMessageId === message.id
-                                  ? isTTSLoading
-                                    ? "Generating voice audio..."
-                                    : "Stop reading"
-                                  : "Read aloud"
-                              }
-                            >
-                              {speakingMessageId === message.id ? (
-                                isTTSLoading ? (
-                                  <Loader2 className="h-4 w-4 animate-spin text-white" />
-                                ) : (
-                                  <Square className="h-3 w-3 fill-current" />
-                                )
-                              ) : (
-                                <Volume2 className="h-4 w-4" strokeWidth={2.5} />
-                              )}
-                            </button>
-                          </>
-                        ) : (
-                          <p className="text-sm font-medium">{message.text}</p>
-                        )}
+                  {/* Header */}
+                  <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#ff5a1f] to-[#ea580c] text-white shrink-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="h-9 w-9 rounded-full bg-white p-0.5 shadow-sm shrink-0 overflow-hidden">
+                        <Image
+                          src="/berong_pr.webp"
+                          alt="Berong Assistant"
+                          width={36}
+                          height={36}
+                          className="h-full w-full object-contain"
+                        />
                       </div>
-                      {message.sender === "user" && (() => {
-                        const avatarId = user?.avatar || 'cow';
-                        const avatarOpt = [
-                          { id: 'cow', icon: '/berong_pr.webp' },
-                          { id: 'ff1', icon: '/hero_jack.webp?v=2' },
-                          { id: 'ff2', icon: '/hero_sarah.webp?v=2' },
-                          { id: 'kid1', icon: '/hero_boy.webp' },
-                          { id: 'kid2', icon: '/hero_girl.webp' },
-                          { id: 'adult1', icon: '/hero_male.webp' },
-                          { id: 'adult2', icon: '/hero_female.webp' },
-                        ].find(opt => opt.id === avatarId);
-                        
-                        return (
-                          <div className="shrink-0 mt-auto flex items-center justify-center h-10 w-10 rounded-full bg-slate-200 border border-slate-300 shadow-sm overflow-hidden">
-                            {avatarOpt ? (
-                              avatarOpt.icon.startsWith('/') ? (
-                                <Image
-                                  src={avatarOpt.icon}
-                                  alt="User Avatar"
-                                  width={40}
-                                  height={40}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                <span className="text-sm">{avatarOpt.icon}</span>
-                              )
-                            ) : avatarId && avatarId !== 'cow' ? (
-                                <Image
-                                  src={avatarId.startsWith('http') ? avatarId : `/storage/${avatarId}`}
-                                  alt="User Avatar"
-                                  width={40}
-                                  height={40}
-                                  className="h-full w-full object-cover"
-                                />
-                            ) : (
-                              <User className="h-6 w-6 text-slate-500" />
-                            )}
-                          </div>
-                        );
-                      })()}
+                      <div className="min-w-0">
+                        <h3 className="font-black text-base leading-tight tracking-tight truncate">
+                          Berong Assistant
+                        </h3>
+                        <p className="text-[11px] font-semibold text-white/85 leading-tight truncate">
+                          BFP Sta. Cruz Fire Safety AI
+                        </p>
+                      </div>
                     </div>
-                  ))}
-                  {/* Typing Indicator */}
-                  {isTyping && (
-                    <div className="flex justify-start">
-                      <div className="bg-[#1e3a4a] dark:bg-slate-800 text-white border border-[#2a5060] dark:border-slate-700 rounded-2xl rounded-bl-md p-3 px-4 flex items-center gap-1.5 h-10 w-16">
-                        <motion.div
-                          className="w-1.5 h-1.5 bg-orange-400 rounded-full"
-                          animate={{ y: [0, -5, 0] }}
-                          transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut" }}
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {/* Reset conversation (only when chat has started) */}
+                      {messages.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={handleClearChat}
+                          aria-label="Start a new conversation"
+                          title="New chat"
+                          className="h-8 w-8 flex items-center justify-center text-white/85 hover:text-white hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                        >
+                          <RotateCcw className="h-4 w-4" strokeWidth={2.5} />
+                        </button>
+                      )}
+
+                      {/* Toggle Auto Read Aloud */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReadAloud(prev => !prev)
+                          if (readAloud) {
+                            window.speechSynthesis.cancel()
+                            if (currentAudioRef.current) {
+                              currentAudioRef.current.pause()
+                              currentAudioRef.current.currentTime = 0
+                            }
+                            setSpeakingMessageId(null)
+                            setIsTTSLoading(false)
+                          }
+                        }}
+                        aria-label={readAloud ? 'Disable auto read aloud' : 'Enable auto read aloud'}
+                        title={readAloud ? 'Auto-read ON' : 'Auto-read OFF'}
+                        className={`h-8 w-8 flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
+                          readAloud ? 'bg-white/25 text-white' : 'text-white/85 hover:text-white hover:bg-white/20'
+                        }`}
+                      >
+                        {readAloud ? <Volume2 className="h-4 w-4" strokeWidth={2.5} /> : <VolumeX className="h-4 w-4" strokeWidth={2.5} />}
+                      </button>
+
+                      {/* Toggle mini/full mascot mode (desktop only) */}
+                      <button
+                        type="button"
+                        onClick={toggleMiniMode}
+                        aria-label={useMiniButton ? 'Switch to full mascot' : 'Switch to compact button'}
+                        title={useMiniButton ? 'Full mascot' : 'Compact button'}
+                        className="hidden sm:flex h-8 w-8 items-center justify-center text-white/85 hover:text-white hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                      >
+                        {useMiniButton ? <Maximize2 className="h-4 w-4" strokeWidth={2.5} /> : <Minimize2 className="h-4 w-4" strokeWidth={2.5} />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsOpen(false)
+                          stopSpeechAndInput()
+                          playClose()
+                        }}
+                        aria-label="Close assistant"
+                        title="Close"
+                        className="h-8 w-8 flex items-center justify-center text-white hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                      >
+                        <X className="h-5 w-5" strokeWidth={2.75} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Collapsible Suggested Topics Bar */}
+                  {Object.keys(quickQuestions).length > 0 && (
+                    <div className="bg-[#f7f5f0] dark:bg-slate-950/70 border-b border-[#e6e1d6] dark:border-slate-800 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setShowQuickQuestions(prev => !prev)}
+                        className="w-full px-4 py-2 flex items-center justify-between text-left hover:bg-[#f2efe9] dark:hover:bg-slate-900/80 transition-colors cursor-pointer"
+                      >
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          Suggested Topics
+                        </span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+                            showQuickQuestions ? 'rotate-180' : ''
+                          }`}
                         />
-                        <motion.div
-                          className="w-1.5 h-1.5 bg-orange-400 rounded-full"
-                          animate={{ y: [0, -5, 0] }}
-                          transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
-                        />
-                        <motion.div
-                          className="w-1.5 h-1.5 bg-orange-400 rounded-full"
-                          animate={{ y: [0, -5, 0] }}
-                          transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-                        />
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {showQuickQuestions && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.18, ease: 'easeOut' }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-3.5 pb-3 pt-0.5 max-h-[132px] overflow-y-auto space-y-2.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#d6cfc2] dark:[&::-webkit-scrollbar-thumb]:bg-slate-800 [&::-webkit-scrollbar-thumb]:rounded-full">
+                              {Object.entries(quickQuestions).map(([category, questions]) => (
+                                <div key={category}>
+                                  <h5 className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 mb-1.5 pl-0.5 uppercase tracking-wider">
+                                    {category}
+                                  </h5>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {questions.slice(0, 4).map((question) => (
+                                      <button
+                                        key={question.id}
+                                        type="button"
+                                        onClick={() => handleQuickQuestion(question.questionText, question.responseText)}
+                                        className="text-xs text-left px-3 py-1.5 rounded-full bg-[#fffdf9] dark:bg-slate-900 border border-[#e6e1d6] dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors hover:border-orange-400 dark:hover:border-orange-500/60 hover:bg-orange-50 dark:hover:bg-orange-500/10 hover:text-orange-700 dark:hover:text-orange-300 active:scale-[0.98] cursor-pointer"
+                                      >
+                                        {question.questionText}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+
+                  {loadingQuestions && Object.keys(quickQuestions).length === 0 && (
+                    <div className="px-4 py-2 bg-[#f7f5f0] dark:bg-slate-950/70 border-b border-[#e6e1d6] dark:border-slate-800 shrink-0">
+                      <div className="animate-pulse text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                        Loading suggested topics...
                       </div>
                     </div>
                   )}
 
-                  <div ref={messagesEndRef} />
-                </div>
+                  {/* Messages Feed */}
+                  <div className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-4 space-y-3.5 bg-[#fffdf9] dark:bg-slate-900 scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#e6e1d6] dark:[&::-webkit-scrollbar-thumb]:bg-slate-800 [&::-webkit-scrollbar-thumb]:rounded-full">
+                    {messages.map((message) => {
+                      const isBot = message.sender === "bot"
+                      const isSpeakingThis = speakingMessageId === message.id
+                      const avatarId = user?.avatar || 'cow'
+                      const resolvedAvatar = AVATAR_MAP[avatarId] || (avatarId !== 'cow' ? (avatarId.startsWith('http') ? avatarId : `/storage/${avatarId}`) : null)
 
-                {/* Input Footer — with mic + send */}
-                <div className="px-4 py-3 border-t border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-b-xl shrink-0">
-                  <div className="flex items-center gap-2">
-                    <Input
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      onKeyPress={(e) => e.key === "Enter" && !isTyping && handleSend()}
-                      placeholder={isTyping ? "Berong is thinking..." : "Ask about fire safety..."}
-                      disabled={isTyping}
-                      className="flex-1 border-gray-300 dark:border-slate-800 bg-gray-50 dark:bg-slate-950 rounded-xl focus:ring-orange-400 dark:focus:ring-orange-500 focus:border-orange-400 dark:focus:border-orange-500 text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-                    />
-                    <button
-                      type="button"
-                      onClick={isTyping ? undefined : startListening}
-                      disabled={isTyping}
-                      className={`h-10 w-10 flex items-center justify-center transition-all ${isListening
-                          ? 'text-red-500 bg-red-100 dark:bg-red-950/30 rounded-full animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]'
-                          : 'text-gray-400 dark:text-slate-500 hover:text-orange-500 dark:hover:text-orange-400 disabled:opacity-30 disabled:cursor-not-allowed'
-                        }`}
-                      title={isTyping ? "Generation in progress..." : (isListening ? "Listening..." : "Voice input")}
-                    >
-                      <Mic className="h-5 w-5" strokeWidth={isListening ? 2.5 : 2} />
-                    </button>
-                    {isTyping ? (
-                      <button
-                        onClick={handleStopGeneration}
-                        className="h-10 w-10 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl transition-colors"
-                      >
-                        <Square className="h-5 w-5 fill-current" />
-                      </button>
-                    ) : (
-                      <button
-                        onClick={handleSend}
-                        disabled={!inputValue.trim()}
-                        className="h-10 w-10 flex items-center justify-center bg-orange-500 hover:bg-orange-600 dark:bg-orange-600 dark:hover:bg-orange-500 text-white rounded-xl shadow-sm transition-all disabled:opacity-50 disabled:grayscale hover:scale-105 active:scale-95"
-                      >
-                        <Send className="h-5 w-5" strokeWidth={2.5} />
-                      </button>
+                      return (
+                        <div
+                          key={message.id}
+                          className={`flex items-end gap-2 max-w-[92%] sm:max-w-[88%] ${
+                            isBot ? "justify-start" : "ml-auto justify-end"
+                          }`}
+                        >
+                          {isBot && (
+                            <div className="shrink-0 mb-5">
+                              <Image
+                                src="/berong_pr.webp"
+                                alt="Berong"
+                                width={32}
+                                height={32}
+                                className="h-8 w-8 object-contain rounded-full bg-[#f7f5f0] dark:bg-slate-800 p-0.5 border border-[#e6e1d6] dark:border-slate-700"
+                              />
+                            </div>
+                          )}
+
+                          <div className={`flex flex-col ${isBot ? "items-start" : "items-end"} min-w-0`}>
+                            <div
+                              className={`relative rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words ${
+                                isBot
+                                  ? "rounded-bl-md bg-[#f2efe9] dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-[#e6e1d6] dark:border-slate-700/80"
+                                  : "rounded-br-md bg-[#ff5a1f] text-white shadow-xs"
+                              }`}
+                            >
+                              {isBot ? (
+                                <>
+                                  <div className="prose prose-sm prose-slate dark:prose-invert max-w-none
+                                    [&>p]:my-1 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0
+                                    [&>ul]:my-1.5 [&>ol]:my-1.5 [&>li]:my-0.5
+                                    [&>ul]:pl-4 [&>ol]:pl-4 [&>ul]:list-disc [&>ol]:list-decimal
+                                    [&>h1]:text-sm [&>h1]:font-extrabold [&>h1]:mt-2 [&>h1]:mb-1
+                                    [&>h2]:text-sm [&>h2]:font-bold [&>h2]:mt-2 [&>h2]:mb-1
+                                    [&>h3]:text-xs [&>h3]:font-bold [&>h3]:mt-1.5 [&>h3]:mb-0.5
+                                    [&>strong]:font-bold [&>em]:italic
+                                    [&>code]:bg-black/5 dark:[&>code]:bg-white/10 [&>code]:px-1 [&>code]:rounded [&>code]:text-xs
+                                    [&>blockquote]:border-l-2 [&>blockquote]:border-orange-500 [&>blockquote]:pl-2.5 [&>blockquote]:italic
+                                  ">
+                                    <Suspense fallback={<span className="whitespace-pre-wrap">{message.text}</span>}>
+                                      <ReactMarkdown>{message.text}</ReactMarkdown>
+                                    </Suspense>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => speakText(message.text, message.id, true)}
+                                    disabled={isTTSLoading && !isSpeakingThis}
+                                    aria-label={isSpeakingThis ? "Stop reading" : "Read aloud"}
+                                    title={
+                                      isSpeakingThis
+                                        ? isTTSLoading
+                                          ? "Generating voice audio..."
+                                          : "Stop reading"
+                                        : "Read aloud"
+                                    }
+                                    className={`absolute -bottom-2.5 -right-2.5 h-8 w-8 flex items-center justify-center rounded-full border-2 shadow-md transition-all z-10 cursor-pointer ${
+                                      isSpeakingThis
+                                        ? isTTSLoading
+                                          ? "bg-amber-500 border-[#fffdf9] dark:border-slate-900 text-white animate-pulse"
+                                          : "bg-[#ff5a1f] border-[#fffdf9] dark:border-slate-900 text-white active:scale-90"
+                                        : "bg-slate-600 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 border-[#fffdf9] dark:border-slate-900 text-white active:scale-90"
+                                    } ${isTTSLoading && !isSpeakingThis ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                  >
+                                    {isSpeakingThis ? (
+                                      isTTSLoading ? (
+                                        <Loader2 className="h-4 w-4 animate-spin text-white" />
+                                      ) : (
+                                        <Square className="h-3 w-3 fill-current" />
+                                      )
+                                    ) : (
+                                      <Volume2 className="h-4 w-4" strokeWidth={2.5} />
+                                    )}
+                                  </button>
+                                </>
+                              ) : (
+                                <p className="font-medium whitespace-pre-wrap">{message.text}</p>
+                              )}
+                            </div>
+
+                            {/* Clean Timestamp Row */}
+                            <div className="flex items-center gap-2 mt-1.5 px-1">
+                              <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+                                {formatMessageTime(message.timestamp)}
+                              </span>
+                            </div>
+                          </div>
+
+                          {!isBot && (
+                            <div className="shrink-0 mb-5 flex items-center justify-center h-8 w-8 rounded-full bg-[#f2efe9] dark:bg-slate-800 border border-[#e6e1d6] dark:border-slate-700 overflow-hidden">
+                              {resolvedAvatar ? (
+                                <Image
+                                  src={resolvedAvatar}
+                                  alt="User Avatar"
+                                  width={32}
+                                  height={32}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <User className="h-4 w-4 text-slate-500" />
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+
+                    {/* Typing Indicator */}
+                    {isTyping && (
+                      <div className="flex items-end gap-2 justify-start">
+                        <div className="shrink-0">
+                          <Image
+                            src="/berong_pr.webp"
+                            alt="Berong"
+                            width={32}
+                            height={32}
+                            className="h-8 w-8 object-contain rounded-full bg-[#f7f5f0] dark:bg-slate-800 p-0.5 border border-[#e6e1d6] dark:border-slate-700"
+                          />
+                        </div>
+                        <div className="bg-[#f2efe9] dark:bg-slate-800 border border-[#e6e1d6] dark:border-slate-700 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-1.5">
+                          <motion.div
+                            className="w-1.5 h-1.5 bg-[#ff5a1f] rounded-full"
+                            animate={{ y: [0, -4, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut" }}
+                          />
+                          <motion.div
+                            className="w-1.5 h-1.5 bg-[#ff5a1f] rounded-full"
+                            animate={{ y: [0, -4, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut", delay: 0.18 }}
+                          />
+                          <motion.div
+                            className="w-1.5 h-1.5 bg-[#ff5a1f] rounded-full"
+                            animate={{ y: [0, -4, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut", delay: 0.36 }}
+                          />
+                        </div>
+                      </div>
                     )}
+
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {/* Input Composer — 16px on mobile to prevent iOS Safari auto-zoom + safe-area inset */}
+                  <div className="px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-[#e6e1d6] dark:border-slate-800 bg-[#f7f5f0] dark:bg-slate-950/80 shrink-0">
+                    <div className="flex items-center gap-2 bg-[#fffdf9] dark:bg-slate-900 border-2 border-[#e6e1d6] dark:border-slate-700 focus-within:border-[#ff5a1f] dark:focus-within:border-orange-500 rounded-2xl px-2 py-1.5 transition-colors">
+                      <Input
+                        ref={inputRef}
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey && !isTyping) {
+                            e.preventDefault()
+                            handleSend()
+                          }
+                        }}
+                        enterKeyHint="send"
+                        placeholder={isTyping ? "Berong is thinking..." : "Ask about fire safety..."}
+                        disabled={isTyping}
+                        className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-9 px-2 text-[16px] sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 disabled:opacity-70"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={isTyping ? undefined : startListening}
+                        disabled={isTyping}
+                        aria-label={isListening ? "Stop voice input" : "Voice input"}
+                        title={isListening ? "Listening..." : "Voice input"}
+                        className={`h-9 w-9 flex items-center justify-center rounded-xl transition-colors shrink-0 cursor-pointer ${
+                          isListening
+                            ? 'text-rose-600 bg-rose-100 dark:bg-rose-950/50 animate-pulse'
+                            : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-[#f2efe9] dark:hover:bg-slate-800 disabled:opacity-35'
+                        }`}
+                      >
+                        <Mic className="h-4.5 w-4.5" strokeWidth={2.25} />
+                      </button>
+
+                      {isTyping ? (
+                        <button
+                          type="button"
+                          onClick={handleStopGeneration}
+                          aria-label="Stop response"
+                          title="Stop"
+                          className="h-9 w-9 flex items-center justify-center bg-rose-500 hover:bg-rose-600 text-white rounded-xl transition-colors shrink-0 cursor-pointer"
+                        >
+                          <Square className="h-3.5 w-3.5 fill-current" />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleSend}
+                          disabled={!inputValue.trim()}
+                          aria-label="Send message"
+                          className="h-9 w-9 flex items-center justify-center bg-[#ff5a1f] hover:bg-[#ea580c] text-white rounded-xl transition-all shrink-0 disabled:opacity-40 disabled:bg-slate-300 dark:disabled:bg-slate-700 active:scale-95 cursor-pointer"
+                        >
+                          <Send className="h-4 w-4" strokeWidth={2.5} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </Card>
-            </motion.div>
+              </motion.div>
+            </React.Fragment>
           )}
         </AnimatePresence>
       </div>

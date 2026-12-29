@@ -20,13 +20,13 @@ export const ModuleNavigation = ({ currentModule, completedModules }: ModuleNavi
             <Link
               href={isUnlocked ? `/kids/safescape/${n}` : "#"}
               className={cn(
-                "h-7 w-7 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-xs font-black transition-all shrink-0 focus:outline-none",
+                "h-9 w-9 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-sm sm:text-xs font-black transition-all shrink-0 focus:outline-none",
                 isCurrent
-                  ? "bg-[#ff4b3e] text-white shadow-[0_3px_0_#b91c1c] -translate-y-0.5 pointer-events-none"
+                  ? "bg-[#ff4b3e] text-white shadow-[0_3px_0_#b91c1c] pointer-events-none"
                   : isCompleted
-                    ? "bg-emerald-500 text-white shadow-[0_3px_0_#047857] hover:-translate-y-0.5 hover:shadow-[0_4px_0_#047857] active:translate-y-0.5 active:shadow-none"
+                    ? "bg-emerald-500 hover:brightness-105 text-white shadow-[0_3px_0_#047857] active:translate-y-[3px] active:shadow-none"
                     : isUnlocked
-                      ? "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#0f172a] hover:-translate-y-0.5 hover:shadow-[0_4px_0_#cbd5e1] dark:hover:shadow-[0_4px_0_#0f172a] active:translate-y-0.5 active:shadow-none"
+                      ? "bg-white hover:bg-[#f7f5f0] dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#0f172a] active:translate-y-[3px] active:shadow-none"
                       : "bg-slate-100 dark:bg-slate-800/50 text-slate-400 dark:text-slate-600 shadow-[0_2px_0_#e2e8f0] dark:shadow-[0_2px_0_#0f172a] cursor-not-allowed opacity-65"
               )}
               onClick={(e) => {

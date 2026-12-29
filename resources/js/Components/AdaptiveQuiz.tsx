@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react"
-import { Shield, Trophy, Award, ThumbsUp, ArrowLeft, RotateCcw, Lightbulb } from "lucide-react"
+import { Shield, Trophy, Award, ThumbsUp, ChevronLeft, RotateCcw, Lightbulb } from "lucide-react"
 import { Link, router } from '@inertiajs/react'
 import axios from "axios"
 import { cn } from "@/lib/utils"
@@ -372,7 +372,7 @@ export function AdaptiveQuiz({
                   className="bg-amber-500 hover:bg-amber-400 text-white font-black px-6 sm:px-8 py-3 sm:py-4 rounded-[1.25rem] border-b-[5px] border-amber-700 active:border-b-[1px] active:mt-[4px] transition-all uppercase tracking-wider text-sm flex items-center justify-center gap-2 min-w-[190px]"
                 >
                   {nextModuleText}
-                  <ArrowLeft className="h-4 w-4 rotate-180" />
+                  <ChevronLeft className="h-4 w-4 rotate-180" />
                 </Link>
               )}
             </div>
@@ -391,7 +391,7 @@ export function AdaptiveQuiz({
                 <button 
                   onClick={() => setQuizStarted(true)} 
                   disabled={quizLoading || quizQuestions.length === 0}
-                  className="font-extrabold px-8 sm:px-10 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_3px_0_#b45309] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none transition-all text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                  className="font-extrabold px-8 sm:px-10 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_3px_0_#b45309] active:translate-y-0.5 active:shadow-none transition-all text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                   {quizLoading ? 'Loading Questions...' : 'Start Quiz'}
                 </button>
               </div>
@@ -423,7 +423,7 @@ export function AdaptiveQuiz({
                           if (isSelected) {
                             btnClass += "border-yellow-400 dark:border-yellow-600 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 shadow-sm"
                           } else {
-                            btnClass += "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm hover:-translate-y-0.5 active:translate-y-0.5"
+                            btnClass +="border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm active:translate-y-0.5"
                           }
                         }
 
@@ -451,7 +451,7 @@ export function AdaptiveQuiz({
                       className={cn(
                         "font-black px-8 sm:px-10 py-3 sm:py-4 rounded-full uppercase tracking-wide text-sm sm:text-base transition-all flex items-center gap-2",
                         allQuizAnswered && !saving
-                          ? "bg-yellow-400 text-red-600 shadow-[0_4px_0_#b45309] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none"
+                          ? "bg-yellow-400 text-red-600 shadow-[0_4px_0_#b45309] active:translate-y-1 active:shadow-none"
                           : "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed border-[3px] border-slate-300 dark:border-slate-700"
                       )}
                     >

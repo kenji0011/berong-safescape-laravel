@@ -1,204 +1,209 @@
-import React, { useState, useRef } from "react"
-import { Link } from '@inertiajs/react'
-import { ArrowLeft, Play, Tv, Star, GraduationCap, BadgeCheck, X, Trophy } from "lucide-react"
+import React, { useState, useRef, useEffect, useMemo } from "react"
+import { Head, Link } from "@inertiajs/react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Check,
+  Trophy,
+  Film,
+  Gamepad2,
+  Clock,
+} from "lucide-react"
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import axios from "axios"
 import { cn } from "@/lib/utils"
-import confetti from 'canvas-confetti'
-import { useSettings } from "@/lib/settings-context"
-import { useEffect } from "react"
-import { playSound } from '@/lib/audio'
+import confetti from "canvas-confetti"
+import { playSound } from "@/lib/audio"
 
 interface Video {
-  id: string | number;
-  title: string;
-  description: string;
-  youtubeId: string;
-  category: string;
-  duration?: string;
+  id: string | number
+  title: string
+  description: string
+  youtubeId: string
+  category: string
+  duration?: string
+}
+
+interface MappedVideo {
+  id: string
+  title: string
+  description: string
+  src: string
+  thumbnail: string
+  fallbackThumbnail: string
+  category: string
+  duration: string
+  cleanId: string
 }
 
 interface VideosPageProps {
-  initialVideos: Video[];
-  watchedVideoIds: string[];
+  initialVideos: Video[]
+  watchedVideoIds: string[]
+}
+
+const extractYouTubeId = (rawId: string): string => {
+  let id = rawId || ""
+  if (!id) return ""
+  if (id.includes("youtube.com") || id.includes("youtu.be")) {
+    const regex =
+      /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/|live\/))([^&?\n]+)/
+    const match = id.match(regex)
+    if (match && match[1]) {
+      id = match[1]
+    } else {
+      try {
+        const url = new URL(id)
+        if (url.hostname.includes("youtube.com")) {
+          id = url.searchParams.get("v") || id.split("/").pop() || id
+        } else if (url.hostname.includes("youtu.be")) {
+          id = url.pathname.slice(1)
+        }
+      } catch {
+        // Fallback to raw ID
+      }
+    }
+  }
+  if (id.includes("?")) id = id.split("?")[0]
+  if (id.includes("&")) id = id.split("&")[0]
+  return id
+}
+
+const VideoThumbnail = ({
+  src,
+  fallback,
+  alt,
+}: {
+  src: string
+  fallback: string
+  alt: string
+}) => {
+  const [imgSrc, setImgSrc] = useState(src)
+
+  useEffect(() => {
+    setImgSrc(src)
+  }, [src])
+
+  return (
+    <img
+      src={imgSrc}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => {
+        if (imgSrc !== fallback) setImgSrc(fallback)
+      }}
+      onLoad={(e) => {
+        if (imgSrc !== fallback && e.currentTarget.naturalWidth <= 120) {
+          setImgSrc(fallback)
+        }
+      }}
+      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+    />
+  )
 }
 
 const VideosPage = ({ initialVideos, watchedVideoIds }: VideosPageProps) => {
-  const { reduceMotion } = useSettings()
-  const [isMobile, setIsMobile] = React.useState(false)
+  const moreVideos: MappedVideo[] = useMemo(() => {
+    return (initialVideos || []).map((v) => {
+      const cleanId = extractYouTubeId(v.youtubeId)
+      return {
+        id: v.id.toString(),
+        title: v.title,
+        description:
+          v.description || "Learn important fire safety rules in a fun way!",
+        src: `https://www.youtube.com/embed/${cleanId}`,
+        thumbnail: `https://img.youtube.com/vi/${cleanId}/maxresdefault.jpg`,
+        fallbackThumbnail: `https://img.youtube.com/vi/${cleanId}/hqdefault.jpg`,
+        category: v.category || "",
+        duration: v.duration || "3:00",
+        cleanId,
+      }
+    })
+  }, [initialVideos])
+
+  const hasVideos = moreVideos.length > 0
+  const [activeVideo, setActiveVideo] = useState<MappedVideo | null>(
+    moreVideos[0] || null
+  )
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
-
-  // Helper to extract YouTube ID in case it's a full URL
-  const extractId = (id: string) => {
-    if (!id) return '';
-    if (id.includes('youtube.com') || id.includes('youtu.be')) {
-      const regex = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/|live\/))([^&?\n]+)/;
-      const match = id.match(regex);
-      if (match && match[1]) {
-        id = match[1];
-      } else {
-        try {
-          const url = new URL(id);
-          if (url.hostname.includes('youtube.com')) {
-            id = url.searchParams.get('v') || id.split('/').pop() || id;
-          } else if (url.hostname.includes('youtu.be')) {
-            id = url.pathname.slice(1);
-          }
-        } catch (e) {}
-      }
+    if (moreVideos.length > 0 && !activeVideo) {
+      setActiveVideo(moreVideos[0])
     }
-    if (id.includes('?')) id = id.split('?')[0];
-    if (id.includes('&')) id = id.split('&')[0];
-    return id;
-  }
-
-  // Map database videos to UI format
-  const videos = initialVideos || []
-  const moreVideos = videos.map((v, index) => {
-    const cleanId = extractId(v.youtubeId);
-    return {
-      id: v.id.toString(),
-      title: v.title,
-      description: v.description || "Learn important fire safety rules in a fun way!",
-      src: `https://www.youtube.com/embed/${cleanId}`,
-      thumbnail: `https://img.youtube.com/vi/${cleanId}/maxresdefault.jpg`,
-      color: index % 2 === 0 ? "bg-purple-200" : "bg-[#fbcfe8]",
-      icon: index % 3 === 0 ? "🎬" : index % 3 === 1 ? "🔥" : "🚒",
-      duration: v.duration || "3:00",
-      cleanId: cleanId // useful for the player
-    }
-  })
-
-  const [activeVideo, setActiveVideo] = useState(moreVideos[0] || {
-    id: "0",
-    title: "No Videos Available",
-    description: "Check back later for new fire safety videos!",
-    src: "",
-    thumbnail: "",
-    icon: "🎬"
-  })
+  }, [moreVideos, activeVideo])
 
   const playerRef = useRef<HTMLDivElement>(null)
   const ytPlayerRef = useRef<any>(null)
   const [isApiLoaded, setIsApiLoaded] = useState(false)
 
-  // Load YouTube IFrame API
+  // Load YouTube IFrame API only when there are videos
   useEffect(() => {
-    if (!(window as any).YT) {
-      const tag = document.createElement('script')
-      tag.src = "https://www.youtube.com/iframe_api"
-      const firstScriptTag = document.getElementsByTagName('script')[0]
-      firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag)
+    if (!hasVideos) return
 
-      ;(window as any).onYouTubeIframeAPIReady = () => {
-        setIsApiLoaded(true)
-      }
-    } else {
+    if ((window as any).YT && (window as any).YT.Player) {
+      setIsApiLoaded(true)
+      return
+    }
+
+    const existingScript = document.querySelector(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    )
+    if (!existingScript) {
+      const tag = document.createElement("script")
+      tag.src = "https://www.youtube.com/iframe_api"
+      const firstScriptTag = document.getElementsByTagName("script")[0]
+      firstScriptTag?.parentNode?.insertBefore(tag, firstScriptTag)
+    }
+
+    const prevReady = (window as any).onYouTubeIframeAPIReady
+    ;(window as any).onYouTubeIframeAPIReady = () => {
+      if (typeof prevReady === "function") prevReady()
       setIsApiLoaded(true)
     }
-  }, [])
-
-  // Initialize or update player
-  useEffect(() => {
-    const videoId = (activeVideo as any).cleanId || activeVideo.src.split('/').pop() || '';
-    if (isApiLoaded && !ytPlayerRef.current) {
-      initPlayer(videoId)
-    } else if (ytPlayerRef.current && isApiLoaded) {
-      ytPlayerRef.current.loadVideoById(videoId)
-    }
-  }, [isApiLoaded, activeVideo])
-
-  const initPlayer = (videoId: string) => {
-    ytPlayerRef.current = new (window as any).YT.Player('youtube-player', {
-      height: '100%',
-      width: '100%',
-      videoId: videoId,
-      playerVars: {
-        'autoplay': 0,
-        'controls': 1,
-        'rel': 0,
-        'modestbranding': 1,
-        'enablejsapi': 1,
-        'origin': window.location.origin
-      },
-      events: {
-        'onStateChange': onPlayerStateChange
-      }
-    })
-  }
+  }, [hasVideos])
 
   const activeVideoRef = useRef(activeVideo)
-  
   useEffect(() => {
     activeVideoRef.current = activeVideo
   }, [activeVideo])
 
   const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set())
+  const watchedVideosRef = useRef(watchedVideos)
+  watchedVideosRef.current = watchedVideos
 
-  // Track if badge was already earned when page loaded (so we don't show the modal again)
   const alreadyEarnedRef = useRef(false)
+  const [badgeAwarded, setBadgeAwarded] = useState(false)
 
-  // Sync watched videos and filter to only include those in the current list
   useEffect(() => {
-    const validIds = new Set(moreVideos.map(v => v.id))
-    const filteredWatched = watchedVideoIds.filter(id => validIds.has(id))
-    const watchedSet = new Set(filteredWatched)
+    const validIds = new Set(moreVideos.map((v) => v.id))
+    const filteredWatched = (watchedVideoIds || []).filter((id) =>
+      validIds.has(String(id))
+    )
+    const watchedSet = new Set(filteredWatched.map(String))
     setWatchedVideos(watchedSet)
-    
-    // If all videos were already watched on mount, mark badge as already earned
+
     if (moreVideos.length > 0 && watchedSet.size === moreVideos.length) {
       alreadyEarnedRef.current = true
     }
-  }, [watchedVideoIds])
-
-  const [badgeAwarded, setBadgeAwarded] = useState(false)
+  }, [watchedVideoIds, moreVideos])
 
   const logVideoWatched = async (videoId: string) => {
     try {
-      await axios.post('/api/engagement/log', {
-        activityType: 'VIDEO_WATCHED',
-        metadata: { videoId, category: 'kids' }
+      await axios.post("/api/engagement/log", {
+        activityType: "VIDEO_WATCHED",
+        metadata: { videoId, category: "kids" },
       })
     } catch (err) {
       console.error("Failed to log video progress:", err)
     }
   }
 
-  const onPlayerStateChange = (event: any) => {
-    // YT.PlayerState.ENDED is 0
-    if (event.data === 0) {
-      const currentVideoId = activeVideoRef.current.id
-      
-      // Log progress to database if not already watched
-      if (!watchedVideos.has(currentVideoId)) {
-        logVideoWatched(currentVideoId)
-      }
-
-      setWatchedVideos(prev => {
-        const newWatched = new Set(prev)
-        newWatched.add(currentVideoId)
-        
-        // Check if all videos have been watched
-        if (!badgeAwarded && !alreadyEarnedRef.current && moreVideos.length > 0 && newWatched.size === moreVideos.length) {
-          awardBadge()
-        }
-        return newWatched
-      })
-    }
-  }
-
   const awardBadge = () => {
     setBadgeAwarded(true)
-    playSound('/sounds/win.mp3', 'notification')
-    
-    // Trigger confetti celebration
-    const duration = 3000
+    playSound("/sounds/win.mp3", "notification")
+
+    const duration = 2600
     const end = Date.now() + duration
     const frame = () => {
       confetti({
@@ -206,309 +211,512 @@ const VideosPage = ({ initialVideos, watchedVideoIds }: VideosPageProps) => {
         angle: 60,
         spread: 55,
         origin: { x: 0, y: 0.7 },
-        colors: ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6']
+        colors: ["#f59e0b", "#ef4444", "#3b82f6", "#10b981", "#8b5cf6"],
       })
       confetti({
         particleCount: 3,
         angle: 120,
         spread: 55,
         origin: { x: 1, y: 0.7 },
-        colors: ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6']
+        colors: ["#f59e0b", "#ef4444", "#3b82f6", "#10b981", "#8b5cf6"],
       })
       if (Date.now() < end) requestAnimationFrame(frame)
     }
     frame()
-    
-    axios.post('/api/badges/award', {
-      badge_id: 'intel_analyst',
-      badge_name: 'Intel Analyst',
-      badge_icon: '/badges/intel_hall.webp?v=2'
-    }).catch(err => {
-      setBadgeAwarded(false)
-      console.error("Failed to award badge:", err.response?.data || err.message)
-    })
+
+    axios
+      .post("/api/badges/award", {
+        badge_id: "intel_analyst",
+        badge_name: "Intel Analyst",
+        badge_icon: "/badges/intel_hall.webp?v=2",
+      })
+      .catch((err) => {
+        setBadgeAwarded(false)
+        console.error(
+          "Failed to award badge:",
+          err.response?.data || err.message
+        )
+      })
   }
 
-  const handleVideoSelect = (video: any) => {
-    playSound('/sounds/tap.mp3', 'general')
+  const onPlayerStateChange = (event: any) => {
+    if (event.data === 0 && activeVideoRef.current) {
+      const currentVideoId = activeVideoRef.current.id
+
+      if (!watchedVideosRef.current.has(currentVideoId)) {
+        logVideoWatched(currentVideoId)
+      }
+
+      setWatchedVideos((prev) => {
+        const newWatched = new Set(prev)
+        newWatched.add(currentVideoId)
+
+        if (
+          !badgeAwarded &&
+          !alreadyEarnedRef.current &&
+          moreVideos.length > 0 &&
+          newWatched.size === moreVideos.length
+        ) {
+          awardBadge()
+        }
+        return newWatched
+      })
+    }
+  }
+
+  // Initialize or update YouTube player cleanly
+  useEffect(() => {
+    if (!hasVideos || !isApiLoaded || !activeVideo?.cleanId) return
+
+    if (!ytPlayerRef.current) {
+      const container = document.getElementById("youtube-player")
+      if (!container || !(window as any).YT?.Player) return
+
+      ytPlayerRef.current = new (window as any).YT.Player("youtube-player", {
+        height: "100%",
+        width: "100%",
+        videoId: activeVideo.cleanId,
+        playerVars: {
+          autoplay: 0,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onStateChange: onPlayerStateChange,
+        },
+      })
+    } else if (typeof ytPlayerRef.current.loadVideoById === "function") {
+      ytPlayerRef.current.loadVideoById(activeVideo.cleanId)
+    }
+  }, [isApiLoaded, activeVideo, hasVideos])
+
+  useEffect(() => {
+    return () => {
+      if (ytPlayerRef.current?.destroy) {
+        try {
+          ytPlayerRef.current.destroy()
+        } catch {
+          // Ignore destroy errors on quick navigation
+        }
+        ytPlayerRef.current = null
+      }
+    }
+  }, [])
+
+  const activeIndex = activeVideo
+    ? moreVideos.findIndex((v) => v.id === activeVideo.id)
+    : -1
+
+  const handleVideoSelect = (video: MappedVideo) => {
+    playSound("/sounds/tap.mp3", "general")
     setActiveVideo(video)
-    playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (window.innerWidth < 1024) {
+      playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
   }
 
-  // Removed hardcoded moreVideos list as it is now derived from props
+  const progressPercent =
+    moreVideos.length > 0
+      ? Math.round((watchedVideos.size / moreVideos.length) * 100)
+      : 0
+  const allWatched =
+    moreVideos.length > 0 && watchedVideos.size >= moreVideos.length
 
   return (
-    <div className="-mt-[104px] sm:-mt-[120px] pt-[88px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] relative overflow-hidden bg-slate-50 dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] transition-colors duration-500 font-sans flex flex-col">
-
-      <div className="relative z-10 w-full h-full flex-1">
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 sm:py-8">
-          
-          {/* Premium Header Section */}
-          <div className="relative mb-8 sm:mb-12 group">
-            {/* Background Glow */}
-            <div className="absolute -inset-2 bg-red-500/10 rounded-[2.5rem] opacity-20 group-hover:opacity-30 transition-opacity duration-500"></div>
-            
-            <div className="relative bg-white dark:bg-slate-800 rounded-[2rem] p-5 sm:p-8 shadow-xl border-2 border-slate-50 dark:border-slate-700 overflow-hidden transition-colors duration-500">
-               {/* Decorative floating elements */}
-               <div className="hidden sm:block absolute top-0 right-0 p-8 opacity-10 rotate-12 group-hover:rotate-0 transition-transform duration-700">
-                  <img src="/videos.webp?v=2" className="h-24 w-24 sm:h-36 sm:w-36 object-contain" alt="" />
-               </div>
-               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-red-50 dark:bg-red-900/10 rounded-full blur-2xl opacity-60"></div>
-               
-               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 relative z-10">
-                  <Link 
-                    href="/kids" 
-                    className="group/btn bg-slate-50 dark:bg-slate-700 p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all hover:-translate-x-1 border-2 border-slate-100 dark:border-slate-600 flex items-center justify-center shrink-0"
+    <>
+      <Head title="Fire Safety Videos | SafeScape" />
+      <div className="-mt-[104px] sm:-mt-[120px] pt-[96px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] relative overflow-x-hidden bg-[#f7f5f0] dark:bg-slate-950 bg-[radial-gradient(#e0d9cc_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px] transition-colors duration-300 font-sans flex flex-col">
+        <div className="relative z-10 w-full flex-1">
+          <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-24 sm:py-8">
+            {/* Compact Warm Paper 3D Header */}
+            <div className="relative mb-5 sm:mb-8 bg-[#fffdf9] dark:bg-slate-900 rounded-[1.35rem] sm:rounded-[2rem] p-3.5 sm:p-6 border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_5px_0_#d6cfc2] sm:shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_5px_0_#020617] transition-colors">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <Link
+                    href="/kids"
+                    aria-label="Back to Kids Dashboard"
+                    className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl sm:rounded-2xl bg-[#f7f5f0] dark:bg-slate-800 border-2 border-[#e6e1d6] dark:border-slate-700 shadow-[0_3px_0_#d6cfc2] dark:shadow-[0_3px_0_#020617] hover:bg-[#f0ece3] dark:hover:bg-slate-700 active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center shrink-0 text-slate-700 dark:text-slate-200"
                   >
-                     <ArrowLeft className="h-5 w-5 sm:h-6 sm:w-6 text-slate-600 dark:text-slate-300 group-hover/btn:text-red-600 transition-colors" />
+                    <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 stroke-[2.75]" />
                   </Link>
-                  
-                  <div className="flex-1">
-                     <h1 className="text-2xl sm:text-4xl font-black text-slate-800 dark:text-white tracking-tight mb-1 sm:mb-2 uppercase">
-                        Fire Safety <span className="text-primary">Videos</span>
-                     </h1>
-                      <p className="text-slate-500 dark:text-slate-400 font-bold text-sm sm:text-base max-w-lg leading-relaxed">
-                        Watch all fire safety videos to the end to earn your{" "}
-                        <span className="inline-flex items-center gap-1 text-red-600 font-black">
-                          Intel Analyst Badge!
-                          <img src="/badges/intel_hall.webp?v=2" className="h-5 w-5 object-contain inline shrink-0" alt="Intel Analyst" />
-                        </span>
-                      </p>
-                  </div>
-               </div>
 
-               {/* Badge Progress Tracker */}
-               <div className="mt-6 flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                     <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                        <Star className={cn("h-3 w-3", watchedVideos.size > 0 ? "text-amber-500 fill-amber-500" : "text-slate-300 dark:text-slate-600")} />
-                        Intel Analyst Badge Progress
-                     </span>
-                     <span className="text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest">
-                        {watchedVideos.size} / {moreVideos.length} Completed
-                     </span>
-                  </div>
-                  <div className="w-full h-3 bg-slate-100 dark:bg-slate-700 rounded-full border-2 border-slate-200 dark:border-slate-600 overflow-hidden shadow-inner">
-                     <div 
-                        className="h-full bg-gradient-to-r from-amber-400 to-amber-600 rounded-full transition-all duration-1000 shadow-[0_0_15px_rgba(251,191,36,0.5)]" 
-                        style={{ width: `${(watchedVideos.size / moreVideos.length) * 100}%` }}
-                     />
-                  </div>
-               </div>
-            </div>
-          </div>
-
-          {/* Main Video Player Container - Styled as a "Mission Screen" */}
-          <div ref={playerRef} className="relative mb-16 group/player animate-in fade-in zoom-in duration-700">
-            <div className="absolute -inset-4 bg-slate-900 rounded-[3rem] opacity-5 shadow-2xl"></div>
-            
-            <div className="relative bg-slate-900 rounded-[2.5rem] border-[8px] border-slate-800 dark:border-slate-800 shadow-2xl overflow-hidden">
-               {/* Player Header */}
-               <div className="bg-slate-800 px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Play className="h-4 w-4 text-red-500 fill-current shrink-0" />
-                    <h2 className="text-white font-black text-sm sm:text-lg tracking-tight truncate">{activeVideo.title}</h2>
-                  </div>
-                  <div className="hidden sm:flex items-center gap-2 shrink-0">
-                    {activeVideo.category && (
-                      <span className="px-2.5 py-1 bg-slate-700/90 rounded-lg text-[11px] text-slate-200 font-bold">
-                        {activeVideo.category}
+                  <div className="min-w-0">
+                    <h1 className="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight uppercase leading-none">
+                      Fire Safety{" "}
+                      <span className="text-red-600 dark:text-red-400">
+                        Videos
                       </span>
-                    )}
-                    {watchedVideos.has(String(activeVideo.id)) && (
-                      <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 rounded-lg text-[11px] font-bold border border-emerald-500/30 flex items-center gap-1">
-                        <BadgeCheck className="h-3.5 w-3.5" />
-                        Watched
+                    </h1>
+                    <p className="hidden sm:block text-slate-600 dark:text-slate-400 font-semibold text-sm md:text-base mt-1.5 leading-snug">
+                      Watch all fire safety videos to the end to earn your{" "}
+                      <span className="font-black text-red-600 dark:text-red-400">
+                        Intel Analyst Badge
                       </span>
-                    )}
-                  </div>
-               </div>
-
-               {/* Video Viewport */}
-               <div className="w-full aspect-video relative group/iframe">
-                  <div id="youtube-player" className="w-full h-full absolute inset-0"></div>
-               </div>
-
-               {/* Video Info Panel */}
-               <div className="px-6 sm:px-10 py-6 bg-slate-800 border-t border-slate-700 flex flex-col sm:flex-row gap-6 items-center sm:items-start lg:items-center">
-                  <div className="flex-1 text-center sm:text-left">
-                    <p className="text-slate-200 font-semibold text-sm sm:text-base leading-relaxed">
-                      {activeVideo.description}
+                      .
                     </p>
                   </div>
-                  <div className="flex flex-wrap justify-center sm:justify-end gap-2 w-full sm:w-auto">
-                    {activeVideo.duration && (
-                      <div className="px-3 sm:px-4 py-2 bg-slate-700 rounded-xl text-slate-200 font-bold text-xs whitespace-nowrap">{activeVideo.duration}</div>
-                    )}
-                    <div className="px-3 sm:px-4 py-2 bg-red-600 rounded-xl text-white font-black text-[10px] sm:text-xs uppercase tracking-wide shadow-sm whitespace-nowrap">Now Playing</div>
-                    <div className="px-3 sm:px-4 py-2 bg-amber-500 rounded-xl text-slate-950 font-black text-[10px] sm:text-xs uppercase tracking-wide shadow-sm flex items-center gap-1.5 whitespace-nowrap">
-                      <img src="/badges/intel_hall.webp?v=2" className="h-4 w-4 object-contain shrink-0" alt="Intel Analyst" />
-                      <span>Badge Progress</span>
-                    </div>
-                  </div>
-               </div>
-            </div>
-          </div>
-
-          {/* More Videos Section */}
-          <div className="mb-20">
-            <div className="flex items-center justify-between mb-10">
-               <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-red-500 rounded-2xl flex items-center justify-center shadow-lg shadow-red-200 dark:shadow-red-950/20">
-                     <Play className="h-6 w-6 text-white fill-current" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">Safety Video Library</h3>
-                    <p className="text-slate-500 dark:text-slate-400 font-bold text-xs">Choose a video below to continue learning</p>
-                  </div>
-               </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {moreVideos.map((video) => {
-                const isActive = activeVideo.id === video.id
-                return (
-                  <div 
-                    key={video.id}
-                    onClick={() => handleVideoSelect(video)}
-                    className={cn(
-                      "group relative flex flex-col cursor-pointer transition-all duration-300",
-                      isActive ? "scale-[1.02]" : "hover:scale-[1.02]"
-                    )}
-                  >
-                    {/* Thumbnail Container */}
-                    <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-4 shadow-md group-hover:shadow-xl transition-shadow">
-                       <img src={video.thumbnail} alt={video.title} className="absolute inset-0 w-full h-full object-cover" />
-                       <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors" />
-                       
-                       {/* Duration Overlay */}
-                       <div className="absolute bottom-2 right-2 bg-black/80 px-2 py-0.5 rounded text-[10px] font-bold text-white tracking-wider">
-                          {video.duration}
-                       </div>
-
-                       {/* Active Glow */}
-                       {isActive && (
-                         <div className="absolute inset-0 border-[4px] border-primary rounded-2xl animate-pulse pointer-events-none" />
-                       )}
-                    </div>
-
-                    {/* Info Section - Modern Layout */}
-                    <div className="flex flex-col px-1">
-                       <div className="flex-1 min-w-0">
-                          <h4 className={cn(
-                            "font-black text-base sm:text-xl tracking-tight leading-snug line-clamp-2 mb-1 transition-colors uppercase",
-                            isActive ? "text-primary" : "text-slate-800 dark:text-white group-hover:text-primary"
-                          )}>
-                             {video.title}
-                          </h4>
-                          
-                          <div className="flex flex-col gap-0.5">
-                             <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
-                                <span>HQ Briefing</span>
-                                {watchedVideos.has(video.id) && (
-                                  <>
-                                    <div className="w-1 h-1 rounded-full bg-slate-400" />
-                                    <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-500">
-                                       <BadgeCheck className="h-3 w-3 fill-current" />
-                                       Watched
-                                    </span>
-                                  </>
-                                )}
-                             </div>
-                             
-                             {isActive && (
-                               <div className="flex items-center gap-1.5 text-[10px] font-black text-red-600 uppercase tracking-[0.15em] mt-1">
-                                  <div className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
-                                  Now Playing
-                               </div>
-                             )}
-                          </div>
-                       </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Motivational Footer */}
-          <div className="relative group/footer">
-            <div className="absolute -inset-2 bg-yellow-400/20 rounded-[3rem] group-hover/footer:opacity-30 transition-opacity"></div>
-            
-            <div className="relative overflow-hidden bg-white dark:bg-slate-800 rounded-[2.5rem] p-8 sm:p-12 border-2 border-amber-50 dark:border-amber-900/20 shadow-2xl text-center transition-colors duration-500">
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-amber-100/50 dark:bg-amber-900/20 rounded-full blur-3xl"></div>
-              <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-red-100/30 dark:bg-red-900/10 rounded-full blur-3xl"></div>
-              
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="h-20 w-20 bg-amber-500 border-4 border-white dark:border-slate-800 rounded-[2rem] shadow-xl flex items-center justify-center mb-8 transform rotate-3 group-hover/footer:rotate-12 transition-transform duration-500">
-                  <Star className="h-10 w-10 text-white fill-white" />
                 </div>
-                <h3 className="text-slate-800 dark:text-white text-2xl sm:text-4xl font-black mb-4 tracking-tight uppercase">Great Job, Hero! 🌟</h3>
-                <p className="text-slate-500 dark:text-slate-400 font-bold text-sm sm:text-base max-w-lg leading-relaxed mb-8">
-                  Every video you watch adds to your hero knowledge. Keep training to earn your master badge!
-                </p>
-                <Link 
-                  href="/kids/challenges"
-                  className="px-10 py-4 bg-slate-900 dark:bg-slate-700 text-white rounded-full font-black text-sm tracking-widest uppercase hover:bg-slate-800 dark:hover:bg-slate-600 hover:-translate-y-1 transition-all shadow-xl active:scale-95 flex items-center gap-3"
+
+                {/* Inline Intel Analyst Progress Pill */}
+                <div
+                  className={cn(
+                    "flex items-center gap-2 sm:gap-3 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl border-2 shrink-0",
+                    allWatched
+                      ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700"
+                      : "bg-[#f7f5f0] dark:bg-slate-800/90 border-[#e6e1d6] dark:border-slate-700"
+                  )}
                 >
-                  Go to Challenges <GraduationCap className="h-5 w-5" />
-                </Link>
+                  <img
+                    src="/badges/intel_hall.webp?v=2"
+                    className={cn(
+                      "h-6 w-6 sm:h-8 sm:w-8 object-contain shrink-0",
+                      !allWatched && "opacity-80"
+                    )}
+                    alt="Intel Analyst"
+                  />
+                  <div className="leading-tight">
+                    <div className="hidden sm:block text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {allWatched ? "Badge Earned" : "Intel Analyst"}
+                    </div>
+                    <div className="text-xs sm:text-base font-black text-slate-900 dark:text-white tabular-nums">
+                      {watchedVideos.size}/{moreVideos.length}
+                    </div>
+                  </div>
+                </div>
               </div>
+
+              <p className="sm:hidden text-slate-600 dark:text-slate-400 font-semibold text-xs mt-2.5 leading-snug">
+                Watch every video to the end to earn your Intel Analyst badge!
+              </p>
+
+              {/* Progress Bar (properly 0% when empty) */}
+              {hasVideos && (
+                <div className="mt-3.5 sm:mt-5">
+                  <div className="flex items-center justify-between text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    <span>Watch Progress</span>
+                    <span className="tabular-nums text-slate-700 dark:text-slate-300">
+                      {progressPercent}% Complete
+                    </span>
+                  </div>
+                  <div className="w-full h-2.5 bg-[#efeae0] dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all duration-700 ease-out",
+                        allWatched
+                          ? "bg-emerald-500"
+                          : "bg-gradient-to-r from-amber-400 to-orange-500"
+                      )}
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
 
-        </main>
-      </div>
+            {/* Empty State OR Theater + Library Layout */}
+            {!hasVideos ? (
+              <div className="bg-[#fffdf9] dark:bg-slate-900 rounded-[1.75rem] sm:rounded-[2rem] border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#020617] p-8 sm:p-14 text-center max-w-2xl mx-auto">
+                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-red-100 dark:bg-red-950/50 border-2 border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto mb-5">
+                  <Film className="h-8 w-8 sm:h-10 sm:w-10" />
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
+                  No Fire Safety Videos Yet
+                </h2>
+                <p className="text-slate-600 dark:text-slate-400 font-semibold text-sm sm:text-base max-w-md mx-auto mb-7 leading-relaxed">
+                  New fire safety videos are being prepared for you. Check back soon, or jump into the mini games while you wait!
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <Link
+                    href="/kids/challenges"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-sm uppercase tracking-wider shadow-[0_4px_0_#ca8a04] active:translate-y-[2px] active:shadow-none transition-all"
+                  >
+                    <Gamepad2 className="h-4 w-4" />
+                    Play Mini Games
+                  </Link>
+                  <Link
+                    href="/kids"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#f7f5f0] dark:bg-slate-800 hover:bg-[#ebe6dc] dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-sm uppercase tracking-wider border-2 border-[#e6e1d6] dark:border-slate-700 shadow-[0_4px_0_#d6cfc2] dark:shadow-[0_4px_0_#020617] active:translate-y-[2px] active:shadow-none transition-all"
+                  >
+                    Back to Dashboard
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Main Cinema + Playlist Split (Desktop 8/4, Mobile stacked cleanly) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start mb-8 sm:mb-10">
+                  {/* Active Video Player */}
+                  <div
+                    ref={playerRef}
+                    className="lg:col-span-8 scroll-mt-28 bg-[#fffdf9] dark:bg-slate-900 rounded-[1.5rem] sm:rounded-[2rem] border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#020617] overflow-hidden"
+                  >
+                    {/* 16:9 Video Viewport */}
+                    <div className="w-full aspect-video relative bg-slate-950">
+                      <div
+                        id="youtube-player"
+                        className="w-full h-full absolute inset-0"
+                      />
+                    </div>
 
-      {/* Badge Earned Celebration Modal */}
-      {badgeAwarded && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/85 backdrop-blur-md">
-          <div 
-            className="absolute inset-0" 
-            onClick={() => setBadgeAwarded(false)} 
-          />
-          <div className="relative bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 sm:p-10 max-w-sm w-full shadow-2xl border-4 border-yellow-400 flex flex-col items-center text-center animate-in zoom-in-75 duration-500">
-            
-            {/* Badge container */}
-            <div className="relative mb-6">
-              <div className="relative h-28 w-28 sm:h-32 sm:w-32 bg-gradient-to-br from-yellow-300 to-amber-500 rounded-[2rem] flex items-center justify-center shadow-2xl border-4 border-white dark:border-slate-800 p-4">
-                <img 
-                  src="/badges/intel_hall.webp?v=2" 
-                  className="h-full w-full object-contain drop-shadow-lg" 
-                  alt="Intel Analyst Badge" 
+                    {/* Video Details & Controls */}
+                    {activeVideo && (
+                      <div className="p-4 sm:p-6">
+                        <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-red-600 text-white font-black text-[10px] sm:text-xs uppercase tracking-wider">
+                            <Play className="h-3 w-3 fill-current" />
+                            Now Playing
+                          </span>
+
+                          {activeVideo.duration && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#f7f5f0] dark:bg-slate-800 border border-[#e6e1d6] dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold text-[11px] tabular-nums">
+                              <Clock className="h-3 w-3" />
+                              {activeVideo.duration}
+                            </span>
+                          )}
+
+                          {watchedVideos.has(activeVideo.id) && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-black text-[10px] sm:text-xs uppercase tracking-wider">
+                              <Check className="h-3 w-3 stroke-[3.5]" />
+                              Watched
+                            </span>
+                          )}
+                        </div>
+
+                        <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug mb-2">
+                          {activeVideo.title}
+                        </h2>
+                        <p className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm md:text-base leading-relaxed">
+                          {activeVideo.description}
+                        </p>
+
+                        {/* Previous / Next Episode Navigation */}
+                        {moreVideos.length > 1 && (
+                          <div className="mt-4 pt-4 border-t-2 border-[#ebe6dc] dark:border-slate-800 flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              disabled={activeIndex <= 0}
+                              onClick={() =>
+                                activeIndex > 0 &&
+                                handleVideoSelect(moreVideos[activeIndex - 1])
+                              }
+                              className={cn(
+                                "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-black text-xs uppercase tracking-wider border-2 transition-all",
+                                activeIndex > 0
+                                  ? "bg-[#f7f5f0] dark:bg-slate-800 border-[#e6e1d6] dark:border-slate-700 text-slate-800 dark:text-white shadow-[0_3px_0_#d6cfc2] dark:shadow-[0_3px_0_#020617] hover:bg-[#efeae0] dark:hover:bg-slate-700 active:translate-y-[2px] active:shadow-none cursor-pointer"
+                                  : "bg-[#f7f5f0]/50 dark:bg-slate-900 border-[#ebe6dc] dark:border-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed"
+                              )}
+                            >
+                              <ChevronLeft className="h-4 w-4 stroke-[2.75]" />
+                              <span>Previous</span>
+                            </button>
+
+                            <span className="text-xs font-black text-slate-400 dark:text-slate-500 tabular-nums">
+                              Video {activeIndex + 1} of {moreVideos.length}
+                            </span>
+
+                            <button
+                              type="button"
+                              disabled={
+                                activeIndex === -1 ||
+                                activeIndex >= moreVideos.length - 1
+                              }
+                              onClick={() =>
+                                activeIndex < moreVideos.length - 1 &&
+                                handleVideoSelect(moreVideos[activeIndex + 1])
+                              }
+                              className={cn(
+                                "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-black text-xs uppercase tracking-wider border-2 transition-all",
+                                activeIndex < moreVideos.length - 1
+                                  ? "bg-red-600 hover:bg-red-500 border-red-700 text-white shadow-[0_3px_0_#991b1b] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                                  : "bg-[#f7f5f0]/50 dark:bg-slate-900 border-[#ebe6dc] dark:border-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed"
+                              )}
+                            >
+                              <span>Next</span>
+                              <ChevronRight className="h-4 w-4 stroke-[2.75]" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Safety Video Library Playlist */}
+                  <div className="lg:col-span-4 bg-[#fffdf9] dark:bg-slate-900 rounded-[1.5rem] sm:rounded-[2rem] border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#020617] p-4 sm:p-5 flex flex-col">
+                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-[#ebe6dc] dark:border-slate-800">
+                      <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                          <Play className="h-4 w-4 fill-current" />
+                        </div>
+                        <div>
+                          <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">
+                            Video Library
+                          </h3>
+                          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            {moreVideos.length}{" "}
+                            {moreVideos.length === 1 ? "video" : "videos"}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-xl border border-emerald-200 dark:border-emerald-800/60 tabular-nums">
+                        {watchedVideos.size} Watched
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col gap-2.5 lg:max-h-[540px] lg:overflow-y-auto pr-0.5">
+                      {moreVideos.map((video) => {
+                        const isActive = activeVideo?.id === video.id
+                        const isWatched = watchedVideos.has(video.id)
+
+                        return (
+                          <button
+                            key={video.id}
+                            type="button"
+                            onClick={() => handleVideoSelect(video)}
+                            className={cn(
+                              "group w-full flex items-center gap-3 p-2 rounded-2xl border-2 text-left transition-all cursor-pointer active:translate-y-[1px]",
+                              isActive
+                                ? "bg-red-50/90 dark:bg-red-950/30 border-red-400 dark:border-red-600 shadow-sm"
+                                : "bg-[#f7f5f0] dark:bg-slate-800/60 border-[#e6e1d6] dark:border-slate-700/80 hover:border-[#cfc7b8] dark:hover:border-slate-600"
+                            )}
+                          >
+                            {/* 16:9 Mini Thumbnail */}
+                            <div className="relative w-28 sm:w-32 aspect-video rounded-xl overflow-hidden bg-slate-950 shrink-0">
+                              <VideoThumbnail
+                                src={video.thumbnail}
+                                fallback={video.fallbackThumbnail}
+                                alt={video.title}
+                              />
+                              <span className="absolute bottom-1 right-1 bg-slate-950/85 text-white font-mono tabular-nums text-[10px] font-bold px-1.5 py-0.5 rounded">
+                                {video.duration}
+                              </span>
+                              {(isActive || isWatched) && (
+                                <div
+                                  className={cn(
+                                    "absolute inset-x-0 bottom-0 h-[3px]",
+                                    isActive ? "bg-red-500" : "bg-emerald-500"
+                                  )}
+                                />
+                              )}
+                            </div>
+
+                            {/* Text */}
+                            <div className="flex-1 min-w-0">
+                              <h4
+                                className={cn(
+                                  "font-black text-xs sm:text-sm leading-snug line-clamp-2 mb-1 transition-colors",
+                                  isActive
+                                    ? "text-red-600 dark:text-red-400"
+                                    : "text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400"
+                                )}
+                              >
+                                {video.title}
+                              </h4>
+
+                              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider">
+                                {isActive ? (
+                                  <span className="text-red-600 dark:text-red-400 inline-flex items-center gap-1">
+                                    <Play className="h-2.5 w-2.5 fill-current" />
+                                    Playing
+                                  </span>
+                                ) : isWatched ? (
+                                  <span className="text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+                                    <span className="h-3.5 w-3.5 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center">
+                                      <Check className="h-2.5 w-2.5 stroke-[3.5]" />
+                                    </span>
+                                    Watched
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-500 dark:text-slate-400">
+                                    Tap to watch
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Compact Next-Step CTA Bar */}
+                <div className="bg-[#fffdf9] dark:bg-slate-900 rounded-[1.5rem] sm:rounded-[2rem] border-[3px] border-[#e6e1d6] dark:border-slate-800 shadow-[0_6px_0_#d6cfc2] dark:shadow-[0_6px_0_#020617] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 text-center sm:text-left">
+                    <div className="hidden sm:flex h-12 w-12 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 items-center justify-center shrink-0">
+                      <Gamepad2 className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                        Ready to test what you learned?
+                      </h3>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400">
+                        Jump into the Mini Games and put your fire safety skills into action!
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/kids/challenges"
+                    className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_4px_0_#ca8a04] active:translate-y-[2px] active:shadow-none transition-all"
+                  >
+                    <span>Go to Mini Games</span>
+                    <ChevronRight className="h-4 w-4 stroke-[2.75]" />
+                  </Link>
+                </div>
+              </>
+            )}
+          </main>
+        </div>
+
+        {/* Badge Earned Celebration Modal */}
+        {badgeAwarded && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+            <div
+              className="absolute inset-0"
+              onClick={() => setBadgeAwarded(false)}
+            />
+            <div className="relative bg-[#fffdf9] dark:bg-slate-900 rounded-[2rem] p-7 sm:p-9 max-w-sm w-full shadow-2xl border-[3px] border-amber-400 flex flex-col items-center text-center animate-in zoom-in-95 duration-300">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 mb-4">
+                <img
+                  src="/badges/intel_hall.webp?v=2"
+                  className="h-full w-full object-contain drop-shadow-xl"
+                  alt="Intel Analyst Badge"
                 />
               </div>
-              <div className="absolute -top-2 -right-2 bg-green-500 rounded-full p-1.5 border-3 border-white dark:border-slate-900 shadow-lg">
-                <Trophy className="h-4 w-4 text-white" />
+
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 rounded-full text-xs font-black uppercase tracking-wider mb-2">
+                <Trophy className="h-3.5 w-3.5" />
+                Badge Unlocked
               </div>
+
+              <h3 className="text-2xl sm:text-3xl font-black uppercase mb-2 text-slate-900 dark:text-white tracking-tight">
+                Intel Analyst
+              </h3>
+
+              <p className="text-slate-600 dark:text-slate-400 font-semibold text-sm leading-relaxed mb-6">
+                You watched every fire safety video to the end! Your safety knowledge is sharp.
+              </p>
+
+              <Link
+                href="/kids/badges?highlight=Intel%20Analyst"
+                className="w-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-black py-3.5 rounded-2xl flex items-center justify-center gap-2 uppercase tracking-wider transition-all shadow-[0_4px_0_#ca8a04] active:translate-y-[2px] active:shadow-none text-sm"
+              >
+                <Trophy className="h-4 w-4" />
+                View in Badge Hall
+              </Link>
             </div>
-            
-            <div className="px-4 py-1.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-3 border border-yellow-300 dark:border-yellow-800">
-              Badge Unlocked!
-            </div>
-            
-            <h3 className="text-2xl sm:text-3xl font-black uppercase mb-2 text-slate-900 dark:text-white tracking-tight">
-              Intel Analyst
-            </h3>
-            
-            <p className="text-slate-500 dark:text-slate-400 font-bold text-sm leading-relaxed mb-6 max-w-xs">
-              You watched all the fire safety videos! Your intelligence skills are now top-notch, Agent!
-            </p>
-            
-            <Link 
-              href="/kids/badges?highlight=Intel%20Analyst"
-              className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-white font-black py-3.5 rounded-xl flex items-center justify-center gap-2 uppercase tracking-widest transition-all shadow-lg shadow-amber-200 dark:shadow-amber-900/30 active:scale-95 text-sm"
-            >
-              Obtain Badge
-              <Trophy className="h-4 w-4" />
-            </Link>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   )
 }
 
-VideosPage.layout = (page: React.ReactNode) => <DashboardLayout>{page}</DashboardLayout>
+VideosPage.layout = (page: React.ReactNode) => (
+  <DashboardLayout>{page}</DashboardLayout>
+)
 
 export default VideosPage

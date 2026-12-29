@@ -58,7 +58,7 @@ export const FeedbackWidget = () => {
                         exit={{ opacity: 0, scale: 0.85, y: 12, transition: { duration: 0.18, ease: [0.32, 0, 0.67, 0] } }}
                         transition={{ duration: 0.32, ease: [0.34, 1.28, 0.64, 1] }}
                         onClick={() => setIsOpen(true)}
-                        className="absolute bottom-0 left-0 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 border-2 border-yellow-500 shadow-[0_4px_0_0_#ca8a04] dark:shadow-[0_4px_0_0_#854d0e] active:translate-y-1 active:scale-95 active:shadow-none hover:-translate-y-0.5 transition-all rounded-full px-6 py-3 font-black text-sm flex items-center gap-3 w-max outline-none"
+                        className="absolute bottom-0 left-0 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 border-2 border-yellow-500 shadow-[0_4px_0_0_#ca8a04] dark:shadow-[0_4px_0_0_#854d0e] active:translate-y-1 active:scale-95 active:shadow-none transition-all rounded-full px-6 py-3 font-black text-sm flex items-center gap-3 w-max outline-none"
                     >
                         <MessageSquare className="h-5 w-5 shrink-0" />
                         <span className="hidden sm:inline whitespace-nowrap">Send Feedback</span>
@@ -109,7 +109,7 @@ export const FeedbackWidget = () => {
                                             onClick={() => setRating(star)}
                                             onMouseEnter={() => setHoverRating(star)}
                                             onMouseLeave={() => setHoverRating(0)}
-                                            className="p-0.5 transition-transform hover:scale-125 hover:-translate-y-1 active:scale-90 outline-none"
+                                            className="p-0.5 transition-transform hover:scale-125 active:scale-90 outline-none"
                                         >
                                             <Star 
                                                 className={cn(

@@ -1,405 +1,466 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { motion, useInView } from "motion/react"
-import { router } from '@inertiajs/react';
-import axios from 'axios';
-import { Button } from "@/Components/ui/button"
+import { router } from '@inertiajs/react'
+import axios from 'axios'
 import { Progress } from "@/Components/ui/progress"
 import {
-    ArrowRight,
-    Check,
-    Lock,
-    Trophy,
-    Loader2,
-    X,
-    Download,
-    Shield
+  ChevronRight,
+  Check,
+  Lock,
+  Trophy,
+  Loader2,
+  X,
+  Download,
+  Shield,
+  Award,
 } from "lucide-react"
 import { Dialog, DialogContent, DialogClose, DialogTitle } from "@/Components/ui/dialog"
 import { useAuth } from "@/lib/auth-context"
 import { AssessmentCardSkeleton } from "@/Components/dashboard-skeletons"
 
 interface EligibilityData {
-    eligible: boolean
-    alreadyCompleted?: boolean
-    reason: string
-    requirements?: {
-        minEngagementPoints: number
-        minModulesCompleted: number
-        minQuizzesCompleted: number
-    }
-    current?: {
-        engagementPoints: number
-        modulesCompleted: number
-        quizzesCompleted: number
-    }
-    progress?: {
-        engagementPoints: number
-        modulesCompleted: number
-        quizzesCompleted: number
-    }
-    preTestScore?: number
-    postTestScore?: number
-    completedAt?: string
-    isAdult?: boolean
+  eligible: boolean
+  alreadyCompleted?: boolean
+  reason: string
+  requirements?: {
+    minEngagementPoints: number
+    minModulesCompleted: number
+    minQuizzesCompleted: number
+  }
+  current?: {
+    engagementPoints: number
+    modulesCompleted: number
+    quizzesCompleted: number
+  }
+  progress?: {
+    engagementPoints: number
+    modulesCompleted: number
+    quizzesCompleted: number
+  }
+  preTestScore?: number
+  postTestScore?: number
+  completedAt?: string
+  isAdult?: boolean
 }
 
 interface ServerUser {
-    id: number
-    name: string
-    age?: number
-    role: string
+  id: number
+  name: string
+  age?: number
+  role: string
 }
 
 interface LandingAssessmentProps {
-    serverUser?: ServerUser | null
+  serverUser?: ServerUser | null
+}
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+]
+
+function formatCertificateDate(dateString?: string): string {
+  if (!dateString) return ""
+  const d = new Date(dateString)
+  if (Number.isNaN(d.getTime())) return ""
+  const day = d.getDate()
+  const suffixes = ["th", "st", "nd", "rd"]
+  const v = day % 100
+  const ordinal = day + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0])
+  return `Given this ${ordinal} day of ${MONTH_NAMES[d.getMonth()]}, ${d.getFullYear()}`
+}
+
+function formatShortDate(dateString?: string): string {
+  if (!dateString) return ""
+  const d = new Date(dateString)
+  if (Number.isNaN(d.getTime())) return ""
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 }
 
 export function LandingAssessmentSection({ serverUser }: LandingAssessmentProps = {}) {
-    const { user: clientUser, isAuthenticated: clientIsAuthenticated, isLoading } = useAuth()
+  const { user: clientUser, isAuthenticated: clientIsAuthenticated, isLoading } = useAuth()
 
-    // Use server-provided user when available (avoids waiting for client auth check)
-    const user = clientUser || (serverUser ? {
-        ...serverUser,
-        username: '',
-        permissions: { accessKids: false, accessAdult: false, accessProfessional: false, isAdmin: false },
-        isActive: true,
-        createdAt: '',
-    } as any : null)
-    const isAuthenticated = clientIsAuthenticated || !!serverUser
+  const user = clientUser || (serverUser ? {
+    ...serverUser,
+    username: '',
+    permissions: { accessKids: false, accessAdult: false, accessProfessional: false, isAdmin: false },
+    isActive: true,
+    createdAt: '',
+  } as any : null)
+  const isAuthenticated = clientIsAuthenticated || !!serverUser
 
-    
-    const [loading, setLoading] = useState(false)
-    const [downloading, setDownloading] = useState(false)
-    const [eligibility, setEligibility] = useState<EligibilityData | null>(null)
-    const [showCertificate, setShowCertificate] = useState(false)
-    const certificateRef = useRef<HTMLDivElement>(null)
-    const sectionRef = useRef<HTMLDivElement>(null)
-    const isInView = useInView(sectionRef, { once: true, margin: "-100px" })
+  const [loading, setLoading] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const [eligibility, setEligibility] = useState<EligibilityData | null>(null)
+  const [showCertificate, setShowCertificate] = useState(false)
+  const certificateRef = useRef<HTMLDivElement>(null)
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const hasFetchedRef = useRef(false)
+  const isInView = useInView(sectionRef, { once: true, margin: "-80px" })
 
-    // Format date properly
-    const formatDate = (dateString?: string) => {
-        if (!dateString) return ""
-        const d = new Date(dateString)
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-        const day = d.getDate()
-        const getOrdinal = (n: number) => {
-            const s = ["th", "st", "nd", "rd"]
-            const v = n % 100
-            return n + (s[(v - 20) % 10] || s[v] || s[0])
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLoading(false)
+      return
+    }
+    if (!isInView || hasFetchedRef.current) return
+
+    hasFetchedRef.current = true
+    const controller = new AbortController()
+
+    const fetchEligibility = async () => {
+      try {
+        setLoading(true)
+        const response = await axios.get("/api/assessments/post-test-eligibility", {
+          signal: controller.signal,
+        })
+        setEligibility(response.data)
+      } catch (err: any) {
+        if (axios.isCancel(err) || err?.response?.status === 401) return
+        console.error("Failed to check eligibility", err)
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
         }
-        return `Given this ${getOrdinal(day)} day of ${monthNames[d.getMonth()]}, ${d.getFullYear()}`
+      }
     }
 
-    useEffect(() => {
-        // Only fetch post-test eligibility once the section scrolls near/into view
-        if (isAuthenticated && isInView && !eligibility && !loading) {
-            checkEligibility()
-        } else if (!isLoading && !isAuthenticated) {
-            setLoading(false);
-        }
-    }, [isLoading, isAuthenticated, isInView])
+    fetchEligibility()
+    return () => controller.abort()
+  }, [isAuthenticated, isInView])
 
-    const checkEligibility = async () => {
-        try {
-            setLoading(true)
-            const response = await axios.get("/api/assessments/post-test-eligibility")
-            setEligibility(response.data)
-        } catch (err: any) {
-            if (err.response && err.response.status === 401) {
-                // Silently ignore 401 Unauthorized errors
-                return;
-            }
-            console.error("Failed to check eligibility", err)
-        } finally {
-            setLoading(false)
-        }
+  const downloadPDF = useCallback(async () => {
+    if (!certificateRef.current) return
+
+    try {
+      setDownloading(true)
+      const [{ toPng }, { default: JsPDF }] = await Promise.all([
+        import("html-to-image"),
+        import("jspdf"),
+      ])
+
+      const dataUrl = await toPng(certificateRef.current, {
+        quality: 1.0,
+        pixelRatio: 2,
+        backgroundColor: '#ffffff',
+        style: { transform: 'none', margin: '0' },
+      })
+
+      const pdf = new JsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4',
+      })
+
+      pdf.addImage(
+        dataUrl,
+        'PNG',
+        0,
+        0,
+        pdf.internal.pageSize.getWidth(),
+        pdf.internal.pageSize.getHeight()
+      )
+      pdf.save(`SafeScape_Certificate_${user?.name?.replace(/\s+/g, '_') || 'Hero'}.pdf`)
+    } catch (error) {
+      console.error("Error generating PDF", error)
+    } finally {
+      setDownloading(false)
     }
+  }, [user?.name])
 
-    const downloadPDF = async () => {
-        if (!certificateRef.current) return;
+  const handleStartClick = useCallback(() => {
+    router.visit(isAuthenticated ? "/assessment/post-test" : "/login")
+  }, [isAuthenticated])
 
-        try {
-            setDownloading(true);
-            const [{ toPng }, { default: JsPDF }] = await Promise.all([
-                import("html-to-image"),
-                import("jspdf"),
-            ]);
-
-            // html-to-image handles modern CSS like Tailwind v4 oklch() colors much better
-            const dataUrl = await toPng(certificateRef.current, {
-                quality: 1.0,
-                pixelRatio: 2,
-                backgroundColor: '#ffffff',
-                filter: (node) => {
-                    // Filter out elements that might cause serialization issues
-                    // like elements with specific oklch styles or external SVGs if they fail
-                    return true;
-                },
-                style: {
-                    // Force a consistent rendering context
-                    transform: 'none',
-                    margin: '0',
-                }
-            });
-
-            // A4 size in mm: 297 x 210 (Landscape)
-            const pdf = new JsPDF({
-                orientation: 'landscape',
-                unit: 'mm',
-                format: 'a4'
-            });
-
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
-
-            pdf.addImage(dataUrl, 'PNG', 0, 0, pdfWidth, pdfHeight);
-            pdf.save(`SafeScape_Certificate_${user?.name?.replace(/\s+/g, '_') || 'Hero'}.pdf`);
-        } catch (error) {
-            console.error("Error generating PDF", error);
-        } finally {
-            setDownloading(false);
-        }
-    }
-
-    const handleStartClick = () => {
-        if (!isAuthenticated) {
-            router.visit("/login")
-        } else {
-            router.visit("/assessment/post-test")
-        }
-    }
-
-    if (isLoading) {
-        return (
-            <div className="py-12 bg-transparent flex justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
-            </div>
-        )
-    }
-
+  if (isLoading) {
     return (
-        <motion.div
-            ref={sectionRef}
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="w-full bg-gradient-to-br from-slate-100 via-slate-50 to-orange-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 lg:p-10 border border-slate-200/80 dark:border-slate-700/50 shadow-sm relative overflow-hidden transition-colors duration-500"
-        >
-            {/* Subtle Radial Wash & Dot Pattern */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(239,68,68,0.08),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(239,68,68,0.08),transparent_55%)] pointer-events-none" />
-            <div className="absolute inset-0 opacity-[0.03]" style={{
-                backgroundImage: "radial-gradient(circle at 2px 2px, rgba(0,0,0,0.4) 1px, transparent 0)",
-                backgroundSize: "24px 24px",
-            }} />
-            
-            <div className="max-w-4xl mx-auto relative z-10">
-                <div className="text-center mb-6 sm:mb-8">
-                    <motion.p
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={isInView ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 0.45, delay: 0.1 }}
-                        className="text-red-600 dark:text-red-400 font-extrabold text-xs uppercase tracking-[0.22em] mb-2.5 select-none"
-                    >
-                        Certification
-                    </motion.p>
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={isInView ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 0.5, delay: 0.25 }}
-                        className="text-3xl sm:text-5xl font-black text-slate-800 dark:text-white mb-3 sm:mb-4 tracking-tight"
-                    >
-                        Become a SafeScape Hero
-                    </motion.h2>
-                    <motion.p
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={isInView ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 0.5, delay: 0.35 }}
-                        className="text-base sm:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto leading-relaxed"
-                    >
-                        Take the official post-test to validate your fire safety knowledge and earn your verified certificate.
-                    </motion.p>
+      <div className="py-12 bg-transparent flex justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+      </div>
+    )
+  }
+
+  const completedDateShort = formatShortDate(eligibility?.completedAt)
+  const hasPreTest = typeof eligibility?.preTestScore === "number"
+  const modulesDone = eligibility?.current?.modulesCompleted ?? 0
+  const modulesReq = eligibility?.requirements?.minModulesCompleted ?? 0
+  const modulesComplete = modulesDone >= modulesReq && modulesReq > 0
+
+  return (
+    <motion.div
+      ref={sectionRef}
+      initial={{ opacity: 0, y: 24 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full bg-[#fffdf9] dark:bg-slate-900 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 lg:p-10 border-[3px] border-[#e6e1d6] dark:border-slate-700/80 shadow-[0_8px_0_#d6cfc2] dark:shadow-[0_8px_0_#1e293b] relative overflow-hidden transition-colors duration-300"
+    >
+      {/* Subtle Ambient Warm Glow */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,75,62,0.07),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.06),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(255,75,62,0.09),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.06),transparent_55%)] pointer-events-none" />
+
+      <div className="max-w-3xl mx-auto relative z-10">
+        {/* Section Heading */}
+        <div className="text-center mb-6 sm:mb-8">
+          <p className="text-[#d60000] dark:text-rose-400 font-extrabold text-xs uppercase tracking-[0.2em] mb-2 select-none">
+            Certification
+          </p>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-balance">
+            Become a SafeScape Hero
+          </h2>
+          <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-400 font-medium max-w-xl mx-auto mt-2.5 leading-relaxed">
+            Take the official post-test to validate your fire safety knowledge and earn your verified certificate.
+          </p>
+        </div>
+
+        {/* Clean Split Assessment Card */}
+        <div className="rounded-[1.5rem] sm:rounded-[1.75rem] border-2 border-[#e6e1d6] dark:border-slate-700/80 bg-[#f7f5f0]/70 dark:bg-slate-800/80 shadow-md overflow-hidden md:grid md:grid-cols-12">
+          {/* Left Accent Column */}
+          <div className="md:col-span-5 bg-gradient-to-br from-[#ff4b3e] to-[#d60000] p-6 sm:p-8 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
+            <div className="w-14 h-14 bg-white/18 rounded-2xl flex items-center justify-center mb-3.5 border border-white/25 shadow-sm">
+              <Trophy className="w-7 h-7 text-white" strokeWidth={2.5} />
+            </div>
+            <h3 className="text-2xl sm:text-[1.65rem] font-black tracking-tight leading-tight">
+              Final Assessment
+            </h3>
+            <p className="text-white/85 text-xs sm:text-sm font-semibold mt-1.5 max-w-[200px] leading-snug">
+              {eligibility?.alreadyCompleted
+                ? completedDateShort
+                  ? `Earned on ${completedDateShort}`
+                  : "Verified BFP Certificate Unlocked"
+                : "Post-Test & Verified Certificate"}
+            </p>
+          </div>
+
+          {/* Right Action Column */}
+          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center bg-[#fffdf9] dark:bg-slate-800/95">
+            {!isAuthenticated ? (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-xl font-black text-slate-900 dark:text-white">
+                    Ready for the challenge?
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 font-medium mt-1 leading-relaxed">
+                    Sign in to track your progress and unlock the final certification exam.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStartClick}
+                  className="w-full h-12 bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-extrabold rounded-xl shadow-[0_4px_0_#020617] dark:shadow-[0_4px_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
+                >
+                  <Shield className="h-4 w-4" strokeWidth={2.5} />
+                  Sign In to Start
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            ) : loading ? (
+              <AssessmentCardSkeleton />
+            ) : eligibility?.alreadyCompleted ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <h4 className="text-xl font-black text-slate-900 dark:text-white">
+                    You&apos;re Certified!
+                  </h4>
+                  {typeof eligibility.postTestScore === "number" && (
+                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 tabular-nums">
+                      Score: {eligibility.postTestScore} / 15
+                    </span>
+                  )}
                 </div>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 30, scale: 0.97 }}
-                    animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-                    transition={{ duration: 0.5, delay: 0.45 }}
-                    className="max-w-3xl mx-auto shadow-xl rounded-[1.75rem] sm:rounded-[2rem] hover:shadow-2xl transition-shadow duration-300 border-2 border-slate-200 dark:border-slate-700/80 overflow-hidden"
+                <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-emerald-50 dark:bg-emerald-500/12 rounded-xl border border-emerald-200/80 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-400">
+                  <Check className="h-4 w-4 shrink-0" strokeWidth={3} />
+                  <span className="text-sm font-bold">Assessment Completed</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleStartClick}
+                    className="h-11 px-4 bg-[#f7f5f0] dark:bg-slate-700 hover:bg-[#efeae0] dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-extrabold rounded-xl border border-[#e6e1d6] dark:border-slate-600 shadow-[0_3px_0_#d6cfc2] dark:shadow-[0_3px_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer"
+                  >
+                    View Results
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCertificate(true)}
+                    className="h-11 px-4 text-white bg-[#e11d48] hover:bg-rose-600 font-extrabold rounded-xl shadow-[0_3px_0_#9f1239] active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer"
+                  >
+                    <Award className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+                    View Certificate
+                  </button>
+                </div>
+              </div>
+            ) : eligibility?.eligible ? (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-xl font-black text-slate-900 dark:text-white">
+                    Ready for Your Final Test
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 font-medium mt-1 leading-relaxed">
+                    You&apos;ve completed all prerequisites and can now take the post-test to earn your certificate.
+                  </p>
+                </div>
+
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-extrabold">
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  All requirements met
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleStartClick}
+                  className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl shadow-[0_4px_0_#047857] active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer"
                 >
-                    <div className="overflow-hidden bg-white dark:bg-slate-800">
-                        <div className="md:flex">
-                            <div className="md:w-5/12 bg-gradient-to-br from-[#fb5656] to-rose-600 p-6 sm:p-8 md:p-10 text-white flex flex-col justify-center items-center text-center relative z-10 shadow-[0_4px_24px_rgba(0,0,0,0.15)] md:shadow-[4px_0_24px_rgba(0,0,0,0.15)] overflow-hidden">
-                                {/* Decorative elements */}
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-                                <div className="absolute bottom-0 left-0 w-40 h-40 bg-rose-900/30 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4"></div>
-                                
-                                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center mb-3 sm:mb-4 border border-white/30 shadow-lg relative z-10 shrink-0">
-                                    <Trophy className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-md" strokeWidth={2.5} />
-                                </div>
-                                <h3 className="text-2xl sm:text-3xl font-black mb-1 sm:mb-2 tracking-tight drop-shadow-sm relative z-10">Final Assessment</h3>
-                                <div className="bg-white/20 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full border border-white/20 backdrop-blur-sm relative z-10 mt-1 sm:mt-2">
-                                    <p className="text-white text-[9px] sm:text-[10px] font-black tracking-widest uppercase drop-shadow-sm">Official Certification</p>
-                                </div>
-                            </div>
+                  Start Assessment
+                  <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <h4 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-amber-500 shrink-0" strokeWidth={2.5} />
+                  Unlock Requirements
+                </h4>
 
-                            <div className="md:w-7/12 p-6 sm:p-8 md:p-10 flex flex-col justify-center bg-white dark:bg-slate-800 z-0">
-                            {!isAuthenticated ? (
-                                <div className="space-y-4">
-                                    <h4 className="text-2xl font-bold text-slate-800 dark:text-white">Ready for the challenge?</h4>
-                                    <p className="text-slate-600 dark:text-slate-400 font-medium">
-                                        Log in to unlock the exam. Remember, you must complete all learning activities first!
-                                    </p>
-                                    <button onClick={handleStartClick} className="w-full bg-[#1e293b] hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-black h-12 rounded-xl mt-4 border-2 border-slate-900 dark:border-slate-600 border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-sm cursor-pointer">
-                                        <Shield className="h-5 w-5" /> Login to Start
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="space-y-4">
-                                    <h4 className="text-xl font-bold text-slate-800 dark:text-white">
-                                        {eligibility?.alreadyCompleted ? "You've Certified!" : "Take the Challenge"}
-                                    </h4>
-
-                                    {loading ? (
-                                        <AssessmentCardSkeleton />
-                                    ) : eligibility?.alreadyCompleted ? (
-                                        <div className="space-y-4">
-                                            <div className="flex items-center gap-3 p-3 bg-green-50 dark:bg-emerald-950/20 rounded-xl border border-green-100 dark:border-emerald-900/30 text-green-700 dark:text-emerald-400 transition-colors">
-                                                <Check className="h-5 w-5" />
-                                                <span className="font-medium">Assessment Completed</span>
-                                            </div>
-                                            <div className="flex gap-3">
-                                                <button onClick={handleStartClick} className="flex-1 h-11 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-black rounded-xl border-2 border-slate-200 dark:border-slate-600 border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-sm transition-all flex items-center justify-center uppercase tracking-wider text-xs cursor-pointer">
-                                                    View Results
-                                                </button>
-                                                <button onClick={() => setShowCertificate(true)} className="flex-1 h-11 text-white bg-red-600 hover:bg-red-500 font-black rounded-xl border-2 border-red-700 dark:border-red-500 border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-sm transition-all flex items-center justify-center uppercase tracking-wider text-xs cursor-pointer">
-                                                    View Certificate
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ) : eligibility?.eligible ? (
-                                        <div className="space-y-4">
-                                            <p className="text-slate-600 dark:text-slate-400">
-                                                You've met all the requirements! You are now eligible to take the final post-test assessment.
-                                            </p>
-                                            <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400 font-medium mb-2">
-                                                <Check className="h-4 w-4" /> Requirements Met
-                                            </div>
-                                            <button onClick={handleStartClick} className="w-full h-12 bg-green-600 hover:bg-green-500 text-white font-black rounded-xl border-2 border-green-700 border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-sm cursor-pointer">
-                                                Start Assessment <ArrowRight className="h-4 w-4" />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-4">
-                                            <div className="bg-slate-50/80 dark:bg-slate-900/60 p-4 sm:p-5 rounded-xl border border-slate-200/80 dark:border-slate-700/50 shadow-sm backdrop-blur-md transition-all hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600">
-                                                <h5 className="font-bold text-slate-800 dark:text-white mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
-                                                    <Lock className="h-4 w-4 text-amber-500" />
-                                                    Unlock Requirements
-                                                </h5>
-
-                                                <div className="space-y-3 text-sm">
-                                                    {/* Pre-Test Requirement */}
-                                                    <div className="flex items-start gap-3">
-                                                        <div className={`mt-0.5 rounded-full p-0.5 ${typeof eligibility?.preTestScore === 'number' ? 'bg-green-100 dark:bg-emerald-950 text-green-600 dark:text-emerald-400' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-600'}`}>
-                                                            <Check className="h-3 w-3" />
-                                                        </div>
-                                                        <div className="flex-1">
-                                                            <p className={`font-medium ${typeof eligibility?.preTestScore === 'number' ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-500'}`}>
-                                                                Complete Pre-Test Assessment
-                                                            </p>
-                                                            {typeof eligibility?.preTestScore !== 'number' && (
-                                                                <Button
-                                                                    variant="link"
-                                                                    className="h-auto p-0 text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300 text-xs"
-                                                                    onClick={() => router.visit('/assessment/pre-test')}
-                                                                >
-                                                                    Take Pre-Test Now →
-                                                                </Button>
-                                                            )}
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Modules Requirement (Kids Only) */}
-                                                    {!eligibility?.isAdult && eligibility?.requirements && (
-                                                        <div className="flex items-start gap-3">
-                                                            <div className={`mt-0.5 rounded-full p-0.5 ${(eligibility.current?.modulesCompleted || 0) >= (eligibility.requirements.minModulesCompleted || 0) ? 'bg-green-100 dark:bg-emerald-950 text-green-600 dark:text-emerald-400' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-600'}`}>
-                                                                <Check className="h-3 w-3" />
-                                                            </div>
-                                                            <div className="flex-1">
-                                                                <p className={`font-medium ${(eligibility.current?.modulesCompleted || 0) >= (eligibility.requirements.minModulesCompleted || 0) ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-500'}`}>
-                                                                    Complete Learning Modules
-                                                                </p>
-                                                                <div className="flex items-center gap-2 mt-1">
-                                                                    <Progress value={eligibility.progress?.modulesCompleted || 0} className="h-1.5 w-24 bg-slate-200 dark:bg-slate-700" />
-                                                                    <span className="text-xs text-slate-400 dark:text-slate-500">
-                                                                        {eligibility.current?.modulesCompleted}/{eligibility.requirements.minModulesCompleted}
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            <button onClick={() => router.visit(user?.age && user.age < 18 ? "/kids" : "/adult")} className="w-full h-12 bg-slate-900 dark:bg-slate-700 text-white hover:bg-slate-800 dark:hover:bg-slate-600 font-black rounded-xl border-2 border-slate-950 dark:border-slate-600 border-b-[4px] active:border-b-2 active:translate-y-[2px] shadow-sm transition-all flex items-center justify-center uppercase tracking-wider text-sm cursor-pointer">
-                                                Continue Learning Activities
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                        </div>
+                <div className="bg-[#f7f5f0] dark:bg-slate-900/60 p-4 rounded-xl border border-[#e6e1d6] dark:border-slate-700/70 space-y-3 text-sm">
+                  {/* Pre-Test Requirement */}
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0 ${
+                        hasPreTest
+                          ? "bg-emerald-500 text-white"
+                          : "bg-[#e6e1d6] dark:bg-slate-800 text-slate-400"
+                      }`}
+                    >
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className={`font-bold ${hasPreTest ? "text-slate-800 dark:text-slate-200" : "text-slate-500 dark:text-slate-400"}`}>
+                        Complete Pre-Test Assessment
+                      </p>
+                      {!hasPreTest && (
+                        <button
+                          type="button"
+                          onClick={() => router.visit('/assessment/pre-test')}
+                          className="inline-flex items-center gap-0.5 text-orange-600 hover:text-orange-700 dark:text-orange-400 text-xs font-extrabold mt-0.5 cursor-pointer"
+                        >
+                          Take Pre-Test
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
-                </motion.div>
-            
-            {/* End of max-w-4xl wrapper */}
+                  </div>
+
+                  {/* Modules Requirement (Kids Only) */}
+                  {!eligibility?.isAdult && eligibility?.requirements && (
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0 ${
+                          modulesComplete
+                            ? "bg-emerald-500 text-white"
+                            : "bg-[#e6e1d6] dark:bg-slate-800 text-slate-400"
+                        }`}
+                      >
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className={`font-bold ${modulesComplete ? "text-slate-800 dark:text-slate-200" : "text-slate-500 dark:text-slate-400"}`}>
+                          Complete Learning Modules
+                        </p>
+                        <div className="flex items-center gap-2.5 mt-1.5">
+                          <Progress value={eligibility.progress?.modulesCompleted || 0} className="h-1.5 flex-1 max-w-[140px] bg-[#e6e1d6] dark:bg-slate-700" />
+                          <span className="text-xs font-bold text-slate-400 tabular-nums">
+                            {modulesDone} / {modulesReq}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => router.visit(user?.age && user.age < 18 ? "/kids" : "/adult")}
+                  className="w-full h-11 bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-extrabold rounded-xl shadow-[0_3px_0_#020617] dark:shadow-[0_3px_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer"
+                >
+                  Continue Learning
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Certificate Modal — only mounts inner DOM when open */}
+      <Dialog open={showCertificate} onOpenChange={setShowCertificate}>
+        <DialogContent aria-describedby={undefined} className="max-w-[95vw] sm:max-w-4xl md:max-w-5xl w-full p-0 overflow-hidden bg-transparent border-none shadow-none">
+          <DialogTitle className="sr-only">Certificate of Completion</DialogTitle>
+          {showCertificate && (
+            <div className="relative w-full bg-[#fffdf9] dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden flex flex-col items-center border-2 border-[#e6e1d6] dark:border-slate-700">
+              <DialogClose asChild>
+                <button
+                  type="button"
+                  aria-label="Close certificate"
+                  disabled={downloading}
+                  className="absolute top-3.5 right-3.5 z-20 bg-[#e11d48] hover:bg-rose-600 text-white rounded-full w-9 h-9 flex items-center justify-center transition-colors shadow-lg disabled:opacity-50 cursor-pointer"
+                >
+                  <X className="h-4 w-4" strokeWidth={2.5} />
+                </button>
+              </DialogClose>
+
+              <div ref={certificateRef} className="relative w-full select-none bg-white" style={{ aspectRatio: '1123/794' }}>
+                <img
+                  src="/safescape_certificate.webp"
+                  alt="Certificate Template"
+                  className="absolute inset-0 w-full h-full object-contain"
+                  crossOrigin="anonymous"
+                />
+
+                <div className="absolute inset-x-0 text-center flex justify-center items-center" style={{ top: '50%', transform: 'translateY(-50%)' }}>
+                  <h2
+                    className="text-[clamp(1rem,3vw,2.5rem)] font-bold text-[#1a1a2e] uppercase tracking-widest"
+                    style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+                  >
+                    {user?.name || "Future Hero"}
+                  </h2>
+                </div>
+
+                <div className="absolute inset-x-0 text-center flex justify-center items-center" style={{ top: '78%', transform: 'translateY(-50%)' }}>
+                  <p
+                    className="text-[clamp(0.6rem,1.5vw,1rem)] text-[#333]"
+                    style={{ fontFamily: "'Alice', 'Georgia', serif" }}
+                  >
+                    {formatCertificateDate(eligibility?.completedAt)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-[#f7f5f0] dark:bg-slate-900 w-full p-4 border-t border-[#e6e1d6] dark:border-slate-800 flex justify-center items-center">
+                <button
+                  type="button"
+                  onClick={downloadPDF}
+                  disabled={downloading}
+                  className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white px-6 h-11 rounded-xl font-extrabold text-sm shadow-[0_3px_0_#c2410c] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
+                >
+                  {downloading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Generating PDF...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4" strokeWidth={2.5} />
+                      Download Certificate (PDF)
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-
-            {/* Certificate Modal */}
-            <Dialog open={showCertificate} onOpenChange={setShowCertificate}>
-                <DialogContent aria-describedby={undefined} className="max-w-[95vw] sm:max-w-4xl md:max-w-5xl lg:max-w-6xl w-full p-0 overflow-hidden bg-transparent border-none shadow-none">
-                    <DialogTitle className="sr-only">Certificate of Completion</DialogTitle>
-                    <div className="relative w-full max-w-[95vw] sm:max-w-4xl md:max-w-5xl lg:max-w-6xl bg-white rounded-lg shadow-2xl overflow-hidden flex flex-col items-center">
-                        <DialogClose asChild>
-                            <button className="absolute top-4 right-4 z-20 bg-red-600 hover:bg-red-700 text-white rounded-full p-2 w-10 h-10 flex items-center justify-center transition-colors shadow-lg disabled:opacity-50" disabled={downloading}>
-                                <X className="h-5 w-5" />
-                            </button>
-                        </DialogClose>
-
-                        <div ref={certificateRef} className="relative w-full select-none" style={{ aspectRatio: '1123/794' }}>
-                            <img src="/safescape_certificate.webp" alt="Certificate Template" className="absolute inset-0 w-full h-full object-contain" crossOrigin="anonymous" />
-
-                            <div className="absolute inset-x-0 text-center flex justify-center items-center" style={{ top: '50%', transform: 'translateY(-50%)' }}>
-                                <h2 className="text-[clamp(1rem,3vw,2.5rem)] font-bold text-[#1a1a2e] uppercase tracking-widest" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-                                    {user?.name || "Future Hero"}
-                                </h2>
-                            </div>
-
-                            <div className="absolute inset-x-0 text-center flex justify-center items-center" style={{ top: '78%', transform: 'translateY(-50%)' }}>
-                                <p className="text-[clamp(0.6rem,1.5vw,1rem)] text-[#333]" style={{ fontFamily: "'Alice', 'Georgia', serif" }}>
-                                    {formatDate(eligibility?.completedAt)}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Modal Footer */}
-                        <div className="bg-slate-50 dark:bg-slate-900 w-full p-4 border-t border-slate-200 dark:border-slate-800 flex justify-center items-center transition-colors">
-                            <Button
-                                onClick={downloadPDF}
-                                disabled={downloading}
-                                className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded-full font-bold transition-colors flex items-center gap-2"
-                            >
-                                {downloading ? (
-                                    <><Loader2 className="h-4 w-4 animate-spin" /> Generating PDF...</>
-                                ) : (
-                                    <><Download className="h-4 w-4" /> Download Certificate</>
-                                )}
-                            </Button>
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
-        </motion.div>
-        // </section>
-    )
+          )}
+        </DialogContent>
+      </Dialog>
+    </motion.div>
+  )
 }

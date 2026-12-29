@@ -106,7 +106,7 @@ export const AdminQuestionsTab: React.FC<QuestionsTabProps> = ({
             <button
               type="button"
               onClick={handleAddQuickQuestion}
-              className="inline-flex items-center justify-center bg-[#d60000] hover:bg-red-500 text-white font-extrabold px-6 pb-2.5 pt-3 rounded-xl text-sm shadow-[0_4px_0_#991b1b] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#991b1b] active:translate-y-1 active:shadow-[0_0px_0_#991b1b] transition-all cursor-pointer"
+              className="inline-flex items-center justify-center bg-[#d60000] hover:bg-red-500 text-white font-extrabold px-6 pb-2.5 pt-3 rounded-xl text-sm shadow-[0_4px_0_#991b1b] active:translate-y-1 active:shadow-[0_0px_0_#991b1b] transition-all cursor-pointer"
             >
               <Plus className="h-5 w-5 mr-2" strokeWidth={2.5} />
               Add Quick Question
@@ -205,7 +205,7 @@ export const AdminQuestionsTab: React.FC<QuestionsTabProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeleteQuickQuestion(question.id)}
-                      className="flex items-center justify-center bg-[#d60000] hover:bg-red-500 text-white font-extrabold h-9 w-9 sm:h-10 sm:w-10 rounded-xl shadow-[0_3px_0_#991b1b] hover:-translate-y-0.5 hover:shadow-[0_5px_0_#991b1b] active:translate-y-1 active:shadow-none transition-all shrink-0 cursor-pointer"
+                      className="flex items-center justify-center bg-[#d60000] hover:bg-red-500 text-white font-extrabold h-9 w-9 sm:h-10 sm:w-10 rounded-xl shadow-[0_3px_0_#991b1b] active:translate-y-1 active:shadow-none transition-all shrink-0 cursor-pointer"
                       title="Delete question"
                       aria-label="Delete question"
                     >

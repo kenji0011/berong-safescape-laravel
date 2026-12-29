@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback } from "react"
 import { Head, Link } from "@inertiajs/react"
 import { motion } from "motion/react"
-import { ArrowLeft } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 import DashboardLayout from "@/Layouts/DashboardLayout"
 import { useSettings } from "@/lib/settings-context"
 import {
@@ -120,7 +120,7 @@ const BlogArticleClient = ({ blog, allBlogs }: BlogArticleProps) => {
                         href="/adult#articles-section"
                         className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm border border-slate-200/90 dark:border-slate-700 hover:border-orange-500/50 hover:text-orange-600 dark:hover:text-orange-400 shadow-sm transition-colors"
                     >
-                        <ArrowLeft
+                        <ChevronLeft
                             className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform"
                             strokeWidth={2.5}
                         />

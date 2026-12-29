@@ -11,8 +11,11 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  onPointerDown,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
+  const [isDragging, setIsDragging] = React.useState(false)
+
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -23,6 +26,17 @@ function Slider({
     [value, defaultValue, min, max],
   )
 
+  React.useEffect(() => {
+    if (!isDragging) return
+    const stopDragging = () => setIsDragging(false)
+    window.addEventListener('pointerup', stopDragging)
+    window.addEventListener('pointercancel', stopDragging)
+    return () => {
+      window.removeEventListener('pointerup', stopDragging)
+      window.removeEventListener('pointercancel', stopDragging)
+    }
+  }, [isDragging])
+
   return (
     <SliderPrimitive.Root
       data-slot="slider"
@@ -30,8 +44,12 @@ function Slider({
       value={value}
       min={min}
       max={max}
+      onPointerDown={(e) => {
+        if (!props.disabled) setIsDragging(true)
+        onPointerDown?.(e)
+      }}
       className={cn(
-        'relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col',
+        'relative flex w-full touch-none items-center select-none py-2.5 cursor-pointer data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:py-0 data-[orientation=vertical]:px-2.5',
         className,
       )}
       {...props}
@@ -39,13 +57,13 @@ function Slider({
       <SliderPrimitive.Track
         data-slot="slider-track"
         className={
-          'bg-muted relative grow overflow-hidden rounded-full data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5'
+          'bg-slate-200/95 dark:bg-slate-700/80 relative grow overflow-hidden rounded-full data-[orientation=horizontal]:h-[6px] data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-[6px]'
         }
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
           className={
-            'bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full'
+            'bg-[#ff4b3e] dark:bg-[#ff5a4e] absolute rounded-full data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full'
           }
         />
       </SliderPrimitive.Track>
@@ -53,7 +71,12 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="border-primary ring-ring/50 block size-4 shrink-0 rounded-full border bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+          className={cn(
+            'block h-[22px] w-[34px] shrink-0 rounded-full bg-[#ffffff] border border-black/[0.06] dark:border-white/20 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ff4b3e]/25 disabled:pointer-events-none transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+            isDragging
+              ? 'scale-[1.24] shadow-[0_6px_16px_rgba(0,0,0,0.28),0_1px_3px_rgba(0,0,0,0.14)]'
+              : 'shadow-[0_2px_7px_rgba(0,0,0,0.22),0_0.5px_1.5px_rgba(0,0,0,0.12)] hover:scale-[1.06]',
+          )}
         />
       ))}
     </SliderPrimitive.Root>

@@ -1,8 +1,10 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
+import { motion } from "motion/react"
 import { useSettings } from "@/lib/settings-context"
 import { Slider } from "@/Components/ui/slider"
+import { CupertinoToggle } from "@/Components/ui/switch"
 import {
   Dialog,
   DialogContent,
@@ -113,7 +115,7 @@ export function AccessibilityCenterModal({
             {/* Dark Mode */}
             <div
               onClick={() => toggleDarkMode()}
-              className="flex items-center justify-between cursor-pointer py-1"
+              className="group flex items-center justify-between cursor-pointer py-1"
             >
               <div className="flex flex-col min-w-0 pr-2">
                 <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
@@ -128,9 +130,7 @@ export function AccessibilityCenterModal({
                   Switch between light and dark visual themes
                 </span>
               </div>
-              <div className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${isDarkMode ? 'bg-yellow-500' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${isDarkMode ? 'translate-x-4' : 'translate-x-0'}`} />
-              </div>
+              <CupertinoToggle checked={isDarkMode} />
             </div>
 
             {/* Color Blindness Segmented Filter */}
@@ -180,7 +180,7 @@ export function AccessibilityCenterModal({
             {/* Dyslexia Font */}
             <div
               onClick={() => toggleDyslexiaFont()}
-              className="flex items-center justify-between cursor-pointer py-1"
+              className="group flex items-center justify-between cursor-pointer py-1"
             >
               <div className="flex flex-col min-w-0 pr-2">
                 <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
@@ -191,15 +191,13 @@ export function AccessibilityCenterModal({
                   Use specialized lettering designed to facilitate reading
                 </span>
               </div>
-              <div className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${dyslexiaFont ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${dyslexiaFont ? 'translate-x-4' : 'translate-x-0'}`} />
-              </div>
+              <CupertinoToggle checked={dyslexiaFont} />
             </div>
 
             {/* Hover Reader */}
             <div
               onClick={() => toggleMagnifyingMouse()}
-              className="hidden md:flex items-center justify-between cursor-pointer py-1"
+              className="group hidden md:flex items-center justify-between cursor-pointer py-1"
             >
               <div className="flex flex-col min-w-0 pr-2">
                 <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
@@ -210,15 +208,13 @@ export function AccessibilityCenterModal({
                   Magnify text on hover for easier reading
                 </span>
               </div>
-              <div className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${magnifyingMouse ? 'bg-cyan-500' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${magnifyingMouse ? 'translate-x-4' : 'translate-x-0'}`} />
-              </div>
+              <CupertinoToggle checked={magnifyingMouse} />
             </div>
 
             {/* ADHD Focus Mode */}
             <div
               onClick={() => toggleFocusMode()}
-              className="flex items-center justify-between cursor-pointer py-1"
+              className="group flex items-center justify-between cursor-pointer py-1"
             >
               <div className="flex flex-col min-w-0 pr-2">
                 <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
@@ -229,9 +225,7 @@ export function AccessibilityCenterModal({
                   Dim peripheral areas to reduce visual distractions
                 </span>
               </div>
-              <div className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${focusMode ? 'bg-teal-500' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${focusMode ? 'translate-x-4' : 'translate-x-0'}`} />
-              </div>
+              <CupertinoToggle checked={focusMode} />
             </div>
 
             {/* Berong AI Chatbot Toggle */}
@@ -239,7 +233,7 @@ export function AccessibilityCenterModal({
               role="switch"
               aria-checked={chatbotEnabled}
               onClick={() => toggleChatbotEnabled()}
-              className="flex items-center justify-between cursor-pointer py-1"
+              className="group flex items-center justify-between cursor-pointer py-1"
             >
               <div className="flex flex-col min-w-0 pr-2">
                 <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
@@ -250,9 +244,7 @@ export function AccessibilityCenterModal({
                   Show the floating AI assistant across pages (turn off to disable completely)
                 </span>
               </div>
-              <div className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${chatbotEnabled ? 'bg-orange-500' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${chatbotEnabled ? 'translate-x-4' : 'translate-x-0'}`} />
-              </div>
+              <CupertinoToggle checked={chatbotEnabled} />
             </div>
           </div>
 
@@ -311,34 +303,130 @@ export function AccessibilityCenterModal({
               Sizing &amp; Performance
             </h3>
 
-            {/* Text Size Control */}
-            <div className="pt-1">
-              <div className="flex flex-col mb-1.5">
-                <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
-                  <Type className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                  Text Scaling
-                </span>
-                <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium leading-normal mt-1">
-                  Adjust the scale of interface fonts for optimal reading comfort
-                </span>
-              </div>
-              <div className="flex bg-slate-200/50 dark:bg-slate-950 rounded-lg p-1 border border-slate-300/40 dark:border-slate-800/60 transition-colors">
-                {(['normal', 'large', 'xlarge'] as const).map((size) => (
-                  <button
-                    key={size}
-                    onClick={() => setTextSize(size)}
-                    className={`flex-1 py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-bold transition-all capitalize ${textSize === size ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-900'}`}
-                  >
-                    {size === 'xlarge' ? 'Extra Large' : size}
-                  </button>
-                ))}
-              </div>
-            </div>
+            {/* Text Size Control (Cupertino Stepped Slider + Animated Live Preview) */}
+            {(() => {
+              const steps = [
+                { key: 'small' as const, label: 'Small', pct: '90%', previewPx: 13.5 },
+                { key: 'normal' as const, label: 'Normal', pct: '100%', previewPx: 15 },
+                { key: 'large' as const, label: 'Large', pct: '112%', previewPx: 17 },
+                { key: 'xlarge' as const, label: 'XL', pct: '125%', previewPx: 19 },
+              ]
+              const currentIdx = Math.max(0, steps.findIndex((s) => s.key === textSize))
+              const activeStep = steps[currentIdx] || steps[1]
+
+              return (
+                <div className="pt-1 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-col">
+                      <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
+                        <Type className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                        Text Scaling
+                      </span>
+                      <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium leading-normal mt-0.5">
+                        Scales reading text smoothly without shifting layout
+                      </span>
+                    </div>
+                    <motion.span
+                      key={activeStep.pct}
+                      initial={{ scale: 0.85, opacity: 0.6 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 24 }}
+                      className="px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold tabular-nums shrink-0 mt-0.5"
+                    >
+                      {activeStep.pct}
+                    </motion.span>
+                  </div>
+
+                  {/* Cupertino Stepped Slider with Small A — Big A Endpoints */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setTextSize(steps[Math.max(0, currentIdx - 1)].key)}
+                        aria-label="Decrease text size"
+                        className="text-xs font-black text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors px-1 cursor-pointer select-none"
+                      >
+                        A
+                      </button>
+
+                      <div className="relative flex-1">
+                        {/* Subtle Cupertino step ticks behind the track */}
+                        <div className="pointer-events-none absolute inset-x-[17px] top-1/2 -translate-y-1/2 flex items-center justify-between z-0">
+                          {steps.map((s, idx) => (
+                            <span
+                              key={s.key}
+                              className={`h-2.5 w-0.5 rounded-full transition-colors duration-200 ${
+                                idx <= currentIdx
+                                  ? 'bg-[#ff4b3e]/60'
+                                  : 'bg-slate-300 dark:bg-slate-600'
+                              }`}
+                            />
+                          ))}
+                        </div>
+
+                        <Slider
+                          value={[currentIdx]}
+                          min={0}
+                          max={steps.length - 1}
+                          step={1}
+                          onValueChange={(vals) => {
+                            const next = steps[vals[0]]
+                            if (next) setTextSize(next.key)
+                          }}
+                          className="w-full relative z-10"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setTextSize(steps[Math.min(steps.length - 1, currentIdx + 1)].key)}
+                        aria-label="Increase text size"
+                        className="text-xl font-black text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-colors px-1 leading-none cursor-pointer select-none"
+                      >
+                        A
+                      </button>
+                    </div>
+
+                    {/* Clickable Step Labels */}
+                    <div className="grid grid-cols-4 px-5 text-center">
+                      {steps.map((s) => {
+                        const isActive = s.key === textSize
+                        return (
+                          <button
+                            key={s.key}
+                            type="button"
+                            onClick={() => setTextSize(s.key)}
+                            className={`text-[11px] font-bold py-0.5 transition-colors cursor-pointer ${
+                              isActive
+                                ? 'text-[#ff4b3e] dark:text-[#ff6b60] font-extrabold'
+                                : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
+                            }`}
+                          >
+                            {s.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Animated Live Reading Preview */}
+                  <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 min-h-[54px] flex items-center overflow-hidden">
+                    <motion.p
+                      animate={{ fontSize: `${activeStep.previewPx}px` }}
+                      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                      className="text-slate-700 dark:text-slate-200 font-semibold leading-snug"
+                    >
+                      Fire safety starts with comfortable reading.
+                    </motion.p>
+                  </div>
+                </div>
+              )
+            })()}
 
             {/* Reduce Motion */}
             <div
               onClick={() => toggleReduceMotion()}
-              className="flex items-center justify-between cursor-pointer py-1"
+              className="group flex items-center justify-between cursor-pointer py-1"
             >
               <div className="flex flex-col min-w-0 pr-2">
                 <span className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-white">
@@ -349,9 +437,7 @@ export function AccessibilityCenterModal({
                   Reduce decorative motion and animations to speed up performance
                 </span>
               </div>
-              <div className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${reduceMotion ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${reduceMotion ? 'translate-x-4' : 'translate-x-0'}`} />
-              </div>
+              <CupertinoToggle checked={reduceMotion} />
             </div>
           </div>
         </div>
