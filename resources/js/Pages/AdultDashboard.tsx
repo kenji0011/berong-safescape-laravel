@@ -616,7 +616,7 @@ const AdultPageClient = ({ initialBlogs, initialVideos }: AdultPageClientProps) 
                                             }
                                             className="outline-none block w-full group h-full"
                                         >
-                                            <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[1.75rem] overflow-hidden relative transition-[transform,box-shadow,border-color] duration-300 ease-out border-[2px] border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] group-.5 group-hover:border-orange-500/35 group-hover:shadow-[0_14px_32px_rgba(0,0,0,0.1)] dark:group-hover:shadow-[0_14px_32px_rgba(249,115,22,0.14)] group-active:translate-y-0">
+                                            <div className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[1.75rem] overflow-hidden relative transition-[transform,box-shadow,border-color] duration-300 ease-out border-[2px] border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] group-hover:border-orange-500/35 group-hover:shadow-[0_14px_32px_rgba(0,0,0,0.1)] dark:group-hover:shadow-[0_14px_32px_rgba(249,115,22,0.14)] group-active:translate-y-0">
                                                 {/* Image Section */}
                                                 <div className="relative h-44 sm:h-52 shrink-0 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
                                                     <img

@@ -255,7 +255,7 @@ class WebPageController extends Controller
                     ->select('id', 'title', 'excerpt', 'content', 'imageUrl', 'category', 'authorId', 'created_at', 'order')
                     ->orderBy('order', 'asc')
                     ->orderBy('created_at', 'desc')
-                    ->take(12)
+                    ->take(24)
                     ->get();
             }),
             'initialVideos' => Inertia::defer(fn () => Cache::remember('videos_active_adult', now()->addHours(6), function () {

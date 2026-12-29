@@ -219,3 +219,90 @@ Artisan::command('images:optimize-uploads {--max-width=1600} {--quality=80} {--d
     return 0;
 })->purpose('Resize and WebP-compress uploaded images in storage/app/public/uploads and update DB references');
 
+Artisan::command('content:restore-bfp-articles', function () {
+    $author = \App\Models\User::where('role', 'admin')->orderBy('id')->first()
+        ?? \App\Models\User::orderBy('id')->first();
+
+    if (!$author) {
+        $this->error('No user found in the database to assign as article author.');
+        return 1;
+    }
+
+    $articles = [
+        [
+            'title' => '𝐅𝐢𝐫𝐞 𝐒𝐚𝐟𝐞𝐭𝐲 𝐓𝐢𝐩𝐬 𝐨𝐟 𝐭𝐡𝐞 𝐃𝐚𝐲',
+            'excerpt' => '𝐅𝐢𝐫𝐞 𝐒𝐚𝐟𝐞𝐭𝐲 𝐓𝐢𝐩𝐬 𝐨𝐟 𝐭𝐡𝐞 𝐃𝐚𝐲',
+            'content' => "Fire safety at school means knowing how to prevent fires and what to do if one happens. Everyone should help keep classrooms, hallways, and exits free of clutter and flammable things, and make sure fire alarms and extinguishers work properly.\nStudents and staff should learn where the exits are and practice fire drills so they know how to leave the building calmly and safely when the alarm rings. It’s also important to avoid playing with matches or lighters and to follow school rules about fire hazards.\nBy paying attention, practicing drills, and staying calm, the whole school community can stay safer in case of a fire.",
+            'imageUrl' => '/images/articles/bfp-fire-safety-tips-school.jpg',
+            'category' => 'adult',
+        ],
+        [
+            'title' => '𝐍𝐞𝐰 𝐘𝐞𝐚𝐫 𝐅𝐢𝐫𝐞 𝐒𝐚𝐟𝐞𝐭𝐲 𝐑𝐞𝐦𝐢𝐧𝐝𝐞𝐫',
+            'excerpt' => '𝐍𝐞𝐰 𝐘𝐞𝐚𝐫 𝐅𝐢𝐫𝐞 𝐒𝐚𝐟𝐞𝐭𝐲 𝐑𝐞𝐦𝐢𝐧𝐝𝐞𝐫',
+            'content' => "As we celebrate the New Year, let’s keep everyone safe:\n- Obey all laws regarding the use of fireworks\n- Never allow children to hold or play with fireworks\n- Keep a bucket of water and/or hose nearby\n- Do not attempt to re-light a firecracker that does immediately fire\n- Soak used and unused fireworks in water before throwing them away\nCelebrate smart., Celebrate safe!\nA safe New Year is a happy New Year! 🎉",
+            'imageUrl' => '/images/articles/bfp-new-year-fire-safety-reminder.jpg',
+            'category' => 'adult',
+        ],
+        [
+            'title' => '𝐅𝐢𝐫𝐞 𝐒𝐚𝐟𝐞𝐭𝐲 𝐓𝐢𝐩s 𝐨𝐟 𝐭𝐡𝐞 𝐃𝐚𝐲',
+            'excerpt' => '𝐅𝐢𝐫𝐞 𝐒𝐚𝐟𝐞𝐭𝐲 𝐓𝐢𝐩s 𝐨𝐟 𝐭𝐡𝐞 𝐃𝐚𝐲',
+            'content' => 'To minimize risks while celebrating New Year, stay sober or designate a driver, avoid fireworks and guns by leaving them to professionals, steer clear of crowded or poorly lit areas, and keep emergency contacts handy on your phone.',
+            'imageUrl' => '/images/articles/bfp-fire-safety-tips-new-year.jpg',
+            'category' => 'adult',
+        ],
+        [
+            'title' => 'PUBLIC REMINDER',
+            'excerpt' => 'PUBLIC REMINDER',
+            'content' => "📢 PUBLIC REMINDER – 𝐑𝐄𝐏𝐔𝐁𝐋𝐈𝐂 𝐀𝐂𝐓 𝐍𝐎. 𝟕𝟏𝟖𝟑\n(Act Regulating the Sale, Manufacture, Distribution, and Use of Firecrackers and Other Pyrotechnic Devices)\nIn line with Republic Act No. 7183, the manufacture, sale, distribution, and use of firecrackers and other pyrotechnic devices in the Philippines is regulated to promote public safety and order.\n🔥 Important Reminders for the Public:\n✅ Only licensed manufacturers are allowed to make, sell, or distribute firecrackers and pyrotechnic devices.\n❌ Unauthorized production, sale, distribution, or use of prohibited or unlicensed firecrackers is unlawful and dangerous.\n⚖️ Violations can result in penalties, which may include fines, imprisonment, and confiscation of illegal products.\n👮‍♂️ If you have information about illegal activities involving firecrackers or unsafe pyrotechnic devices, please contact your local authorities immediately.\nLet’s work together to keep our community safe and responsible, especially during holidays and celebrations. 🎇",
+            'imageUrl' => '/images/articles/bfp-public-reminder-ra7183.jpg',
+            'category' => 'adult',
+        ],
+        [
+            'title' => 'Mga bawal na paputok',
+            'excerpt' => 'Mga bawal na paputok',
+            'content' => 'TINGNAN: Narito ang listahan ng mga ipinagbabawal na uri ng paputok, alinsunod sa Republic Act No. 7183. Paalala mula sa Bureau of Fire Protection CALABARZON na maging responsable sa pagdiriwang ng Bagong Taon at sundin ang mga alituntunin upang maiwasan ang anumang sunog at iba pang aksidente.',
+            'imageUrl' => '/images/articles/bfp-mga-bawal-na-paputok.jpg',
+            'category' => 'adult',
+        ],
+        [
+            'title' => 'BFP Uniform Endorsement Ban: Upholding Public Service Integrity',
+            'excerpt' => 'PAALALA: Mahigpit na ipinagbabawal ang paggamit ng uniporme o anumang pagkakakilanlan ng Bureau of Fire Protection sa pag-eendorso ng mga produkto o brand lalo na sa mga social media platform.',
+            'content' => "𝗔𝗻𝗴 𝗻𝗮𝘀𝗮𝗯𝗶𝗻𝗴 𝗴𝗮𝘄𝗮𝗶𝗻 𝗮𝘆 𝗽𝗮𝗴𝗹𝗮𝗯𝗮𝗴 𝘀𝗮 𝗥𝗲𝗽𝘂𝗯𝗹𝗶𝗰 𝗔𝗰𝘁 𝗡𝗼. 𝟲𝟳𝟭𝟯 𝗼 𝗮𝗻𝗴 𝗖𝗼𝗱𝗲 𝗼𝗳 𝗖𝗼𝗻𝗱𝘂𝗰𝘁 𝗮𝗻𝗱 𝗘𝘁𝗵𝗶𝗰𝗮𝗹 𝗦𝘁𝗮𝗻𝗱𝗮𝗿𝗱𝘀 𝗳𝗼𝗿 𝗣𝘂𝗯𝗹𝗶𝗰 𝗢𝗳𝗳𝗶𝗰𝗶𝗮𝗹𝘀 𝗮𝗻𝗱 𝗘𝗺𝗽𝗹𝗼𝘆𝗲𝗲𝘀 𝗮𝘁 𝗶𝘁𝗶𝗻𝘂𝘁𝘂𝗿𝗶𝗻𝗴 𝗻𝗮 𝗖𝗼𝗻𝗱𝘂𝗰𝘁 𝗣𝗿𝗲𝗷𝘂𝗱𝗶𝗰𝗶𝗮𝗹 𝘁𝗼 𝘁𝗵𝗲 𝗕𝗲𝘀𝘁 𝗜𝗻𝘁𝗲𝗿𝗲𝘀𝘁 𝗼𝗳 𝘁𝗵𝗲 𝗦𝗲𝗿𝘃𝗶𝗰𝗲 𝗻𝗮 𝗺𝗮𝘆 𝗸𝗮𝘂𝗸𝘂𝗹𝗮𝗻𝗴 𝗮𝗱𝗺𝗶𝗻𝗶𝘀𝘁𝗿𝗮𝘁𝗶𝗯𝗼𝗻𝗴 𝗽𝗮𝗻𝗮𝗻𝗮𝗴𝘂𝘁𝗮𝗻.\nInaanyayahan ang lahat na sumunod sa umiiral na mga batas at panuntunan upang mapanatili ang integridad at propesyonalismo ng serbisyo publiko.",
+            'imageUrl' => '/images/articles/bfp-uniform-endorsement-ban.jpg',
+            'category' => 'adult',
+        ],
+    ];
+
+    $nextOrder = ((int) \App\Models\BlogPost::max('order')) + 1;
+    $rows = [];
+    $restored = 0;
+
+    foreach ($articles as $data) {
+        $existing = \App\Models\BlogPost::where('title', $data['title'])->first();
+        if ($existing) {
+            $rows[] = [$existing->id, $existing->title, 'Already exists (skipped)'];
+            continue;
+        }
+
+        $post = \App\Models\BlogPost::create([
+            'title' => $data['title'],
+            'excerpt' => $data['excerpt'],
+            'content' => $data['content'],
+            'imageUrl' => $data['imageUrl'],
+            'category' => $data['category'],
+            'authorId' => $author->id,
+            'isPublished' => true,
+            'order' => $nextOrder++,
+        ]);
+
+        $restored++;
+        $rows[] = [$post->id, $post->title, 'Restored'];
+    }
+
+    \App\Models\BlogPost::clearCache();
+    $this->table(['ID', 'Title', 'Status'], $rows);
+    $this->info("Done! Restored {$restored} article(s). Total published articles: " . \App\Models\BlogPost::where('isPublished', true)->count());
+
+    return 0;
+})->purpose('Safely restore the 6 BFP Sta. Cruz adult articles without touching existing posts');
+
