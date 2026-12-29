@@ -4,35 +4,35 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Base colors - Flat and clean */
-  --background: oklch(0.99 0.005 240);
+  /* Warm Paper Off-White Light Mode (gentler on eyes, matches Berong's warm palette) */
+  --background: #f7f5f0;
   --foreground: oklch(0.15 0.02 240);
 
-  /* Card colors - Flat white */
-  --card: oklch(1 0 0);
+  /* Card colors - Soft Warm Off-White */
+  --card: #fffdf9;
   --card-foreground: oklch(0.15 0.02 240);
 
-  --popover: oklch(1 0 0);
+  --popover: #fffdf9;
   --popover-foreground: oklch(0.15 0.02 240);
 
   /* Primary - The Single Accent Color (BFP Red) */
   --primary: oklch(0.55 0.22 25);
   --primary-foreground: oklch(1 0 0);
 
-  /* Secondary/Accent - Flattened to neutral or primary */
-  --secondary: oklch(0.92 0.01 240);
+  /* Secondary/Accent - Soft Warm Neutral */
+  --secondary: #efeae1;
   --secondary-foreground: oklch(0.15 0.02 240);
-  --accent: oklch(0.92 0.01 240);
+  --accent: #efeae1;
   --accent-foreground: oklch(0.15 0.02 240);
 
-  --muted: oklch(0.95 0.005 240);
+  --muted: #f2efe9;
   --muted-foreground: oklch(0.4 0.02 240);
 
   --destructive: oklch(0.55 0.25 27);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.9 0.01 240);
-  --input: oklch(0.9 0.01 240);
+  --border: #e6e1d6;
+  --input: #e6e1d6;
   --ring: oklch(0.55 0.22 25);
 
   --chart-1: oklch(0.55 0.22 25);
@@ -43,13 +43,13 @@
 
   --radius: 0.5rem;
 
-  --sidebar: oklch(0.98 0.005 240);
+  --sidebar: #f7f5f0;
   --sidebar-foreground: oklch(0.15 0.02 240);
   --sidebar-primary: oklch(0.55 0.22 25);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.95 0.005 240);
+  --sidebar-accent: #efeae1;
   --sidebar-accent-foreground: oklch(0.15 0.02 240);
-  --sidebar-border: oklch(0.9 0.01 240);
+  --sidebar-border: #e6e1d6;
   --sidebar-ring: oklch(0.55 0.22 25);
 }
 
@@ -157,6 +157,36 @@
     padding-right: 0 !important;
     margin-right: 0 !important;
   }
+}
+
+/* ============================================
+   WARM PAPER OFF-WHITE LIGHT MODE (Site-Wide)
+   Uses :where(html:not(.dark)) so specificity
+   matches Tailwind utilities (0,1,0) — never
+   blocks hover/active states or Dark Mode.
+   ============================================ */
+:where(html:not(.dark)) .bg-white {
+  background-color: #fffdf9;
+}
+
+:where(html:not(.dark)) .bg-slate-50,
+:where(html:not(.dark)) .bg-gray-50 {
+  background-color: #f7f5f0;
+}
+
+:where(html:not(.dark)) .bg-slate-100,
+:where(html:not(.dark)) .bg-gray-100 {
+  background-color: #efeae1;
+}
+
+:where(html:not(.dark)) .border-slate-200,
+:where(html:not(.dark)) .border-gray-200 {
+  border-color: #e6e1d6;
+}
+
+:where(html:not(.dark)) .border-slate-100,
+:where(html:not(.dark)) .border-gray-100 {
+  border-color: #eee9df;
 }
 
 /* Unlayered root scroll lock so nothing in any layer can override it */
@@ -478,7 +508,7 @@ html.nav-hidden:not(.module-focus-mode) .ss-sub-header {
 
 /* Dotted background pattern for Focus Mode accessibility */
 .ss-dotted-grid {
-  background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px) !important;
+  background-image: radial-gradient(#dfd9cc 1.2px, transparent 1.2px) !important;
   background-size: 16px 16px !important;
 }
 .dark .ss-dotted-grid {

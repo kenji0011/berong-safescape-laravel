@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from "react"
-import { Shield, Trophy, ArrowLeft } from "lucide-react"
+import { Shield, Trophy, Award, ThumbsUp, ArrowLeft, RotateCcw, Lightbulb } from "lucide-react"
 import { Link, router } from '@inertiajs/react'
 import axios from "axios"
 import { cn } from "@/lib/utils"
+import { DoneBadge } from "@/Components/Kids/KidsModuleShell"
 
 export interface AdaptiveQuizProps {
   moduleNumber: number
@@ -54,6 +55,27 @@ export function AdaptiveQuiz({
   // Fetch Adaptive Quiz Questions
   // If quiz was already passed and we have saved questions, use those for review.
   // Otherwise fetch new questions from the API for a fresh quiz attempt.
+  const fetchFreshQuestions = () => {
+    setQuizLoading(true)
+    axios.get(`/api/kids/adaptive-quiz/${moduleNumber}`).then(res => {
+      if (res.data?.questions) {
+        const formatted = res.data.questions.map((q: any) => ({
+          q: q.text,
+          options: q.options,
+          correct: q.correctAnswer,
+          explanation: q.explanation || ""
+        }))
+        setQuizQuestions(formatted)
+        setPredictedDifficulty(res.data.predictedDifficulty)
+        setQuizAnswers(new Array(formatted.length).fill(null))
+      }
+    }).catch((e) => {
+      console.error("Failed to load adaptive quiz", e)
+    }).finally(() => {
+      setQuizLoading(false)
+    })
+  }
+
   useEffect(() => {
     if (initialQuizPassed && initialQuizQuestions && initialQuizQuestions.length > 0) {
       // Use saved questions for review mode (they match the saved answers)
@@ -67,7 +89,8 @@ export function AdaptiveQuiz({
         const formatted = res.data.questions.map((q: any) => ({
           q: q.text,
           options: q.options,
-          correct: q.correctAnswer
+          correct: q.correctAnswer,
+          explanation: q.explanation || ""
         }))
         setQuizQuestions(formatted)
         setPredictedDifficulty(res.data.predictedDifficulty)
@@ -82,6 +105,18 @@ export function AdaptiveQuiz({
       setQuizLoading(false)
     })
   }, [moduleNumber])
+
+  const handleRetryQuiz = () => {
+    setReviewMode(false)
+    setQuizSubmitted(false)
+    setQuizPassed(false)
+    setQuizStarted(true)
+    setLoadedScore(null)
+    fetchFreshQuestions()
+    setTimeout(() => {
+      quizSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }, 100)
+  }
 
   const handleToggleReview = () => {
     const nextMode = !reviewMode
@@ -158,7 +193,8 @@ export function AdaptiveQuiz({
 
     if (pct >= 1) {
       return {
-        icon: "🏆",
+        Icon: Trophy,
+        iconBox: "bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-500 dark:text-amber-400",
         title: "Fire Safety Champion!",
         titleColor: "text-yellow-500 dark:text-yellow-400",
         pillStyles: "border-yellow-500/30 bg-gradient-to-br from-yellow-500/10 to-amber-500/10 text-yellow-600 dark:text-yellow-400 shadow-[0_8px_32px_rgba(234,179,8,0.12)]",
@@ -166,7 +202,8 @@ export function AdaptiveQuiz({
       }
     } else if (pct >= 0.6) {
       return {
-        icon: "🎉",
+        Icon: Award,
+        iconBox: "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400",
         title: moduleNumber === 5 ? "Final Exam Passed!" : "Fire Safety Certified!",
         titleColor: "text-green-500 dark:text-green-400",
         pillStyles: "border-green-500/30 bg-gradient-to-br from-green-500/10 to-emerald-500/10 text-green-600 dark:text-green-400 shadow-[0_8px_32px_rgba(34,197,94,0.12)]",
@@ -174,7 +211,8 @@ export function AdaptiveQuiz({
       }
     } else if (pct > 0) {
       return {
-        icon: "👍",
+        Icon: ThumbsUp,
+        iconBox: "bg-orange-50 dark:bg-orange-500/15 border-orange-200 dark:border-orange-500/30 text-orange-500 dark:text-orange-400",
         title: "Great Effort!",
         titleColor: "text-orange-500 dark:text-orange-400",
         pillStyles: "border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-amber-500/10 text-orange-600 dark:text-orange-400 shadow-[0_8px_32px_rgba(249,115,22,0.12)]",
@@ -182,7 +220,8 @@ export function AdaptiveQuiz({
       }
     } else {
       return {
-        icon: "💡",
+        Icon: Lightbulb,
+        iconBox: "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400",
         title: "Keep Learning!",
         titleColor: "text-slate-500 dark:text-slate-400",
         pillStyles: "border-slate-500/30 bg-gradient-to-br from-slate-500/10 to-gray-500/10 text-slate-600 dark:text-slate-400 shadow-[0_8px_32px_rgba(100,116,139,0.12)]",
@@ -193,29 +232,29 @@ export function AdaptiveQuiz({
 
   return (
     <section ref={quizSectionRef} className={cn(
-      "relative rounded-[2rem] border-[4px] shadow-sm transition-all duration-500 overflow-hidden",
+      "relative rounded-3xl border-[3px] border-[#e6e1d6] dark:border-slate-700/80 shadow-[0_8px_0_#d6cfc2] dark:shadow-[0_8px_0_#1e293b] transition-all duration-500 overflow-hidden bg-[#fffdf9] dark:bg-slate-900",
       quizPassed
-        ? "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800/80 p-8 sm:p-14 text-center"
-        : "bg-yellow-50 dark:bg-yellow-950/20 border-yellow-300 dark:border-yellow-900/30 p-5 sm:p-8 md:p-12",
+        ? "p-6 sm:p-8 text-center"
+        : "p-5 sm:p-6 md:p-8",
       isLocked && "pointer-events-none select-none"
     )}>
       {isLocked && (
-        <div className="absolute inset-0 rounded-[2rem] bg-slate-950/40 dark:bg-slate-950/60 backdrop-blur-[3px] flex items-center justify-center z-20 transition-all duration-300 p-4 sm:p-8">
-          <p className="text-amber-600 dark:text-amber-400 font-black text-sm sm:text-base md:text-lg bg-white dark:bg-slate-800 px-6 py-3.5 sm:px-8 sm:py-4 rounded-full sm:rounded-3xl border-[3px] border-amber-500 shadow-2xl text-center max-w-[95%] transition-all">
+        <div className="absolute inset-0 rounded-3xl bg-slate-950/35 dark:bg-slate-950/60 backdrop-blur-[3px] flex items-center justify-center z-20 transition-all duration-300 p-4 sm:p-8">
+          <p className="text-amber-700 dark:text-amber-300 font-extrabold text-sm sm:text-base bg-white dark:bg-slate-800 px-6 py-3 rounded-2xl border-2 border-amber-400 shadow-xl text-center max-w-[92%] transition-all">
             {lockMessage}
           </p>
         </div>
       )}
 
-      <div className={cn("transition-all duration-500", isLocked && "opacity-20 blur-[1px]")}>
+      {quizPassed && !isLocked && (
+        <DoneBadge className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10" />
+      )}
+
+      <div className={cn("transition-all duration-500", isLocked && "opacity-25 blur-[1px]")}>
         {/* Header */}
         {!(quizPassed && !reviewMode) && (
-          <div className="text-center mb-6 sm:mb-10">
-            <h2 className={cn(
-              "text-xl sm:text-2xl md:text-3xl font-black mb-2 sm:mb-3 drop-shadow-sm transition-colors",
-              quizPassed ? "text-green-400" : "text-yellow-900 dark:text-yellow-300"
-            )}>
-              <Trophy className="h-6 w-6 sm:h-7 sm:w-7 inline-block mr-2 -mt-1" />
+          <div className="text-center mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white transition-colors">
               Fire Safety Certification
             </h2>
           </div>
@@ -268,6 +307,17 @@ export function AdaptiveQuiz({
                     )
                   })}
                 </div>
+                {question.explanation && (
+                  <div className="mt-3 sm:mt-4 p-3 sm:p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-200 dark:border-amber-900/40 text-left flex items-start gap-2.5">
+                    <Lightbulb className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 shrink-0 mt-0.5" />
+                    <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <span className="text-amber-700 dark:text-amber-400 font-black uppercase tracking-wider text-[10px] sm:text-xs block mb-0.5">
+                        Why?
+                      </span>
+                      {question.explanation}
+                    </p>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -279,8 +329,8 @@ export function AdaptiveQuiz({
             ref={resultCardRef}
             className="w-full text-center max-w-xl mx-auto transition-colors"
           >
-            <div className="text-5xl sm:text-7xl mb-5" style={{ filter: 'drop-shadow(0 10px 8px rgba(0,0,0,0.2))' }}>
-              {resultDetails.icon}
+            <div className={cn("w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 mx-auto mb-5 flex items-center justify-center shadow-sm", resultDetails.iconBox)}>
+              <resultDetails.Icon className="h-8 w-8 sm:h-10 sm:w-10" strokeWidth={2.2} />
             </div>
             <h3 className={cn("text-2xl sm:text-[2.75rem] font-black mb-2 uppercase leading-none tracking-tight", resultDetails.titleColor)}>
               {resultDetails.title}
@@ -300,17 +350,26 @@ export function AdaptiveQuiz({
             <p className="text-slate-600 dark:text-slate-400 font-semibold text-base sm:text-lg mb-8 sm:mb-10">
               {resultDetails.desc}
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-5">
+            <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">
               <button
                 onClick={handleToggleReview}
-                className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-black px-6 sm:px-8 py-3 sm:py-4 rounded-[1.25rem] border-b-[5px] border-slate-300 dark:border-slate-950 active:border-b-[1px] active:mt-[4px] transition-all uppercase tracking-wider text-sm min-w-[210px] flex items-center justify-center gap-2"
+                className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-black px-6 sm:px-8 py-3 sm:py-4 rounded-[1.25rem] border-b-[5px] border-slate-300 dark:border-slate-950 active:border-b-[1px] active:mt-[4px] transition-all uppercase tracking-wider text-sm min-w-[190px] flex items-center justify-center gap-2"
               >
                 {reviewMode ? "Hide Answers" : "Review Answers"}
               </button>
+              {(displayScore ?? 0) < (quizQuestions.length || 5) && (
+                <button
+                  onClick={handleRetryQuiz}
+                  className="bg-blue-500 hover:bg-blue-400 text-white font-black px-6 sm:px-8 py-3 sm:py-4 rounded-[1.25rem] border-b-[5px] border-blue-700 active:border-b-[1px] active:mt-[4px] transition-all uppercase tracking-wider text-sm min-w-[190px] flex items-center justify-center gap-2"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Try Again
+                </button>
+              )}
               {nextModuleUrl && (
                 <Link
                   href={nextModuleUrl}
-                  className="bg-amber-500 hover:bg-amber-400 text-white font-black px-6 sm:px-8 py-3 sm:py-4 rounded-[1.25rem] border-b-[5px] border-amber-700 active:border-b-[1px] active:mt-[4px] transition-all uppercase tracking-wider text-sm flex items-center justify-center gap-2 min-w-[210px]"
+                  className="bg-amber-500 hover:bg-amber-400 text-white font-black px-6 sm:px-8 py-3 sm:py-4 rounded-[1.25rem] border-b-[5px] border-amber-700 active:border-b-[1px] active:mt-[4px] transition-all uppercase tracking-wider text-sm flex items-center justify-center gap-2 min-w-[190px]"
                 >
                   {nextModuleText}
                   <ArrowLeft className="h-4 w-4 rotate-180" />
@@ -324,21 +383,16 @@ export function AdaptiveQuiz({
         {!quizPassed && (
           <div className="max-w-2xl mx-auto space-y-5 sm:space-y-6">
             {!quizStarted ? (
-              <div className="text-center p-8 sm:p-12 bg-white dark:bg-slate-900 rounded-3xl border-[3px] border-yellow-300 shadow-sm transition-colors animate-fade-in">
-                <h3 className="text-2xl sm:text-3xl font-black mb-4 text-slate-800 dark:text-white">Ready to test your knowledge?</h3>
-                <p className="mb-2 text-slate-600 dark:text-slate-400 font-bold text-sm sm:text-base">
+              <div className="text-center p-6 sm:p-10 bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 transition-colors animate-fade-in">
+                <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight mb-2 text-slate-900 dark:text-white">Ready to test your knowledge?</h3>
+                <p className="mb-6 text-slate-600 dark:text-slate-300 font-medium text-sm sm:text-base">
                   {isStandalone ? "Start the quiz when you're ready!" : "Review the module content above and start when you're ready!"}
                 </p>
-                {predictedDifficulty && (
-                  <p className="mb-8 text-indigo-500 dark:text-indigo-400 font-black text-sm">
-                    Quiz Ready!  
-                  </p>
-                )}
                 <button 
                   onClick={() => setQuizStarted(true)} 
                   disabled={quizLoading || quizQuestions.length === 0}
-                  className="font-black px-8 sm:px-10 py-3 sm:py-4 rounded-full bg-yellow-400 text-red-600 shadow-[0_4px_0_#b45309] hover:-translate-y-0.5 active:translate-y-1 active:shadow-none transition-all uppercase tracking-wide text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed">
-                  {quizLoading ? 'Loading AI Questions...' : 'Start Quiz'}
+                  className="font-extrabold px-8 sm:px-10 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_3px_0_#b45309] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none transition-all text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                  {quizLoading ? 'Loading Questions...' : 'Start Quiz'}
                 </button>
               </div>
             ) : (
@@ -346,9 +400,9 @@ export function AdaptiveQuiz({
                 {quizQuestions.map((question, qIdx) => (
                   <div
                     key={qIdx}
-                    className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-[3px] border-yellow-200 dark:border-yellow-900/30 shadow-sm transition-colors"
+                    className="bg-slate-50/70 dark:bg-slate-800/40 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 transition-colors"
                   >
-                    <h3 className="text-slate-800 dark:text-white font-black mb-3 sm:mb-4 text-sm sm:text-lg transition-colors">
+                    <h3 className="text-slate-900 dark:text-white font-extrabold mb-3.5 text-[15px] sm:text-lg leading-snug transition-colors">
                       {qIdx + 1}. {question.q}
                     </h3>
                     <div className="grid grid-cols-1 gap-2 sm:gap-3">
@@ -407,7 +461,7 @@ export function AdaptiveQuiz({
                   ) : (
                     <div className="text-center space-y-4">
                       <p className="text-lg sm:text-xl font-black text-[#ff4b3e]">
-                        You scored {quizScore}/5.
+                        You scored {quizScore}/{quizQuestions.length || 5}.
                       </p>
                     </div>
                   )}

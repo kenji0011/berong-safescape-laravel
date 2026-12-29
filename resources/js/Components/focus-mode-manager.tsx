@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react"
 import { usePage } from "@inertiajs/react"
-import { Shield, Volume2, VolumeX, Sun, Moon } from "lucide-react"
+import { Shield, Volume2, VolumeX, Sun, Moon, BellOff, Maximize2, EyeOff, X } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { cn } from "@/lib/utils"
 import { useSettings } from "@/lib/settings-context"
@@ -315,8 +315,7 @@ export function FocusModeManager() {
       {/* Focus Control Panel */}
       {moduleFocusMode && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[40] flex items-center justify-center gap-3 sm:gap-6 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-[0_15px_35px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] px-4 sm:px-8 py-3.5 sm:py-4 rounded-2xl sm:rounded-3xl w-max max-w-[95vw] text-slate-800 dark:text-white animate-in slide-in-from-bottom-6 duration-300 transition-all">
-          <div className="flex items-center gap-1.5 sm:gap-2 pr-3 sm:pr-5 border-r border-slate-200 dark:border-slate-800 shrink-0">
-            <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <div className="flex items-center pr-3 sm:pr-5 border-r border-slate-200 dark:border-slate-800 shrink-0">
             <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 whitespace-nowrap">Focus Mode</span>
           </div>
           
@@ -360,38 +359,59 @@ export function FocusModeManager() {
         </div>
       )}
 
-      {/* Slide-in DND Notification */}
+      {/* Slide-in Focus Mode Notification */}
       <AnimatePresence>
         {showDNDNotification && (
-          <motion.div 
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 100 }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className="fixed top-6 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:top-8 sm:right-8 z-[250] w-[90vw] max-w-[340px] sm:w-[420px] sm:max-w-none bg-white/95 dark:bg-slate-950/95 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-2xl p-4 sm:p-6 text-slate-800 dark:text-white"
+          <motion.div
+            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className="fixed top-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:top-6 sm:right-6 z-[250] w-[90vw] max-w-[340px] sm:w-[356px] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-900/10 dark:shadow-black/40 p-4 text-slate-800 dark:text-white"
           >
-            <div className="flex items-center gap-3.5">
-              <div className="h-10 w-10 sm:h-12 sm:w-12 bg-white rounded-xl border border-emerald-200 dark:border-slate-800 flex items-center justify-center shrink-0">
-                <img src="/berong_pr.webp" alt="Berong" className="w-8 h-8 sm:w-10 sm:h-10 object-contain drop-shadow" />
+            <div className="flex items-start gap-3">
+              <div className="h-11 w-11 rounded-full bg-amber-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
+                <img src="/berong_pr.webp" alt="Berong" className="w-9 h-9 object-contain" />
               </div>
-              <div className="flex-1">
-                <h4 className="text-xs sm:text-sm font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 leading-tight">Focus Protocol Active</h4>
-                <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-300 font-bold leading-normal mt-0.5">Do Not Disturb mode initialized.</p>
+
+              <div className="flex-1 min-w-0 pt-0.5">
+                <h4 className="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
+                  Focus Mode On
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-snug mt-0.5">
+                  Distractions are tucked away so you can learn.
+                </p>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setShowDNDNotification(false)}
+                aria-label="Dismiss notification"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div className="mt-4 space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3.5">
-              <div className="flex items-center justify-between text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <span>🔇 All Notification previews</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-black">MUTED</span>
-              </div>
-              <div className="flex items-center justify-between text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <span>🖥️ Layout Immersion</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-black">FULLSCREEN</span>
-              </div>
-              <div className="flex items-center justify-between text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <span>🧭 Dashboard Widgets</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-black">HIDDEN</span>
-              </div>
+
+            <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              {[
+                { icon: BellOff, label: "Notifications", value: "Muted" },
+                { icon: Maximize2, label: "Screen View", value: "Fullscreen" },
+                { icon: EyeOff, label: "Side Widgets", value: "Hidden" },
+              ].map((row) => {
+                const Icon = row.icon
+                return (
+                  <div key={row.label} className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300 font-semibold">
+                      <Icon className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                      {row.label}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold">
+                      {row.value}
+                    </span>
+                  </div>
+                )
+              })}
             </div>
           </motion.div>
         )}

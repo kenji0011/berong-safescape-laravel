@@ -61,25 +61,28 @@ class KidsController extends Controller
                         $cardsCompleted = isset($sections['cardsCompleted']) && is_array($sections['cardsCompleted'])
                             ? count(array_filter($sections['cardsCompleted']))
                             : (!empty($sections['allCardsCompleted']) ? 5 : 0);
-                            
-                        $tfCompleted = isset($sections['tfAnswers']) && is_array($sections['tfAnswers'])
-                            ? count(array_filter($sections['tfAnswers'], function($val) { return $val !== null && $val !== ''; }))
-                            : (!empty($sections['finalCheckPassed']) ? 5 : 0);
-                            
-                        $percent = ($cardsCompleted + $tfCompleted) * 10;
-                        $sectionProgress = $isCompleted ? 100 : min(max($percent, 0), 100);
+
+                        $quizDone = (!empty($sections['quizPassed']) || !empty($sections['finalCheckPassed'])) ? 1 : 0;
+                        $sectionProgress = $isCompleted ? 100 : (int) round((($cardsCompleted + $quizDone) / 6) * 100);
                     } else {
                         $moduleKeys = [
-                            1 => ['videoWatched', 'section1Read', 'section2Read', 'section3Read', 'elementMixerCompleted', 'quizPassed'],
+                            1 => ['videoWatched', 'section1Read', 'section2Read', 'section3Read', 'section4Read', 'elementMixerCompleted', 'quizPassed'],
                             2 => ['videoWatched', 'soundDetectivePassed', 'networkMapViewed', 'rhythmGameCompleted', 'safeMeetingPlaceRead', 'quizPassed'],
                             3 => ['videoWatched', 'scannerInteracted', 'twoWaysOutRead', 'labyrinthEscaped', 'integrityPassed', 'quizPassed'],
-                            5 => ['videoWatched', 'sdrCompleted', 'sdrTrapCompleted', 'hazardHuntCompleted', 'finalExamPassed'],
+                            5 => ['videoWatched', 'sdrCompleted', 'sdrTrapCompleted', 'hazardHuntCompleted', 'quizPassed'],
                         ];
                         
                         if (isset($moduleKeys[$module->dayNumber])) {
                             $keys = $moduleKeys[$module->dayNumber];
                             $completedSections = 0;
                             foreach ($keys as $key) {
+                                if ($module->dayNumber == 5 && $key === 'quizPassed') {
+                                    $passedVal = $sections['quizPassed'] ?? $sections['finalExamPassed'] ?? false;
+                                    if ($passedVal === true || $passedVal === 'true' || $passedVal === 1 || $passedVal === '1') {
+                                        $completedSections++;
+                                    }
+                                    continue;
+                                }
                                 if (isset($sections[$key]) && ($sections[$key] === true || $sections[$key] === 'true' || $sections[$key] === 1 || $sections[$key] === '1')) {
                                     $completedSections++;
                                 }

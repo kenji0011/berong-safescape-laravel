@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import {
   User, Key, CheckCircle, AlertCircle, Eye, EyeOff, Loader2,
   Trophy, BookOpen, ArrowUpRight, Minus, Lock, Check, Shield,
-  Camera, Mail, Award, Calendar
+  Camera, Mail, Award, Calendar, X
 } from "lucide-react"
 import { ScoreGauge } from "@/Components/score-gauge"
 import { ScoreCardsSkeleton } from "@/Components/dashboard-skeletons"
@@ -361,7 +361,7 @@ export default function ProfilePage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[104px] sm:pt-[120px] pb-8 relative z-10">
         {/* Background Layer with Dotted Pattern */}
-        <div className="fixed inset-0 pointer-events-none transition-colors duration-500 bg-white dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]" />
+        <div className="fixed inset-0 pointer-events-none transition-colors duration-500 bg-[#f7f5f0] dark:bg-slate-950 bg-[radial-gradient(#e5e0d6_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]" />
 
         {/* Header Cover Banner */}
         <div 
@@ -457,38 +457,52 @@ export default function ProfilePage() {
         </div>
 
         {/* Floating Feedback Notifications (Toasts) */}
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-3 w-[calc(100%-2rem)] max-w-md pointer-events-none">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-sm pointer-events-none">
           <AnimatePresence>
             {success && (
               <motion.div
-                initial={{ opacity: 0, y: 50, scale: 0.9 }}
+                key="profile-toast-success"
+                initial={{ opacity: 0, y: 24, scale: 0.94 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.9, transition: { duration: 0.2 } }}
-                className="bg-green-500 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-3 pointer-events-auto border-2 border-white dark:border-slate-800"
+                exit={{ opacity: 0, y: 12, scale: 0.95, transition: { duration: 0.16 } }}
+                transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                className="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-900 dark:text-white px-4 py-3 rounded-2xl shadow-xl shadow-slate-900/10 dark:shadow-black/40 border border-slate-200/90 dark:border-slate-800 flex items-center gap-3 pointer-events-auto"
               >
-                <div className="bg-white/20 p-1.5 rounded-lg">
-                  <CheckCircle className="h-5 w-5" />
+                <div className="h-8 w-8 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Check className="h-4 w-4 stroke-[3]" />
                 </div>
-                <p className="font-black text-sm uppercase tracking-wider">{success}</p>
+                <p className="font-bold text-sm leading-snug flex-1">{success}</p>
+                <button
+                  type="button"
+                  onClick={() => setSuccess("")}
+                  aria-label="Dismiss notification"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </motion.div>
             )}
 
             {error && (
               <motion.div
-                initial={{ opacity: 0, y: 50, scale: 0.9 }}
+                key="profile-toast-error"
+                initial={{ opacity: 0, y: 24, scale: 0.94 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.9, transition: { duration: 0.2 } }}
-                className="bg-red-500 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-3 pointer-events-auto border-2 border-white dark:border-slate-800"
+                exit={{ opacity: 0, y: 12, scale: 0.95, transition: { duration: 0.16 } }}
+                transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                className="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-900 dark:text-white px-4 py-3 rounded-2xl shadow-xl shadow-slate-900/10 dark:shadow-black/40 border border-red-200/90 dark:border-red-900/60 flex items-center gap-3 pointer-events-auto"
               >
-                <div className="bg-white/20 p-1.5 rounded-lg">
-                  <AlertCircle className="h-5 w-5" />
+                <div className="h-8 w-8 rounded-full bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                  <AlertCircle className="h-4 w-4" />
                 </div>
-                <p className="font-black text-sm uppercase tracking-wider">{error}</p>
-                <button 
+                <p className="font-bold text-sm leading-snug flex-1">{error}</p>
+                <button
+                  type="button"
                   onClick={() => setError("")}
-                  className="ml-auto hover:bg-white/10 p-1 rounded-md transition-colors"
+                  aria-label="Dismiss error"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
                 >
-                  <Minus className="h-4 w-4" />
+                  <X className="h-4 w-4" />
                 </button>
               </motion.div>
             )}

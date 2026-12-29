@@ -301,7 +301,7 @@ const KidsDashboardPage = ({ modules, progress }: KidsPageProps) => {
     <div className="min-h-screen relative bg-background transition-colors duration-500">
       {/* Optimized Background */}
       {focusMode ? (
-        <div className="fixed top-0 left-0 w-full z-0 pointer-events-none transition-colors duration-500 bg-white dark:bg-slate-950 ss-dotted-grid" style={{ height: '100vh', minHeight: '100lvh' }} />
+        <div className="fixed top-0 left-0 w-full z-0 pointer-events-none transition-colors duration-500 bg-[#f7f5f0] dark:bg-slate-950 ss-dotted-grid" style={{ height: '100vh', minHeight: '100lvh' }} />
       ) : (
         <div className="fixed top-0 left-0 w-full z-0 pointer-events-none" style={{ height: '100vh', minHeight: '100lvh' }}>
           <img 

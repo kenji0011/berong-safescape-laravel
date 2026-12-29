@@ -1203,9 +1203,8 @@ export function Chatbot() {
                   </div>
                 ) : Object.keys(quickQuestions).length > 0 && showQuickQuestions ? (
                   <div className="py-2 px-3 bg-gray-50 dark:bg-slate-950 border-b dark:border-slate-800 shrink-0">
-                    {/* Header with Icon */}
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                    {/* Header */}
+                    <div className="mb-2">
                       <h4 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                         Suggested Topics
                       </h4>

@@ -386,7 +386,7 @@ export function Navigation() {
                       style={{
                         viewTransitionName: isNavigatingToProfile ? 'profile-avatar-morph' : 'none'
                       }}
-                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#facc15] border-[3px] border-white text-slate-900 shadow-[0_4px_0_#ca8a04] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#ca8a04] active:translate-y-1 active:scale-90 active:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer"
+                      className="flex items-center justify-center p-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#facc15] border-[3px] border-white text-white shadow-[0_4px_0_#ca8a04] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#ca8a04] active:translate-y-1 active:scale-90 active:shadow-none transition-all duration-200 active:duration-75 outline-none cursor-pointer"
                     >
                       <User className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
                     </Link>
@@ -672,7 +672,7 @@ export function Navigation() {
                         }}
                         className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-yellow-400 border-[3px] border-white flex items-center justify-center shadow-[0_3px_0_#b45309] md:hover:-translate-y-0.5 md:hover:shadow-[0_4px_0_#b45309] active:translate-y-0.5 active:shadow-[0_0px_0_#b45309] transition-all cursor-pointer shrink-0"
                       >
-                        <User className="h-5 w-5 sm:h-6 sm:w-6 text-slate-900" strokeWidth={2.5} />
+                        <User className="h-5 w-5 sm:h-6 sm:w-6 text-white" strokeWidth={2.5} />
                       </div>
                     </Link>
                     

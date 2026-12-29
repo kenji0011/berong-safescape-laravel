@@ -2056,14 +2056,6 @@ export default function GameContainer() {
                         : 'bg-slate-900/90 text-slate-300 border-slate-700 shadow-slate-950/60'
                     }`}
                   >
-                    {isFound ? (
-                      <span className="flex h-1.5 w-1.5 sm:h-2 sm:w-2 relative">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-emerald-300"></span>
-                      </span>
-                    ) : (
-                      <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-amber-500"></span>
-                    )}
                     <span>{hazard}</span>
                   </div>
                 );

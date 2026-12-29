@@ -267,7 +267,7 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
 
   // ─────────────────────────────────────────────
   return (
-    <div className="-mt-[104px] sm:-mt-[120px] pt-[104px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] bg-slate-50 dark:bg-slate-950 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] font-sans flex flex-col">
+    <div className="-mt-[104px] sm:-mt-[120px] pt-[104px] sm:pt-[120px] min-h-[calc(100vh+104px)] sm:min-h-[calc(100vh+120px)] bg-[#f7f5f0] dark:bg-slate-950 bg-[radial-gradient(#e5e0d6_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] font-sans flex flex-col">
       {/* ── Post-Test Available Banner (Hanging Wooden Sign) ── */}
       {completedCount === 5 && (user?.postTestScore === null || user?.postTestScore === undefined) && (
         <div className="relative z-10 max-w-[95vw] lg:max-w-6xl mx-auto mt-6 sm:mt-14 mb-8 sm:mb-12 animate-swing-drop">
@@ -427,11 +427,11 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
         <div className="max-w-6xl mx-auto relative z-10">
 
           {/* ── SafeScape Internal Header ── */}
-          <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3 mb-6 sm:mb-8 gap-4">
+          <div className="flex items-center justify-between border-b border-[#e6e1d6] dark:border-slate-800 pb-3 mb-6 sm:mb-8 gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto gap-3">
               <Link
                 href="/kids"
-                className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white dark:bg-slate-800 rounded-xl sm:rounded-2xl text-slate-700 dark:text-slate-200 font-bold hover:text-blue-600 dark:hover:text-blue-400 border-2 border-slate-200 dark:border-slate-700 shadow-xs transition-all text-xs sm:text-sm whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#fffdf9] dark:bg-slate-800 rounded-xl sm:rounded-2xl text-slate-700 dark:text-slate-200 font-bold hover:text-blue-600 dark:hover:text-blue-400 border-2 border-[#e6e1d6] dark:border-slate-700 shadow-xs transition-all text-xs sm:text-sm whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back to Dashboard</span>
@@ -483,9 +483,9 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
                       viewTransitionName: activeMorphModuleId === module.dayNumber ? 'mission-prep-modal-morph' : 'none'
                     }}
                     className={cn(
-                      "relative overflow-hidden rounded-[2rem] flex flex-col transition-all duration-300 bg-white dark:bg-slate-900 group h-full will-change-transform border-[3px]",
+                      "relative overflow-hidden rounded-[2rem] flex flex-col transition-all duration-300 bg-[#fffdf9] dark:bg-slate-900 group h-full will-change-transform border-[3px]",
                       module.isLocked
-                        ? "border-slate-200 dark:border-slate-800 opacity-80 bg-slate-50/50 dark:bg-slate-950/50 shadow-none"
+                        ? "border-[#e6e1d6] dark:border-slate-800 opacity-80 bg-[#f2efe9]/70 dark:bg-slate-950/50 shadow-none"
                         : `${theme.borderClass} ${theme.shadowClass} hover:-translate-y-2 hover:shadow-xl`
                     )}
                   >
@@ -518,12 +518,6 @@ const CourseHubPage = ({ initialModules }: CourseHubProps) => {
                              </div>
                            )}
                         </div>
-
-                        {module.isCompleted && (
-                          <div className="h-9 w-9 rounded-full bg-emerald-500 flex items-center justify-center shadow-md border-2 border-white dark:border-slate-800 animate-in zoom-in duration-500 shrink-0">
-                            <CheckCircle className="h-5 w-5 text-white" />
-                          </div>
-                        )}
                       </div>
 
                       {/* Title */}
