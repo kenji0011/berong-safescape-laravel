@@ -40,26 +40,30 @@ export function VideoGridSkeleton({ count = 6 }: { count?: number }) {
 
 /**
  * Matches KidsWelcomeBanner exact responsive layout:
- * Mobile: horizontal avatar (h-20 w-20) + text; sm+: centered title/rank;
- * Stats Grid: Identity (lg only) + Badges summary (6 boxes + progress bar);
- * Action buttons: Play / Learn / Win
+ * Mobile: compact left-aligned avatar (h-14 w-14) + title + rank/streak pills; sm+: centered title/rank;
+ * Stats Grid: Identity (lg only) + Badges summary (6-col grid on mobile, 6 boxes + progress bar);
+ * Action buttons: full-width 3-col grid on mobile; centered row on sm+
  */
 export function KidsWelcomeBannerSkeleton() {
   return (
     <div className="relative z-20">
-      <div className="relative bg-slate-200/90 dark:bg-slate-900/85 rounded-2xl sm:rounded-[2.5rem] shadow-xl border-[3px] sm:border-[6px] border-white/90 dark:border-slate-800 overflow-hidden transition-colors">
-        <div className="relative z-10 px-4 sm:px-10 pt-6 sm:pt-8 lg:pt-10 pb-4 sm:pb-6 lg:pb-4 flex flex-col items-center">
+      <div className="relative bg-slate-200/90 dark:bg-slate-900/85 rounded-[1.75rem] sm:rounded-[2.5rem] shadow-xl border-[3px] sm:border-[6px] border-white/90 dark:border-slate-800 overflow-hidden transition-colors">
+        <div className="relative z-10 px-3.5 sm:px-10 pt-4 sm:pt-8 lg:pt-10 pb-3.5 sm:pb-6 lg:pb-4 flex flex-col items-center">
           {/* Header */}
-          <div className="mb-6 lg:mb-8 flex flex-row items-center justify-center gap-4 sm:flex-col sm:text-center w-full max-w-lg mx-auto sm:max-w-none">
-            <Skeleton className="sm:hidden h-20 w-20 shrink-0 rounded-full bg-white/40 dark:bg-slate-800" />
-            <div className="flex flex-col items-start sm:items-center gap-2 flex-1 sm:flex-initial">
-              <Skeleton className="h-8 sm:h-12 lg:h-[72px] w-48 sm:w-[420px] lg:w-[540px] rounded-xl bg-white/40 dark:bg-slate-800" />
-              <Skeleton className="h-4 sm:h-6 w-40 sm:w-72 rounded-lg bg-white/30 dark:bg-slate-800/80" />
+          <div className="mb-3.5 sm:mb-6 lg:mb-8 flex flex-row items-center justify-start gap-3 sm:flex-col sm:justify-center sm:text-center w-full sm:max-w-none">
+            <Skeleton className="sm:hidden h-14 w-14 shrink-0 rounded-full bg-white/40 dark:bg-slate-800" />
+            <div className="flex flex-col items-start sm:items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial">
+              <Skeleton className="h-7 sm:h-12 lg:h-[72px] w-44 sm:w-[420px] lg:w-[540px] rounded-xl bg-white/40 dark:bg-slate-800" />
+              <div className="flex items-center gap-1.5 sm:hidden">
+                <Skeleton className="h-6 w-28 rounded-full bg-white/35 dark:bg-slate-800/80" />
+                <Skeleton className="h-6 w-20 rounded-full bg-white/45 dark:bg-slate-800/80" />
+              </div>
+              <Skeleton className="hidden sm:block h-6 w-72 rounded-lg bg-white/30 dark:bg-slate-800/80" />
             </div>
           </div>
 
           {/* Stats Grid */}
-          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6 mb-3 sm:mb-6">
             {/* Card 1: Identity & Rank (lg only) */}
             <div className="hidden lg:flex bg-white/35 dark:bg-slate-950/40 rounded-[2rem] p-6 border border-white/40 dark:border-white/5 items-center gap-6">
               <Skeleton className="h-20 w-20 sm:h-24 sm:w-24 rounded-full shrink-0 bg-white/50 dark:bg-slate-800" />
@@ -74,34 +78,34 @@ export function KidsWelcomeBannerSkeleton() {
             </div>
 
             {/* Card 2: Badges Summary */}
-            <div className="bg-white/35 dark:bg-slate-950/40 rounded-[2rem] p-6 border border-white/40 dark:border-white/5 flex flex-col">
-              <div className="flex items-center justify-between mb-4">
-                <Skeleton className="h-4 w-32 rounded bg-white/45 dark:bg-slate-800" />
-                <Skeleton className="h-7 w-24 rounded-xl bg-white/50 dark:bg-slate-800" />
+            <div className="bg-white/35 dark:bg-slate-950/40 rounded-[1rem] sm:rounded-[2rem] p-3.5 sm:p-6 border border-white/40 dark:border-white/5 flex flex-col">
+              <div className="flex items-center justify-between mb-2.5 sm:mb-4">
+                <Skeleton className="h-4 w-28 sm:w-32 rounded bg-white/45 dark:bg-slate-800" />
+                <Skeleton className="h-6 sm:h-7 w-20 sm:w-24 rounded-lg sm:rounded-xl bg-white/50 dark:bg-slate-800" />
               </div>
-              <div className="flex items-center gap-3 mb-6">
+              <div className="grid grid-cols-6 gap-2 sm:flex sm:items-center sm:gap-3 mb-3 sm:mb-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <Skeleton
                     key={i}
-                    className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl shrink-0 bg-white/45 dark:bg-slate-800"
+                    className="aspect-square w-full sm:h-12 sm:w-12 rounded-xl shrink-0 bg-white/45 dark:bg-slate-800"
                   />
                 ))}
               </div>
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center px-1">
+              <div className="space-y-1 sm:space-y-1.5">
+                <div className="flex justify-between items-center px-0.5 sm:px-1">
                   <Skeleton className="h-2.5 w-36 rounded bg-white/35 dark:bg-slate-800" />
                   <Skeleton className="h-3.5 w-9 rounded bg-white/45 dark:bg-slate-800" />
                 </div>
-                <Skeleton className="h-3 w-full rounded-full bg-white/40 dark:bg-slate-800" />
+                <Skeleton className="h-2.5 sm:h-3 w-full rounded-full bg-white/40 dark:bg-slate-800" />
               </div>
             </div>
           </div>
 
           {/* Action Navigation Buttons */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mt-1 sm:mt-2 pb-2">
-            <Skeleton className="h-9 sm:h-12 w-24 sm:w-36 rounded-xl sm:rounded-2xl bg-white/50 dark:bg-slate-800" />
-            <Skeleton className="h-9 sm:h-12 w-24 sm:w-36 rounded-xl sm:rounded-2xl bg-white/50 dark:bg-slate-800" />
-            <Skeleton className="h-9 sm:h-12 w-24 sm:w-36 rounded-xl sm:rounded-2xl bg-white/50 dark:bg-slate-800" />
+          <div className="w-full grid grid-cols-3 gap-2 sm:w-auto sm:flex sm:items-center sm:justify-center sm:gap-4 mt-0 sm:mt-2 pb-0.5 sm:pb-2">
+            <Skeleton className="h-[42px] sm:h-12 w-full sm:w-36 rounded-xl sm:rounded-2xl bg-white/50 dark:bg-slate-800" />
+            <Skeleton className="h-[42px] sm:h-12 w-full sm:w-36 rounded-xl sm:rounded-2xl bg-white/50 dark:bg-slate-800" />
+            <Skeleton className="h-[42px] sm:h-12 w-full sm:w-36 rounded-xl sm:rounded-2xl bg-white/50 dark:bg-slate-800" />
           </div>
         </div>
       </div>

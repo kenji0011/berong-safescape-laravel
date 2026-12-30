@@ -199,28 +199,26 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
 
   return (
     <div className="relative z-20">
-      {/* Mobile Streak Tag - Positioned Absolute Overlapping Top Right */}
-      <div className="absolute -top-3 -right-2 sm:-top-4 sm:-right-2 z-30 lg:hidden">
+      {/* Tablet Streak Tag - Positioned cleanly on sm..md (mobile uses inline pill inside header; lg uses Identity card) */}
+      <div className="hidden sm:block lg:hidden absolute -top-4 -right-2 z-30">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border-2 border-orange-300 rounded-full text-orange-600 font-extrabold text-xs shadow-lg transform rotate-3 hover:rotate-6 transition-transform">
           🔥 {streak} Day Streak
         </span>
       </div>
 
-      <div className="relative bg-primary rounded-2xl sm:rounded-[2.5rem] shadow-xl border-[3px] sm:border-[6px] border-white/90 dark:border-black/20 overflow-hidden transform translate-z-0 transition-colors duration-500">
+      <div className="relative bg-primary rounded-[1.75rem] sm:rounded-[2.5rem] shadow-xl border-[3px] sm:border-[6px] border-white/90 dark:border-black/20 overflow-hidden transform translate-z-0 transition-colors duration-500">
         
         {/* Decorative Elements - Simplified */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-10">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white dark:bg-slate-800 rounded-full"></div>
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-white dark:bg-slate-800 rounded-full"></div>
+          <div className="absolute top-0 right-0 w-72 h-72 sm:w-96 sm:h-96 bg-white dark:bg-slate-800 rounded-full"></div>
+          <div className="absolute bottom-0 left-0 w-64 h-64 sm:w-80 sm:h-80 bg-white dark:bg-slate-800 rounded-full"></div>
         </div>
 
-
-
-        <div className="relative z-10 px-4 sm:px-10 pt-6 sm:pt-8 lg:pt-10 pb-4 sm:pb-6 lg:pb-4 flex flex-col items-center">
+        <div className="relative z-10 px-3.5 sm:px-10 pt-4 sm:pt-8 lg:pt-10 pb-3.5 sm:pb-6 lg:pb-4 flex flex-col items-center">
           
-          {/* ── Header: Now includes Avatar on Mobile ── */}
-          <div className="mb-6 lg:mb-8 flex flex-row items-center justify-center gap-4 sm:flex-col sm:text-center w-full max-w-lg mx-auto sm:max-w-none">
-            <div className="sm:hidden h-20 w-20 shrink-0 rounded-full bg-white dark:bg-red-900/30 shadow-xl flex items-center justify-center text-4xl border-[3px] border-white dark:border-white/20 transform rotate-3 transition-colors overflow-hidden">
+          {/* ── Header: Compact left-aligned profile row on mobile; centered hero title on sm+ ── */}
+          <div className="mb-3.5 sm:mb-6 lg:mb-8 flex flex-row items-center justify-start gap-3 sm:flex-col sm:justify-center sm:text-center w-full sm:max-w-none">
+            <div className="sm:hidden h-14 w-14 shrink-0 rounded-full bg-white dark:bg-red-900/30 shadow-md flex items-center justify-center text-3xl border-[2.5px] border-white dark:border-white/25 transition-colors overflow-hidden">
               {userAvatar.startsWith('/') ? (
                 <img 
                   src={userAvatar} 
@@ -231,14 +229,41 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                 userAvatar
               )}
             </div>
-            <div className="flex flex-col items-start sm:items-center">
-              <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black text-white drop-shadow-md tracking-tighter mb-0.5 sm:mb-1 leading-tight">
+
+            <div className="flex flex-col items-start sm:items-center min-w-0 flex-1 sm:flex-initial">
+              <h1 className="text-[1.5rem] xs:text-[1.7rem] sm:text-5xl lg:text-7xl font-black text-white drop-shadow-sm sm:drop-shadow-md tracking-tight sm:tracking-tighter mb-1 sm:mb-1 leading-[1.1] sm:leading-tight truncate max-w-full">
                 Welcome, <span className="text-yellow-300">{firstName}!</span>
               </h1>
-              <div className="flex flex-wrap items-center justify-start sm:justify-center gap-1.5 sm:gap-2.5 text-yellow-50/90 font-black text-[13px] sm:text-xl tracking-tight">
-                <span className="flex items-center gap-1.5 sm:gap-2">
+
+              {/* Mobile compact Rank + Streak pills */}
+              <div className="flex sm:hidden flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound('/sounds/tap.mp3', 'general');
+                    setShowRankGuide(true);
+                  }}
+                  title="View Hero Rank Guide"
+                  aria-label={`Rank: ${currentRank.name}. Open Hero Rank Guide`}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 hover:bg-black/30 active:scale-[0.97] border border-white/20 text-yellow-200 font-extrabold text-[11px] leading-none transition-all cursor-pointer"
+                >
+                  <img src={currentRank.image} alt="" className="h-3.5 w-3.5 object-contain shrink-0 drop-shadow-xs" />
+                  <span className="truncate">{currentRank.name}</span>
+                  <CircleHelp className="h-3.5 w-3.5 text-white/75 shrink-0" />
+                </button>
+
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-orange-600 font-extrabold text-[11px] leading-none shadow-xs">
+                  <Flame className="h-3 w-3 fill-orange-500 text-orange-500 shrink-0" />
+                  <span className="tabular-nums">{streak}d Streak</span>
+                </span>
+              </div>
+
+              {/* Tablet/Desktop Rank line */}
+              <div className="hidden sm:flex flex-wrap items-center justify-center gap-2.5 text-yellow-50/90 font-black text-xl tracking-tight">
+                <span className="flex items-center gap-2">
                   You are a{" "}
                   <button
+                    type="button"
                     onClick={() => {
                       playSound('/sounds/tap.mp3', 'general');
                       setShowRankGuide(true);
@@ -246,11 +271,12 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                     className="text-yellow-300 underline underline-offset-4 decoration-yellow-400/50 hover:text-yellow-200 transition-colors cursor-pointer inline-flex items-center gap-1.5 font-black"
                   >
                     {currentRank.name}
-                    <img src={currentRank.image} alt={currentRank.name} className="h-6 w-6 sm:h-8 sm:w-8 inline-block object-contain drop-shadow" />
+                    <img src={currentRank.image} alt={currentRank.name} className="h-8 w-8 inline-block object-contain drop-shadow" />
                   </button>
                 </span>
                 
                 <button 
+                  type="button"
                   onClick={() => {
                     playSound('/sounds/tap.mp3', 'general');
                     setShowRankGuide(true);
@@ -259,14 +285,14 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                   title="View Hero Rank Guide"
                   aria-label="View Hero Rank Guide"
                 >
-                  <CircleHelp className="h-4 w-4 sm:h-5 sm:w-5 text-white/60 group-hover:text-white transition-colors" />
+                  <CircleHelp className="h-5 w-5 text-white/60 group-hover:text-white transition-colors" />
                 </button>
               </div>
             </div>
           </div>
    
           {/* ── Stats Container ── */}
-          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6 mb-3 sm:mb-6">
              
              {/* Card 1: Identity & Rank - HIDDEN ON MOBILE */}
              <div className="hidden lg:flex bg-white/10 dark:bg-slate-950/40 rounded-[2rem] p-6 border border-white/20 dark:border-white/5 items-center gap-6 shadow-2xl transition-colors">
@@ -303,25 +329,25 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                 </div>
              </div>
 
-             {/* Card 2: Badges Summary Link */}
+             {/* Card 2: Badges Summary Link — concentric inner radius on mobile */}
              <div 
                onClick={(e) => handleOpenHallClick(e, "/kids/badges")}
                onMouseEnter={() => preloadKidsPages()}
                onTouchStart={() => preloadKidsPages()}
-               className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-xl rounded-[2rem] p-6 border border-white/20 dark:border-white/5 flex flex-col shadow-2xl hover:bg-white/15 dark:hover:bg-white/10 transition-all group cursor-pointer"
+               className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-xl rounded-[1rem] sm:rounded-[2rem] p-3.5 sm:p-6 border border-white/20 dark:border-white/5 flex flex-col shadow-lg sm:shadow-2xl hover:bg-white/15 dark:hover:bg-white/10 transition-all group cursor-pointer"
              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                      <Trophy className="h-4 w-4 text-yellow-300" />
-                      <span className="text-[10px] font-black text-yellow-300/80 uppercase tracking-widest">Achieved Badges</span>
+                <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-4">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                      <Trophy className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-yellow-300 shrink-0" />
+                      <span className="text-[10px] font-black text-yellow-200 sm:text-yellow-300/80 uppercase tracking-wider sm:tracking-widest truncate">Achieved Badges</span>
                   </div>
-                  <div className="px-4 py-1.5 bg-yellow-400 group-hover:bg-yellow-300 active:scale-95 rounded-xl text-red-700 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg">
+                  <div className="px-2.5 py-1 sm:px-4 sm:py-1.5 bg-yellow-400 group-hover:bg-yellow-300 active:scale-95 rounded-lg sm:rounded-xl text-red-800 sm:text-red-700 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-all flex items-center gap-1 sm:gap-2 shadow-sm sm:shadow-lg shrink-0">
                     Open Hall
                     <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 mb-6">
+                <div className="grid grid-cols-6 gap-2 sm:flex sm:items-center sm:gap-3 mb-3 sm:mb-6">
                   {(() => {
                     const earnedList = ALL_BADGES.filter(b => isBadgeEarned(b.id, b.moduleNum));
                     const lockedList = ALL_BADGES.filter(b => !isBadgeEarned(b.id, b.moduleNum));
@@ -331,7 +357,7 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                       const earned = isBadgeEarned(badge.id, badge.moduleNum)
                       return (
                         <div key={i} className={cn(
-                          "h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center transition-all shadow-lg border-2 relative overflow-hidden",
+                          "aspect-square w-full sm:h-12 sm:w-12 rounded-xl flex items-center justify-center transition-all shadow-md sm:shadow-lg border-2 relative overflow-hidden",
                           earned 
                             ? "bg-yellow-400 border-white/30" 
                             : "bg-black/30 border-white/5 opacity-30"
@@ -348,17 +374,17 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                       )
                     });
                   })()}
-                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center bg-white/10 dark:bg-slate-900/50 border border-white/20 dark:border-white/5 text-yellow-300 font-black text-sm transition-colors">
+                  <div className="aspect-square w-full sm:h-12 sm:w-12 rounded-xl flex items-center justify-center bg-white/15 dark:bg-slate-900/50 border border-white/25 dark:border-white/5 text-yellow-200 sm:text-yellow-300 font-black text-xs sm:text-sm tabular-nums transition-colors">
                     +{totalBadges - 5}
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <div className="flex justify-between items-center px-1">
-                      <span className="text-[9px] font-black text-white/50 uppercase tracking-widest">Global Ranking Progress</span>
-                      <span className="text-xs font-black text-yellow-300">{progressPercent.toFixed(0)}%</span>
+                <div className="space-y-1 sm:space-y-1.5">
+                  <div className="flex justify-between items-center px-0.5 sm:px-1">
+                      <span className="text-[10px] sm:text-[9px] font-black text-white/80 sm:text-white/50 uppercase tracking-wider sm:tracking-widest">Global Ranking Progress</span>
+                      <span className="text-[11px] sm:text-xs font-black text-yellow-300 tabular-nums">{progressPercent.toFixed(0)}%</span>
                   </div>
-                  <div className="h-3 w-full bg-black/40 dark:bg-black/60 rounded-full border border-white/10 dark:border-white/5 overflow-hidden p-0.5 transition-colors">
+                  <div className="h-2.5 sm:h-3 w-full bg-black/35 dark:bg-black/60 rounded-full border border-white/15 dark:border-white/5 overflow-hidden p-0.5 transition-colors">
                       <div 
                         className="h-full bg-yellow-400 rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(250,204,21,0.4)]" 
                         style={{ width: `${progressPercent}%` }}
@@ -368,8 +394,8 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
              </div>
           </div>
 
-          {/* ── Action Navigation Buttons ── */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mt-1 sm:mt-2 pb-2 select-none">
+          {/* ── Action Navigation Buttons — full-width balanced 3-col grid on mobile ── */}
+          <div className="w-full grid grid-cols-3 gap-2 sm:w-auto sm:flex sm:items-center sm:justify-center sm:gap-4 mt-0 sm:mt-2 pb-0.5 sm:pb-2 select-none">
             {/* Play Button - Scrolls to Adventures & Games */}
             <button
               type="button"
@@ -386,20 +412,20 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
                   });
                 }
               }}
-              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(5,150,105)] active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[42px] px-2 py-2 sm:px-8 sm:py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl sm:rounded-2xl shadow-[0_3px_0_rgb(5,150,105)] sm:shadow-[0_4px_0_rgb(5,150,105)] active:translate-y-[2px] sm:active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
             >
-              <Gamepad2 className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span className="text-xs sm:text-base font-black uppercase tracking-widest">Play</span>
+              <Gamepad2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+              <span className="text-xs sm:text-base font-black uppercase tracking-wider sm:tracking-widest">Play</span>
             </button>
             
             {/* Learn Button - Navigates to SafeScape Course */}
             <Link
               href="/kids/safescape"
               onClick={() => playSound('/sounds/tap.mp3', 'general')}
-              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(29,78,216)] active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[42px] px-2 py-2 sm:px-8 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl sm:rounded-2xl shadow-[0_3px_0_rgb(29,78,216)] sm:shadow-[0_4px_0_rgb(29,78,216)] active:translate-y-[2px] sm:active:translate-y-1 active:shadow-none border-t border-white/30 text-white transform transition-all cursor-pointer outline-none"
             >
-              <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span className="text-xs sm:text-base font-black uppercase tracking-widest">Learn</span>
+              <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+              <span className="text-xs sm:text-base font-black uppercase tracking-wider sm:tracking-widest">Learn</span>
             </Link>
             
             {/* Win Button - Navigates to Badge Hall */}
@@ -408,10 +434,10 @@ export function KidsWelcomeBanner({ completedModules = [], earnedBadges = [] }: 
               onMouseEnter={() => preloadKidsPages()}
               onTouchStart={() => preloadKidsPages()}
               onClick={(e) => handleOpenHallClick(e, "/kids/badges")}
-              className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 bg-yellow-400 hover:bg-yellow-300 rounded-xl sm:rounded-2xl shadow-[0_4px_0_rgb(202,138,4)] active:translate-y-1 active:shadow-none border-t border-white/30 text-red-700 transform transition-all cursor-pointer outline-none"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[42px] px-2 py-2 sm:px-8 sm:py-3 bg-yellow-400 hover:bg-yellow-300 rounded-xl sm:rounded-2xl shadow-[0_3px_0_rgb(202,138,4)] sm:shadow-[0_4px_0_rgb(202,138,4)] active:translate-y-[2px] sm:active:translate-y-1 active:shadow-none border-t border-white/30 text-red-800 sm:text-red-700 transform transition-all cursor-pointer outline-none"
             >
-              <Trophy className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span className="text-xs sm:text-base font-black uppercase tracking-widest">Win</span>
+              <Trophy className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+              <span className="text-xs sm:text-base font-black uppercase tracking-wider sm:tracking-widest">Win</span>
             </button>
           </div>
         </div>

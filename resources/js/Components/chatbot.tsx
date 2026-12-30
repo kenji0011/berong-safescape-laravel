@@ -450,6 +450,150 @@ export function Chatbot() {
     })
   }
 
+  // Mobile bottom-sheet drag state (swipe down to close, swipe up to expand full height)
+  const [isSheetExpanded, setIsSheetExpanded] = useState(false)
+  const [isSheetDragging, setIsSheetDragging] = useState(false)
+  const [sheetExpandOffsetPx, setSheetExpandOffsetPx] = useState(0)
+  const sheetDragY = useMotionValue(0)
+  const sheetDragAnimRef = useRef<ReturnType<typeof animate> | null>(null)
+  const sheetDragRef = useRef<{
+    pointerId: number | null
+    active: boolean
+    startY: number
+    lastY: number
+    lastTime: number
+    velocityY: number
+    moved: boolean
+  }>({
+    pointerId: null,
+    active: false,
+    startY: 0,
+    lastY: 0,
+    lastTime: 0,
+    velocityY: 0,
+    moved: false,
+  })
+
+  useEffect(() => {
+    if (isOpen) {
+      sheetDragAnimRef.current?.stop()
+      sheetDragY.set(0)
+      setSheetExpandOffsetPx(0)
+      setIsSheetDragging(false)
+      setIsSheetExpanded(false)
+    }
+  }, [isOpen, sheetDragY])
+
+  useEffect(() => {
+    if (!isMobileViewport) {
+      sheetDragAnimRef.current?.stop()
+      sheetDragY.set(0)
+      setSheetExpandOffsetPx(0)
+      setIsSheetDragging(false)
+      setIsSheetExpanded(false)
+    }
+  }, [isMobileViewport, sheetDragY])
+
+  const handleSheetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isMobileViewport) return
+    // Do not hijack clicks on header action buttons (mute, expand mascot, reset, close)
+    if ((e.target as HTMLElement).closest('button:not([data-sheet-handle="true"])')) return
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+
+    sheetDragAnimRef.current?.stop()
+    sheetDragRef.current = {
+      pointerId: e.pointerId,
+      active: true,
+      startY: e.clientY,
+      lastY: e.clientY,
+      lastTime: performance.now(),
+      velocityY: 0,
+      moved: false,
+    }
+  }
+
+  const handleSheetPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = sheetDragRef.current
+    if (!s.active || s.pointerId !== e.pointerId) return
+
+    const dy = e.clientY - s.startY
+    if (!s.moved && Math.abs(dy) < 4) return
+
+    if (!s.moved) {
+      s.moved = true
+      setIsSheetDragging(true)
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } catch {}
+    }
+
+    const now = performance.now()
+    const dt = Math.max(1, now - s.lastTime)
+    s.velocityY = (e.clientY - s.lastY) / dt
+    s.lastY = e.clientY
+    s.lastTime = now
+
+    if (dy >= 0) {
+      setSheetExpandOffsetPx(0)
+      sheetDragY.set(dy)
+    } else if (!isSheetExpanded) {
+      sheetDragY.set(0)
+      const maxGrow = Math.max(0, window.innerHeight * 0.16)
+      setSheetExpandOffsetPx(Math.min(maxGrow, -dy))
+    } else {
+      sheetDragY.set(0)
+    }
+  }
+
+  const finishSheetDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const s = sheetDragRef.current
+    if (!s.active || s.pointerId !== e.pointerId) return
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+    } catch {}
+
+    const dy = e.clientY - s.startY
+    const vy = s.velocityY
+    const wasMoved = s.moved
+
+    s.active = false
+    s.pointerId = null
+    setIsSheetDragging(false)
+    setSheetExpandOffsetPx(0)
+
+    if (cancelled || !wasMoved) {
+      sheetDragAnimRef.current = animate(sheetDragY, 0, { type: "spring", stiffness: 520, damping: 38 })
+      return
+    }
+
+    if (!isSheetExpanded) {
+      if (dy < -48 || vy < -0.4) {
+        setIsSheetExpanded(true)
+        sheetDragAnimRef.current = animate(sheetDragY, 0, { type: "spring", stiffness: 520, damping: 38 })
+      } else if (dy > 100 || vy > 0.5) {
+        setIsOpen(false)
+        stopSpeechAndInput()
+        playClose()
+      } else {
+        sheetDragAnimRef.current = animate(sheetDragY, 0, { type: "spring", stiffness: 520, damping: 38 })
+      }
+    } else {
+      if (dy > 190 || vy > 0.85) {
+        setIsOpen(false)
+        stopSpeechAndInput()
+        playClose()
+      } else if (dy > 56 || vy > 0.35) {
+        setIsSheetExpanded(false)
+        sheetDragAnimRef.current = animate(sheetDragY, 0, { type: "spring", stiffness: 520, damping: 38 })
+      } else {
+        sheetDragAnimRef.current = animate(sheetDragY, 0, { type: "spring", stiffness: 520, damping: 38 })
+      }
+    }
+  }
+
   const prefersReducedMotion = useReducedMotion()
 
   // Unified pointer-captured draggable state (shared by both full mascot & mini button)
@@ -1262,14 +1406,50 @@ export function Chatbot() {
                   backfaceVisibility: 'hidden',
                 }}
               >
-                <div className="chatbot-window w-full sm:w-[410px] md:w-[436px] h-[min(86dvh,calc(100dvh-24px))] sm:h-[min(76dvh,640px)] flex flex-col bg-[#fffdf9] dark:bg-slate-900 border-0 sm:border-[3px] sm:border-[#e6e1d6] dark:sm:border-slate-700/90 rounded-t-[1.75rem] sm:rounded-[1.75rem] shadow-[0_-12px_40px_rgba(15,23,42,0.28)] sm:shadow-[0_20px_55px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.65)] overflow-hidden transition-colors">
-                  {/* Mobile Drag Handle Visual */}
-                  <div className="sm:hidden flex justify-center pt-2 pb-0.5 bg-gradient-to-r from-[#ff5a1f] to-[#ea580c]">
-                    <div className="w-10 h-1 rounded-full bg-white/40" />
-                  </div>
+                <motion.div
+                  style={{
+                    y: isMobileViewport ? sheetDragY : 0,
+                    height: isMobileViewport
+                      ? isSheetExpanded
+                        ? '100dvh'
+                        : sheetExpandOffsetPx > 0
+                          ? `min(100dvh, calc(86dvh + ${sheetExpandOffsetPx}px))`
+                          : undefined
+                      : undefined,
+                  }}
+                  className={`chatbot-window w-full sm:w-[410px] md:w-[436px] ${
+                    isSheetExpanded ? 'h-[100dvh] rounded-t-none' : 'h-[min(86dvh,calc(100dvh-24px))] rounded-t-[1.75rem]'
+                  } sm:h-[min(76dvh,640px)] flex flex-col bg-[#fffdf9] dark:bg-slate-900 border-0 sm:border-[3px] sm:border-[#e6e1d6] dark:sm:border-slate-700/90 sm:rounded-[1.75rem] shadow-[0_-12px_40px_rgba(15,23,42,0.28)] sm:shadow-[0_20px_55px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.65)] overflow-hidden ${
+                    isSheetDragging ? 'transition-none' : 'transition-[height,border-radius,background-color,border-color] duration-200 ease-out'
+                  }`}
+                >
+                  {/* Mobile Drag Zone (Handle + Header) — swipe down to close, swipe up to expand */}
+                  <div
+                    onPointerDown={handleSheetPointerDown}
+                    onPointerMove={handleSheetPointerMove}
+                    onPointerUp={(e) => finishSheetDrag(e, false)}
+                    onPointerCancel={(e) => finishSheetDrag(e, true)}
+                    className={`bg-gradient-to-r from-[#ff5a1f] to-[#ea580c] text-white shrink-0 select-none ${
+                      isMobileViewport ? 'touch-none cursor-grab active:cursor-grabbing' : ''
+                    } ${isSheetExpanded ? 'pt-[env(safe-area-inset-top)]' : ''}`}
+                  >
+                    {/* Mobile Drag Handle */}
+                    <button
+                      type="button"
+                      data-sheet-handle="true"
+                      onClick={() => {
+                        if (!sheetDragRef.current.moved) {
+                          setIsSheetExpanded(prev => !prev)
+                        }
+                      }}
+                      aria-label={isSheetExpanded ? 'Collapse chat sheet' : 'Expand chat sheet to full height'}
+                      className="sm:hidden w-full flex justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing focus:outline-none"
+                    >
+                      <span className="w-10 h-1.5 rounded-full bg-white/45 transition-colors hover:bg-white/65" />
+                    </button>
 
-                  {/* Header */}
-                  <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#ff5a1f] to-[#ea580c] text-white shrink-0">
+                    {/* Header */}
+                    <div className="flex items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="h-9 w-9 rounded-full bg-white p-0.5 shadow-sm shrink-0 overflow-hidden">
                         <Image
@@ -1328,13 +1508,13 @@ export function Chatbot() {
                         {readAloud ? <Volume2 className="h-4 w-4" strokeWidth={2.5} /> : <VolumeX className="h-4 w-4" strokeWidth={2.5} />}
                       </button>
 
-                      {/* Toggle mini/full mascot mode (desktop only) */}
+                      {/* Toggle mini/full mascot mode */}
                       <button
                         type="button"
                         onClick={toggleMiniMode}
                         aria-label={useMiniButton ? 'Switch to full mascot' : 'Switch to compact button'}
                         title={useMiniButton ? 'Full mascot' : 'Compact button'}
-                        className="hidden sm:flex h-8 w-8 items-center justify-center text-white/85 hover:text-white hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center text-white/85 hover:text-white hover:bg-white/20 rounded-xl transition-colors cursor-pointer"
                       >
                         {useMiniButton ? <Maximize2 className="h-4 w-4" strokeWidth={2.5} /> : <Minimize2 className="h-4 w-4" strokeWidth={2.5} />}
                       </button>
@@ -1353,6 +1533,7 @@ export function Chatbot() {
                         <X className="h-5 w-5" strokeWidth={2.75} />
                       </button>
                     </div>
+                  </div>
                   </div>
 
                   {/* Collapsible Suggested Topics Bar */}
@@ -1624,7 +1805,7 @@ export function Chatbot() {
                       )}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </motion.div>
             </React.Fragment>
           )}
